@@ -83,7 +83,7 @@ def child_env(config):
 
 
 def require_postgres():
-    if not os.environ.get("DATABASE_URL", "").startswith(("postgres://", "postgresql://")):
+    if not os.environ.get("DATABASE_URL", "").lower().startswith(("postgres://", "postgresql://")):
         sys.exit("DATABASE_URL must point at PostgreSQL: the harness is about PostgreSQL's behaviour.")
 
 
