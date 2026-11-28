@@ -1,5 +1,8 @@
 """Random sequences of service calls, with the invariants checked after every step.
 
+State invariants come from apps/bounties/invariants.py; the allowed moves (I5) and one row per move
+(I7) are also checked here step by step, which sees more than the rows left behind can.
+
 Actors are chosen at random too, so permission and transition refusals are exercised; a refusal
 (DomainError) is a normal outcome and must leave the invariants intact. Single-threaded: concurrency
 is covered by the race tests. I7 is checked as: each move a rule makes leaves exactly one
@@ -7,7 +10,6 @@ notification row for it.
 """
 from datetime import timedelta
 
-from django.conf import settings as django_settings
 from django.db import transaction
 from django.test import TestCase
 from django.utils import timezone
@@ -17,11 +19,11 @@ from hypothesis.stateful import RuleBasedStateMachine, initialize, invariant, ru
 
 from apps.accounts import campus, moderation
 from apps.accounts.testing import campus_verify, create_verified_user
-from apps.bounties import services
+from apps.bounties import invariants, services
 from apps.bounties.exceptions import DomainError
 from apps.bounties.models import Bounty, BountyStatus, Claim, ClaimStatus, Notification
 from apps.bounties.models import NotificationKind as K
-from apps.bounties.policies import can_view_contact, is_campus_verified, open_bounty_cap
+from apps.bounties.policies import is_campus_verified, open_bounty_cap
 
 ALLOWED_BOUNTY_MOVES = {
     (BountyStatus.OPEN, BountyStatus.CLAIMED),
@@ -223,27 +225,11 @@ class Lifecycle(RuleBasedStateMachine):
             self.attempt(services.cancel_after_counterparty_revocation, bounty.pk, actor)
 
     @invariant()
-    def i1_at_most_one_accepted_claim(self):
-        accepted = list(Claim.objects.filter(status=ClaimStatus.ACCEPTED).values_list("bounty_id", flat=True))
-        assert len(accepted) == len(set(accepted))
-
-    @invariant()
-    def i2_i3_bounty_and_claims_agree(self):
-        for bounty in Bounty.objects.select_related("accepted_claim"):
-            held = bounty.status in (BountyStatus.CLAIMED, BountyStatus.DONE)
-            claim = bounty.accepted_claim
-            assert held == (claim is not None)
-            if claim is not None:
-                assert claim.status == ClaimStatus.ACCEPTED and claim.bounty_id == bounty.pk
-            else:
-                assert not bounty.claims.filter(status=ClaimStatus.ACCEPTED).exists()
-            if bounty.status != BountyStatus.OPEN:
-                assert not bounty.claims.filter(status=ClaimStatus.PENDING).exists()
-
-    @invariant()
-    def i4_open_cap(self):
-        for user in self.users:
-            assert services.count_live_open_bounties(user) <= django_settings.OPEN_BOUNTY_CAP_CAMPUS_VERIFIED
+    def the_database_invariants_hold(self):
+        """I1-I4, I6, I8, I9 and what the notification rows record for I5 and I7: the same checker that
+        runs against a live database (apps/bounties/invariants.py)."""
+        violations = invariants.check(viewers=[*self.users, self.moderator])
+        assert not violations, [str(v) for v in violations]
 
     @invariant()
     def i5_only_allowed_moves(self):
@@ -289,22 +275,6 @@ class Lifecycle(RuleBasedStateMachine):
             return
         found = list(Notification.objects.filter(idempotency_key__in=keys).values_list("recipient_id", "kind"))
         assert len(found) == 1 and found[0][0] in recipients and found[0][1] in kinds, (model, pk, status, found)
-
-    @invariant()
-    def i6_contact_only_between_the_accepted_pair(self):
-        for bounty in Bounty.objects.select_related("accepted_claim"):
-            claim = bounty.accepted_claim
-            pair = {bounty.poster_id, claim.claimant_id} if claim else set()
-            for viewer in self.users:
-                for subject in self.users:
-                    expected = viewer.pk != subject.pk and {viewer.pk, subject.pk} == pair
-                    assert can_view_contact(viewer, subject, bounty) == expected
-
-    @invariant()
-    def i8_one_claim_per_person_and_no_self_claim(self):
-        pairs = list(Claim.objects.values_list("bounty_id", "claimant_id", "bounty__poster_id"))
-        assert len({(b, c) for b, c, _ in pairs}) == len(pairs)
-        assert all(claimant != poster for _, claimant, poster in pairs)
 
 
 class LifecycleInvariantTests(TestCase):

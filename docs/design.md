@@ -156,6 +156,36 @@ user gets one row. A poster cancelling a bounty with no pending claims has nobod
   `apps.accounts.tests_desk.IdentityCaseTests`, `apps.accounts.tests_moderation_review`.
 - **Mutations:** `mutation: user locks in accept_claim`, `mutation: constraint unique reg_no_hmac`.
 
+## How each invariant is checked
+
+`apps/bounties/invariants.py` reads one snapshot of a database and lists violations. It is run by
+`manage.py check_invariants` (for CI, restored backups and the live database), by the stateful test and
+by the stress harness. `--state-only` runs just the state checks, for data that was not written through
+the services, such as the demo seed.
+
+History checks read the notification rows. They are written in the same transaction as the move they
+report and the application never deletes them, so they record what happened.
+
+| Invariant | From the current rows | From history rows | What is not seen |
+|---|---|---|---|
+| I1 | at most one ACCEPTED claim per bounty | | |
+| I2 | status, pointer, claim status and claim's bounty agree; no ACCEPTED claim the bounty does not point at | | |
+| I3 | no PENDING claim on a non-OPEN bounty | | |
+| I4 | for each live OPEN bounty, the live ones posted no later are within the cap that applied when it was posted (from `CampusVerification` timestamps) | | an excess whose bounties have since closed |
+| I5 | | no record of a move that the current status rules out | the order of moves that leave the same records |
+| I6 | `can_view_contact` answers yes for exactly the accepted pair, tried for the poster, claimants and moderators | | what a view or template shows without asking the policy |
+| I7 | | every status that a move produced has its record, at most once per claim | a poster cancelling a bounty with no pending claims leaves no row; atomicity itself is only visible as a state without its row or the reverse |
+| I8 | no self-claim, one claim per person and bounty | | |
+| I9 | no registration number bound twice; no verification bound to another user's identity | both parties held an active verification when the acceptance was recorded | a later change of `VERIFICATION_TTL_DAYS` is applied to the past |
+
+Why I4 can be judged from the state: a bounty never returns to OPEN and an expired one cannot be
+revived, so every bounty that is live now was also live when each newer one was posted.
+
+The I9 history check compares timestamps, so revocations are dated after their row locks are taken.
+Dated before, a revocation that waited behind an acceptance would appear to precede it.
+
+Tests: `apps.bounties.tests_invariants`, `apps.accounts.tests_revocation_timestamp`.
+
 ## Locking
 
 ### Order
