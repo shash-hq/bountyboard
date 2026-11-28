@@ -1,5 +1,4 @@
 """Closing lapsed verifications: recorded, audited, idempotent, and never what grants/denies access."""
-import unittest
 from datetime import timedelta
 from unittest import mock
 
@@ -8,6 +7,7 @@ from django.db import connection
 from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 
+from apps.accounts.testing import requires_postgres
 from apps.bounties import services
 from apps.bounties.models import Bounty, Claim, Notification
 from apps.bounties.policies import is_campus_verified, open_bounty_cap
@@ -95,7 +95,7 @@ class ExpireLapsedTests(TestCase):
         self.assertEqual(Notification.objects.count(), 0)
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "needs PostgreSQL row locks")
+@requires_postgres("needs PostgreSQL row locks")
 class ExpireVersusRenewalRaceTests(TransactionTestCase):
     """If the row is renewed (here: its verified_at moved forward) while the sweeper waits for the user
     lock, the sweeper must re-check and leave it alone."""

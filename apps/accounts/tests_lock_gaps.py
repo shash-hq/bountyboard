@@ -4,7 +4,6 @@ Each test holds the row, does the first operation inside that transaction, start
 another connection and commits only once it is waiting. Without the lock under test, the second
 operation decides on the state from before the commit.
 """
-import unittest
 from datetime import timedelta
 
 from django.contrib.auth.models import Permission
@@ -12,6 +11,7 @@ from django.db import connection, transaction
 from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
 
+from apps.accounts.testing import requires_postgres
 from apps.bounties.tests_races import in_worker, wait_until_a_lock_request_is_waiting
 
 from . import desk, services
@@ -22,7 +22,7 @@ from .testing import create_verified_user
 PW = "pw-12345-abc"
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "race tests need PostgreSQL row locks")
+@requires_postgres("race tests need PostgreSQL row locks")
 class LockTestCase(TransactionTestCase):
     def second_while_first_is_uncommitted(self, row_pk, first, second):
         worker, outcome = in_worker(second)

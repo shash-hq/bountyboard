@@ -1,5 +1,4 @@
 """Expiry as a real state (decision 4): the sweeper closes overdue bounties and their pending claims."""
-import unittest
 from datetime import timedelta
 from unittest import mock
 
@@ -7,7 +6,7 @@ from django.db import connection
 from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 
-from apps.accounts.testing import create_verified_user
+from apps.accounts.testing import create_verified_user, requires_postgres
 
 from . import services
 from .models import Bounty, BountyStatus, Claim, ClaimStatus, Notification, NotificationKind as K
@@ -136,7 +135,7 @@ class SweepTests(TestCase):
         self.assertEqual(self.late.status, BountyStatus.OPEN)
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "needs PostgreSQL row locks")
+@requires_postgres("needs PostgreSQL row locks")
 class SweepVersusAcceptRaceTests(TransactionTestCase):
     """An accept that wins the bounty lock keeps the bounty; a sweep that wins makes the accept fail."""
 
