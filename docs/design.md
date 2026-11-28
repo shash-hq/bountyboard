@@ -159,8 +159,7 @@ user gets one row. A poster cancelling a bounty with no pending claims has nobod
 ## How each invariant is checked
 
 `apps/bounties/invariants.py` reads one snapshot of a database and lists violations. It is run by
-`manage.py check_invariants` (for CI, restored backups and the live database), by the stateful test and
-by the stress harness. `--state-only` runs just the state checks, for data that was not written through
+`manage.py check_invariants` (for CI, restored backups and the live database) and by the stateful test. `--state-only` runs just the state checks, for data that was not written through
 the services, such as the demo seed.
 
 History checks read the notification rows. They are written in the same transaction as the move they
@@ -171,7 +170,7 @@ report and the application never deletes them, so they record what happened.
 | I1 | at most one ACCEPTED claim per bounty | | |
 | I2 | status, pointer, claim status and claim's bounty agree; no ACCEPTED claim the bounty does not point at | | |
 | I3 | no PENDING claim on a non-OPEN bounty | | |
-| I4 | for each live OPEN bounty, the live ones posted no later are within the cap that applied when it was posted (from `CampusVerification` timestamps) | | an excess whose bounties have since closed |
+| I4 | for each live OPEN bounty, the live ones posted no later are within the cap that applied when it was posted (from `CampusVerification` timestamps) | | an excess whose bounties have since closed; the caps and `VERIFICATION_TTL_DAYS` of today are applied to the past |
 | I5 | | no record of a move that the current status rules out | the order of moves that leave the same records |
 | I6 | `can_view_contact` answers yes for exactly the accepted pair, tried for the poster, claimants and moderators | | what a view or template shows without asking the policy |
 | I7 | | every status that a move produced has its record, at most once per claim | a poster cancelling a bounty with no pending claims leaves no row; atomicity itself is only visible as a state without its row or the reverse |

@@ -204,8 +204,11 @@ class CommandTests(CheckerTestCase):
 
     def test_a_violation_fails_the_command_and_names_the_rows(self):
         self.set_bounty(status=BountyStatus.CANCELLED)
+        out = StringIO()
         with self.assertRaisesMessage(CommandError, "2 invariant violation(s)"):
-            self.run_command()
+            call_command("check_invariants", stdout=out)
+        for claim in (self.claim, self.second):
+            self.assertIn(f"I3: PENDING claim on a CANCELLED bounty (bounty={self.bounty.pk}, claim={claim.pk})", out.getvalue())
 
     def test_state_only_skips_the_history_checks(self):
         Notification.objects.all().delete()
