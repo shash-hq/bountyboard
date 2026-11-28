@@ -1,5 +1,4 @@
 """A renewal reminder must still be true when it is sent, reach everyone due, and name the right day."""
-import unittest
 from datetime import datetime, timedelta, timezone as dt_timezone
 from unittest import mock
 
@@ -9,6 +8,7 @@ from django.db import connection, transaction
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
+from apps.accounts.testing import requires_postgres
 from apps.bounties import inbox, outbox
 from apps.bounties.models import EmailStatus, Notification, NotificationKind
 from apps.bounties.tests_races import in_worker, wait_until_a_lock_request_is_waiting
@@ -122,7 +122,7 @@ class ReminderDeliveryTests(TestCase):
         self.assertEqual(Notification.objects.count(), 2)
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "needs PostgreSQL advisory locks")
+@requires_postgres("needs PostgreSQL advisory locks")
 class ReminderCapLockTests(TransactionTestCase):
     def test_a_second_tick_waits_for_the_budget(self):
         expiring_user("soon")

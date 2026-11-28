@@ -1,10 +1,10 @@
 """IdentityReview resolution and the staff role: outcomes, audit trail, races between moderators."""
-import unittest
 
 from django.db import connection, transaction
 from django.test import TransactionTestCase
 from django.utils import timezone
 
+from apps.accounts.testing import requires_postgres
 from apps.bounties.tests_races import in_worker, wait_until_a_lock_request_is_waiting
 
 from . import campus, moderation
@@ -156,7 +156,7 @@ class StaffRoleTests(ModTestCase):
         self.assertIsNone(self.student.staff_source)
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "race tests need PostgreSQL row locks")
+@requires_postgres("race tests need PostgreSQL row locks")
 class TwoModeratorsRaceTests(TransactionTestCase):
     """Two moderators resolving the same review serialize on the user locks; the second is refused."""
 

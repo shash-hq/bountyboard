@@ -1,5 +1,4 @@
 """The outbox: delivery, retry/backoff, budget, idempotency, and no double sends under concurrency."""
-import unittest
 from datetime import timedelta
 from unittest import mock
 
@@ -9,7 +8,7 @@ from django.db import connection
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
-from apps.accounts.testing import create_verified_user
+from apps.accounts.testing import create_verified_user, requires_postgres
 
 from . import inbox, outbox, services
 from .models import Bounty, Claim, EmailStatus, Notification, NotificationKind
@@ -178,7 +177,7 @@ class OnCommitTests(TestCase):
         self.assertEqual((n.email_status, n.attempts), (EmailStatus.PENDING, 1))  # the tick will retry it
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "needs PostgreSQL row locks")
+@requires_postgres("needs PostgreSQL row locks")
 class SkipLockedTests(TransactionTestCase):
     def test_a_row_being_delivered_elsewhere_is_skipped_not_waited_for_or_sent_twice(self):
         c = accepted_claim()
