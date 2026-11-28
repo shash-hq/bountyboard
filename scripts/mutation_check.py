@@ -24,6 +24,26 @@ I2_CONSTRAINT = "apps/bounties/migrations/0008_expired_in_accepted_claim_constra
 RACES = ["apps.bounties.tests_race_anomalies", "apps.bounties.tests_races"]
 LIMITS = ["apps.bounties.tests_ratelimits"]
 DB = ["apps.bounties.tests_db_constraints"]
+ADMIN = ["apps.bounties.tests_admin_readonly"]
+POLICY = ["apps.bounties.tests_contact_policy"]
+MOVES = ["apps.bounties.tests_race_anomalies", "apps.bounties.tests", "apps.bounties.tests_expire_sweep",
+         "apps.bounties.tests_outbox_transitions", "apps.bounties.tests_transition_guards"]
+OUTBOX = ["apps.bounties.tests_outbox_transitions", "apps.bounties.tests_expire_sweep",
+          "apps.bounties.tests_revocation_cancel"]
+
+
+def source_check(condition, message):
+    """The source-state ``condition`` of the transition that refuses with ``message``."""
+    return rf'{condition}(?=\n            raise InvalidTransition\(f?"{message})'
+
+
+def notification(key):
+    """The inbox.notify call that writes the row with this idempotency key."""
+    return rf'(?s)inbox\.notify(?=\((?:(?!inbox\.notify).)*?{re.escape(key)})'
+
+
+SILENT = "(lambda *args, **kwargs: None)"
+PENDING_CHECK = r"if claim\.status != ClaimStatus\.PENDING:"
 
 
 def after(def_name):
@@ -96,6 +116,46 @@ MUTATIONS = [
     ("poster lock in update_bounty_details", SERVICES,
      r"User\.objects\.select_for_update\(no_key=True\)\.get\(pk=bounty\.poster_id\)", "pass",
      ["apps.bounties.tests_expiry"]),
+    # I5: only the moves in the transition tables, on every path.
+    ("bounty status read-only in admin", "apps/bounties/admin.py", r'(?<=service_fields = \()"status", (?="accepted_claim")',
+     "", ADMIN),
+    ("claim status read-only in admin", "apps/bounties/admin.py", r'(?<=service_fields = \()"status", (?="bounty", "claimant")',
+     "", ADMIN),
+    ("accept: bounty must be OPEN", SERVICES,
+     source_check(r"if bounty\.status != BountyStatus\.OPEN:", "Cannot accept claims on a bounty"), "if False:", MOVES),
+    ("accept: claim must be PENDING", SERVICES, source_check(PENDING_CHECK, "Cannot accept a claim"), "if False:", MOVES),
+    ("reject: claim must be PENDING", SERVICES, source_check(PENDING_CHECK, "Cannot reject"), "if False:", MOVES),
+    ("withdraw: claim must be PENDING", SERVICES, source_check(PENDING_CHECK, "Cannot withdraw"), "if False:", MOVES),
+    ("done: bounty must be CLAIMED", SERVICES,
+     source_check(r"if bounty\.status != BountyStatus\.CLAIMED:", "Only claimed bounties"), "if False:", MOVES),
+    ("cancel: bounty must be OPEN", SERVICES,
+     source_check(r"if bounty\.status != BountyStatus\.OPEN:", "Only OPEN bounties can be cancelled"), "if False:", MOVES),
+    ("expire: bounty must be OPEN", SERVICES, r"bounty\.status != BountyStatus\.OPEN or (?=bounty\.deadline > now)", "", MOVES),
+    # I6: nothing before acceptance, and only between the two parties.
+    ("no contact before acceptance", "apps/bounties/policies.py",
+     r"(?<=accepted\.status != ClaimStatus\.ACCEPTED:\n        )return False", "return True", POLICY),
+    ("contact only between the two parties", "apps/bounties/policies.py",
+     r"return viewer\.id in parties and subject\.id in parties", "return True", POLICY),
+    # I7: one row per move, committed or rolled back with it.
+    ("outbox row refused outside a transaction", "apps/bounties/inbox.py",
+     r"if not transaction\.get_connection\(\)\.in_atomic_block:", "if False:", ["apps.bounties.tests_inbox"]),
+    ("transition and its row in one transaction", SERVICES,
+     r'(?<="""Poster explicitly rejects a pending claim."""\n    )with transaction\.atomic\(\):', "if True:", OUTBOX),
+    *(
+        (f"outbox row: {name}", SERVICES, notification(key), SILENT, OUTBOX)
+        for name, key in (
+            ("claim received", 'f"claim-received:'),
+            ("claim accepted", 'f"claim-accepted:'),
+            ("others rejected by an accept", 'f"claim-rejected:{other.pk}"'),
+            ("claim rejected", 'f"claim-rejected:{claim.pk}"'),
+            ("claim withdrawn", 'f"claim-withdrawn:'),
+            ("bounty done", 'f"bounty-done:'),
+            ("bounty cancelled", 'f"bounty-cancelled:'),
+            ("cancel after revocation", 'f"cancel-after-revocation:'),
+            ("bounty expired, to the poster", 'f"bounty-expired:{bounty.pk}",'),
+            ("bounty expired, to claimants", 'f"bounty-expired:{bounty.pk}:{c.pk}"'),
+        )
+    ),
     ("create rate limit", VIEWS, after("bounty_create_view"), "", LIMITS),
     ("claim rate limit", VIEWS, after("bounty_claim_view"), "", LIMITS),
     ("report rate limit", VIEWS, after("bounty_report_view"), "", LIMITS),
