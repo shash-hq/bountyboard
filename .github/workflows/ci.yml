@@ -71,6 +71,15 @@ jobs:
       run: |
         python manage.py makemigrations --check --dry-run --settings=config.settings.dev
 
+    # The seed inserts claims directly, so only the state checks apply; the tests cover the history ones.
+    - name: Invariants hold on a migrated and seeded database
+      env:
+        DJANGO_SETTINGS_MODULE: config.settings.dev
+      run: |
+        python manage.py migrate --noinput
+        python manage.py seed_demo > /dev/null
+        python manage.py check_invariants --state-only
+
     - name: Run Test Suite & Coverage
       run: make coverage
 
