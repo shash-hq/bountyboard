@@ -65,10 +65,11 @@ def revoke_verification(moderator_id, user_id, reason, note="", now=None):
     if reason not in MODERATOR_REASONS:
         raise InvalidState("Choose a valid revocation reason.")
     note = _clean_note(note)
-    now = now or timezone.now()
     with transaction.atomic():
         moderator, subject = _lock(moderator_id, user_id)
-        return _revoke_locked(moderator, subject, reason, note, now)
+        # Read the clock under the lock: a revocation that waited behind an accept must not be dated
+        # before it, or the record says contact was released to an already revoked user (I9).
+        return _revoke_locked(moderator, subject, reason, note, now or timezone.now())
 
 
 def _revocable(subject):
@@ -292,7 +293,6 @@ def resolve_identity_review(moderator_id, review_id, resolution, note, now=None)
     note = _clean_note(note)
     if not note:
         raise InvalidState("Say why you decided this.")
-    now = now or timezone.now()
     with transaction.atomic():
         # Which users to lock: an unlocked peek that is re-validated under the locks below.
         peek = IdentityReview.objects.filter(pk=review_id).values_list("claimant_id", "claimed_hmac").first()
@@ -300,6 +300,7 @@ def resolve_identity_review(moderator_id, review_id, resolution, note, now=None)
             raise InvalidState("No such review.")
         holder_id = StudentIdentity.objects.filter(reg_no_hmac=peek[1]).values_list("user_id", flat=True).first()
         actor, users = _lock_many(moderator_id, peek[0], holder_id)
+        now = now or timezone.now()  # under the locks, as in revoke_verification
 
         review = IdentityReview.objects.select_for_update().filter(pk=review_id).first()
         if review is None or review.status != ReviewStatus.OPEN:
