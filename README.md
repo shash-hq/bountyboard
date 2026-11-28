@@ -50,6 +50,11 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. (To inspect
 
 ---
 
+How the marketplace stays consistent under concurrent requests (invariants, lock order, constraints,
+outbox) is described in [docs/design.md](docs/design.md).
+
+---
+
 ##  Hand-Crafted Neo-Brutalist Design System
 
 Bounty Board features an authentic, hand-coded neo-brutalist aesthetic with zero bloated front-end frameworks (no React, Tailwind, or Bootstrap):
@@ -74,23 +79,23 @@ This repository serves as a reference implementation mapping every core concept 
 
 | Unit | Topic / Concept | Implementation File / URL | Description |
 | :--- | :--- | :--- | :--- |
-| **Unit I** | Project & App Structure | [`config/settings/`](file:///Users/shashankranjan/Developer/bountyboard/config/settings/base.py), [`apps/`](file:///Users/shashankranjan/Developer/bountyboard/apps/) | Split settings (`base.py`, `dev.py`, `prod.py`), decoupled local apps (`accounts`, `bounties`, `pages`). |
-| **Unit I** | Custom Management Commands | [`apps/bounties/management/commands/seed_demo.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/bounties/management/commands/seed_demo.py) | `python manage.py seed_demo` populates realistic non-lorem campus data with users and claims. |
-| **Unit II** | Views & HTTP Methods | [`apps/bounties/views.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/bounties/views.py) | View functions enforcing strict `@require_http_methods(["GET", "POST"])` and `@require_POST`. |
-| **Unit II** | URL Routing & Path Converters | [`apps/bounties/urls.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/bounties/urls.py), [`config/urls.py`](file:///Users/shashankranjan/Developer/bountyboard/config/urls.py) | Namespaced routes with `<int:pk>` and `<slug:slug>` converters; strict route precedence. |
-| **Unit II** | Custom Error Handlers | [`apps/pages/views.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/pages/views.py#L68-L81) | Custom handlers for HTTP 400, 403, 404, and 500 error pages with neo-brutalist templates. |
-| **Unit III** | Template Inheritance & Layout | [`templates/base.html`](file:///Users/shashankranjan/Developer/bountyboard/templates/base.html) | Root layout with accessible skip link, announcement ticker, responsive nav, and message blocks. |
-| **Unit III** | Custom Template Tags & Filters | [`apps/bounties/templatetags/bounty_tags.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/bounties/templatetags/bounty_tags.py) | Filters `inr_format` (Indian numbering system) and `time_left` (humanized relative deadlines). |
-| **Unit III** | Debugging & Automated Testing | [`apps/bounties/tests.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/bounties/tests.py) | Django Debug Toolbar integration in dev; Unit, transaction and concurrency tests, run in CI on PostgreSQL. |
-| **Unit IV** | Forms & Post-Redirect-Get (PRG) | [`apps/bounties/forms.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/bounties/forms.py) | ModelForms with field cleaning, CSRF verification, and PRG with `django.contrib.messages`. |
-| **Unit IV** | Form Validation & Clean Methods | [`apps/bounties/forms.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/bounties/forms.py#L32-L48), [`apps/accounts/forms.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/accounts/forms.py#L22-L35) | `clean_email`, `clean_reward`, `clean_deadline`, and institutional domain validation. |
-| **Unit V** | Models, ForeignKeys & Constraints | [`apps/bounties/models.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/bounties/models.py) | `Bounty`, `Claim`, and `Report` models with `ForeignKey`, `OneToOneField`, unique constraints, and custom properties. |
-| **Unit V** | Migrations & Data Migrations | [`apps/accounts/migrations/0001_initial.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/accounts/migrations/0001_initial.py) | Data migration creating `"Moderators"` group and assigning the `bounties.moderate` permission. |
-| **Unit V** | Django Admin & Bulk Actions | [`apps/bounties/admin.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/bounties/admin.py) | Custom admin classes with `list_display`, `list_filter`, search fields, and bulk moderation actions. |
-| **Unit V** | Transactions & Concurrency | [`apps/bounties/services.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/bounties/services.py#L11-L69) | `transaction.atomic()` + `select_for_update()` guaranteeing race-free claim acceptance. |
-| **Unit VI** | Cookies & Layout Preference | [`apps/pages/views.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/pages/views.py#L55-L65) | Server-side `bb_layout` cookie (`grid` \| `list`) updated via zero-JS form POST. |
-| **Unit VI** | Sessions & Recent History | [`apps/bounties/views.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/bounties/views.py#L106-L113) | `request.session['recently_viewed_bounties']` tracking last 5 viewed items in MRU order. |
-| **Unit VI** | Authentication & Guards | [`apps/accounts/views.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/accounts/views.py), [`apps/accounts/urls.py`](file:///Users/shashankranjan/Developer/bountyboard/apps/accounts/urls.py) | Custom signup, login (email or username), logout, password reset flow, and `@login_required(next=...)`. |
+| **Unit I** | Project & App Structure | [`config/settings/`](config/settings/base.py), [`apps/`](apps/) | Split settings (`base.py`, `dev.py`, `prod.py`), decoupled local apps (`accounts`, `bounties`, `pages`). |
+| **Unit I** | Custom Management Commands | [`apps/bounties/management/commands/seed_demo.py`](apps/bounties/management/commands/seed_demo.py) | `python manage.py seed_demo` populates realistic non-lorem campus data with users and claims. |
+| **Unit II** | Views & HTTP Methods | [`apps/bounties/views.py`](apps/bounties/views.py) | View functions enforcing strict `@require_http_methods(["GET", "POST"])` and `@require_POST`. |
+| **Unit II** | URL Routing & Path Converters | [`apps/bounties/urls.py`](apps/bounties/urls.py), [`config/urls.py`](config/urls.py) | Namespaced routes with `<int:pk>` and `<slug:slug>` converters; strict route precedence. |
+| **Unit II** | Custom Error Handlers | [`apps/pages/views.py`](apps/pages/views.py) | Custom handlers for HTTP 400, 403, 404, and 500 error pages with neo-brutalist templates. |
+| **Unit III** | Template Inheritance & Layout | [`templates/base.html`](templates/base.html) | Root layout with accessible skip link, announcement ticker, responsive nav, and message blocks. |
+| **Unit III** | Custom Template Tags & Filters | [`apps/bounties/templatetags/bounty_tags.py`](apps/bounties/templatetags/bounty_tags.py) | Filters `inr_format` (Indian numbering system) and `time_left` (humanized relative deadlines). |
+| **Unit III** | Debugging & Automated Testing | [`apps/bounties/tests.py`](apps/bounties/tests.py) | Django Debug Toolbar integration in dev; Unit, transaction and concurrency tests, run in CI on PostgreSQL. |
+| **Unit IV** | Forms & Post-Redirect-Get (PRG) | [`apps/bounties/forms.py`](apps/bounties/forms.py) | ModelForms with field cleaning, CSRF verification, and PRG with `django.contrib.messages`. |
+| **Unit IV** | Form Validation & Clean Methods | [`apps/bounties/forms.py`](apps/bounties/forms.py), [`apps/accounts/forms.py`](apps/accounts/forms.py) | `clean_email`, `clean_reward`, `clean_deadline`, and institutional domain validation. |
+| **Unit V** | Models, ForeignKeys & Constraints | [`apps/bounties/models.py`](apps/bounties/models.py) | `Bounty`, `Claim`, and `Report` models with `ForeignKey`, `OneToOneField`, unique constraints, and custom properties. |
+| **Unit V** | Migrations & Data Migrations | [`apps/accounts/migrations/0001_initial.py`](apps/accounts/migrations/0001_initial.py) | Data migration creating `"Moderators"` group and assigning the `bounties.moderate` permission. |
+| **Unit V** | Django Admin & Bulk Actions | [`apps/bounties/admin.py`](apps/bounties/admin.py) | Custom admin classes with `list_display`, `list_filter`, search fields, and bulk moderation actions. |
+| **Unit V** | Transactions & Concurrency | [`apps/bounties/services.py`](apps/bounties/services.py) | `transaction.atomic()` + `select_for_update()` guaranteeing race-free claim acceptance. |
+| **Unit VI** | Cookies & Layout Preference | [`apps/pages/views.py`](apps/pages/views.py) | Server-side `bb_layout` cookie (`grid` \| `list`) updated via zero-JS form POST. |
+| **Unit VI** | Sessions & Recent History | [`apps/bounties/views.py`](apps/bounties/views.py) | `request.session['recently_viewed_bounties']` tracking last 5 viewed items in MRU order. |
+| **Unit VI** | Authentication & Guards | [`apps/accounts/views.py`](apps/accounts/views.py), [`apps/accounts/urls.py`](apps/accounts/urls.py) | Custom signup, login (email or username), logout, password reset flow, and `@login_required(next=...)`. |
 
 ---
 
@@ -115,24 +120,11 @@ Configuration is managed via `django-environ`. Copy `.env.example` to `.env` to 
 
 ---
 
-##  Deployment (Railway & Render)
+##  Deployment (Render)
 
-The project ships ready-to-deploy with Gunicorn and WhiteNoise static asset compression.
+Do **not** run `seed_demo` on a deployment: it is for local development and refuses to run when
+`DEBUG` is off. A real campus database starts empty.
 
-### Deploying to Railway
-1. Fork or clone this repository to your GitHub account.
-2. In Railway, click **New Project &rarr; Deploy from GitHub repo**.
-3. Add a PostgreSQL database to the project.
-4. Set the following Environment Variables in Railway:
-   - `DJANGO_SETTINGS_MODULE=config.settings.prod`
-   - `DATABASE_URL=${{Postgres.DATABASE_URL}}`
-   - `SECRET_KEY=<generate-a-secure-random-key>`
-   - `ALLOWED_HOSTS=${{RAILWAY_PUBLIC_DOMAIN}}`
-   - `CSRF_TRUSTED_ORIGINS=https://${{RAILWAY_PUBLIC_DOMAIN}}`
-5. Railway uses the included [`Procfile`](Procfile) to start Gunicorn and automatically runs migrations and static collection on release.
-6. Do **not** run `seed_demo` on a deployment: it is for local development and refuses to run when `DEBUG` is off. A real campus database starts empty.
-
-### Deploying to Render
 Target: a free Render web service in Singapore with a free Supabase Postgres (also Singapore).
 1. In Supabase, create a project and copy the **Supavisor session-mode pooler** connection string
    (port 5432). The direct connection is IPv6-only and will not work from Render.
