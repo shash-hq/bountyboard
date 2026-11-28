@@ -27,6 +27,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/bountyboard
+      REQUIRE_POSTGRES: "1" # the race tests fail instead of skipping
     strategy:
       matrix:
         python-version: ["3.12", "3.13"]
@@ -69,9 +70,22 @@ jobs:
         python manage.py makemigrations --check --dry-run --settings=config.settings.dev
 
     - name: Run Test Suite & Coverage
-      run: |
-        coverage run --branch manage.py test --settings=config.settings.test
-        coverage report --fail-under=92 --omit="*/tests*.py,*/migrations/*,manage.py,config/*"
+      run: make coverage
 
     - name: Mutation check (removing a lock, constraint or limit must fail the tests)
-      run: python scripts/mutation_check.py
+      run: make mutation
+
+  # The path a reader takes: a fresh checkout and nothing but Docker.
+  container:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Test suite in the container
+      run: docker compose run --rm app make test
+
+    - name: The app starts and answers
+      run: |
+        make up
+        curl --fail --silent --show-error http://127.0.0.1:8000/healthz
+        make down
