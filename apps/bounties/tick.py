@@ -4,7 +4,7 @@ A GitHub Actions cron calls it every ~10 minutes (the free web tier has no worke
 sleeps when idle, so the call also wakes it). Each call, in order: closes overdue bounties, closes lapsed campus
 verifications and queues renewal reminders, drains the email outbox, then deletes a batch of abandoned
 unverified accounts. All are idempotent and safe to run concurrently, so an overlapping or repeated call
-does no harm. Each call is recorded in a TickRun row. Running queries also keeps the free database from pausing.
+does no harm. Each call is recorded, best effort, in a TickRun row. Running queries also keeps the free database from pausing.
 
 Authentication is a shared secret in ``X-Tick-Secret``, compared in constant time. With no secret
 configured the endpoint does not exist (404): it fails closed.
@@ -52,9 +52,12 @@ def _record(request, started_at, started, result):
             counts={k: v for k, v in result.items() if not k.endswith("_error")},
             errors=sorted(k.removesuffix("_error") for k in result if k.endswith("_error")),
         )
-        TickRun.objects.filter(started_at__lt=started_at - RUN_RETENTION).delete()
     except Exception:  # noqa: BLE001
         logger.exception("tick: could not record the run")
+    try:
+        TickRun.objects.filter(started_at__lt=started_at - RUN_RETENTION).delete()
+    except Exception:  # noqa: BLE001
+        logger.exception("tick: could not prune old runs")
 
 
 @login_not_required

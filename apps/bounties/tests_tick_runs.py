@@ -106,6 +106,11 @@ class TickCadenceTests(TestCase):
         self.add(60 * 24 * 5)
         self.assertEqual(self.run_command("--days", "3")["all_sources"]["runs"], 1)
 
+    def test_it_refuses_a_window_longer_than_the_retention(self):
+        self.add(10)
+        with self.assertRaisesMessage(CommandError, "between 1 and 30"):
+            self.run_command("--days", "31")
+
     def test_it_fails_when_there_is_nothing_to_summarise(self):
         with self.assertRaisesMessage(CommandError, "No tick has been recorded"):
             self.run_command()

@@ -345,7 +345,7 @@ class TickRun(models.Model):
     source = models.CharField(max_length=32)  # the caller's X-Tick-Source
     commit = models.CharField(max_length=40, blank=True, default="")  # deployed code (RENDER_GIT_COMMIT)
     counts = models.JSONField(default=dict)  # what each task did
-    errors = models.JSONField(default=list)  # names of the tasks that failed
+    errors = models.JSONField(default=list)  # tasks that failed as a whole; failed items show in counts or logs
 
     class Meta:
         ordering = ["-started_at", "-id"]
