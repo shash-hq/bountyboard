@@ -1,6 +1,5 @@
 """Expired bounties are not offered, not sorted first, and don't hold a poster's cap."""
 import time
-import unittest
 from datetime import timedelta
 
 from django.contrib import admin
@@ -9,7 +8,7 @@ from django.test import RequestFactory, TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts.testing import create_verified_user
+from apps.accounts.testing import create_verified_user, requires_postgres
 
 from . import services
 from .exceptions import InvalidTransition
@@ -82,7 +81,7 @@ class CapIgnoresExpiredTests(TestCase):
         self.assertIn("deadline", admin.site._registry[Bounty].get_readonly_fields(request))
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "race tests need PostgreSQL row locks")
+@requires_postgres("race tests need PostgreSQL row locks")
 class EditVersusCreateRaceTests(TransactionTestCase):
     def test_an_edit_cannot_revive_a_bounty_that_a_create_counted_as_expired(self):
         poster = create_verified_user("capper", "capper@gmail.com", PW)  # cap is 1

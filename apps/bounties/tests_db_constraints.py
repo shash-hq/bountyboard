@@ -3,7 +3,6 @@
 State is written with ``queryset.update()`` on purpose: it skips ``save()``/``full_clean()`` and the
 services, so each rejection here comes from PostgreSQL. Remove a constraint and its test fails.
 """
-import unittest
 from datetime import timedelta
 
 from django.db import IntegrityError, connection, transaction
@@ -11,7 +10,7 @@ from django.db.models import RestrictedError
 from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 
-from apps.accounts.testing import create_verified_user
+from apps.accounts.testing import create_verified_user, requires_postgres
 
 from .models import Bounty, BountyStatus, Claim, ClaimStatus
 
@@ -109,7 +108,7 @@ class DeletionTests(ConstraintTestCase):
         self.assertEqual(Claim.objects.count(), 1)
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "the I2 trigger exists on PostgreSQL only")
+@requires_postgres("the I2 trigger exists on PostgreSQL only")
 class AcceptedClaimMatchesBountyTests(ConstraintTestCase):
     """The two-table half of I2, enforced by deferred constraint triggers."""
 
@@ -144,7 +143,7 @@ class AcceptedClaimMatchesBountyTests(ConstraintTestCase):
         connection.check_constraints()
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "the I2 trigger exists on PostgreSQL only")
+@requires_postgres("the I2 trigger exists on PostgreSQL only")
 class AcceptedClaimCommitTests(TransactionTestCase):
     def test_a_real_commit_is_refused(self):
         poster = create_verified_user("poster", "poster@example.com")

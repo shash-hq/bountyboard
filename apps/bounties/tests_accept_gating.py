@@ -1,5 +1,4 @@
 """I9: contact is exchanged only between two campus-verified users, checked under the user locks."""
-import unittest
 
 from datetime import timedelta
 
@@ -13,7 +12,7 @@ from django.utils import timezone
 
 from apps.accounts import moderation
 from apps.accounts.models import CampusVerification, User
-from apps.accounts.testing import campus_verify, create_verified_user
+from apps.accounts.testing import campus_verify, create_verified_user, requires_postgres
 from apps.bounties import services
 from apps.bounties.exceptions import NotPermitted
 from apps.bounties.models import Bounty, BountyStatus, Claim, ClaimStatus
@@ -107,7 +106,7 @@ class GatingTests(TestCase):
         self.assert_untouched(c)
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "race tests need PostgreSQL row locks")
+@requires_postgres("race tests need PostgreSQL row locks")
 class RevokeVersusAcceptRaceTests(TransactionTestCase):
     """Never release contact to someone whose verification was revoked before the accept committed.
 

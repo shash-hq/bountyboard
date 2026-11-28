@@ -1,6 +1,5 @@
 """Renewing a campus verification: who may, the single-use link, and what it changes."""
 import re
-import unittest
 from datetime import timedelta
 
 from django.conf import settings
@@ -12,6 +11,7 @@ from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts.testing import requires_postgres
 from apps.bounties.exceptions import NotPermitted
 from apps.bounties.policies import is_campus_verified
 from apps.bounties.tests_races import in_worker, wait_until_a_lock_request_is_waiting
@@ -207,7 +207,7 @@ class ViewTests(TestCase):
         self.assertContains(self.client.get(reverse("me")), reverse("accounts:renew"))
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "needs PostgreSQL row locks")
+@requires_postgres("needs PostgreSQL row locks")
 class DoubleConfirmRaceTests(TransactionTestCase):
     def test_two_confirmations_of_one_link_renew_exactly_once(self):
         u = campus_user("racer")

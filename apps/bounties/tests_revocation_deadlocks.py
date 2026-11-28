@@ -6,7 +6,6 @@ User and bounty locks are therefore FOR NO KEY UPDATE: still exclusive against e
 compatible with foreign-key checks.
 """
 import time
-import unittest
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
@@ -15,7 +14,7 @@ from django.test import TransactionTestCase
 from django.utils import timezone
 
 from apps.accounts import moderation
-from apps.accounts.testing import create_verified_user
+from apps.accounts.testing import create_verified_user, requires_postgres
 from apps.bounties import services
 from apps.bounties.exceptions import NotPermitted
 from apps.bounties.models import BountyStatus, ClaimStatus
@@ -24,7 +23,7 @@ from apps.bounties.tests_races import in_worker, make_bounty, make_claim, wait_u
 User = get_user_model()
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "deadlock tests need PostgreSQL row locks")
+@requires_postgres("deadlock tests need PostgreSQL row locks")
 class RevocationDeadlockTests(TransactionTestCase):
     def setUp(self):
         # Creation order matters: the poster has the lower id, so services lock the poster first and

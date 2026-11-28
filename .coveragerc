@@ -1,0 +1,16 @@
+# One definition of what coverage means here, shared by `make coverage` and CI.
+# Scope: application code in apps/ and config/. Not counted: tests, migrations, manage.py, the
+# settings modules and the WSGI/ASGI entry points.
+[run]
+branch = True
+
+[report]
+fail_under = 92
+omit =
+    */tests*.py
+    */migrations/*
+    manage.py
+    config/settings/*
+    config/wsgi.py
+    config/asgi.py
+    scripts/*

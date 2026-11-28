@@ -7,12 +7,11 @@ pass there would prove nothing. Every worker thread closes its own DB connection
 """
 import threading
 import time
-import unittest
 from datetime import timedelta
 from itertools import count
 
 from django.contrib.auth import get_user_model
-from apps.accounts.testing import create_verified_user
+from apps.accounts.testing import create_verified_user, requires_postgres
 from django.core.exceptions import ValidationError
 from django.db import connection, connections, transaction
 from django.test import TestCase, TransactionTestCase
@@ -101,7 +100,7 @@ def make_claim(bounty, claimant):
     return Claim.objects.create(bounty=bounty, claimant=claimant, message="m" * 12)
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "race tests need PostgreSQL row locks")
+@requires_postgres("race tests need PostgreSQL row locks")
 class TransitionRaceTests(TransactionTestCase):
     def setUp(self):
         self.poster = make_user("poster")
@@ -282,7 +281,7 @@ def bounty_fields():
     return dict(BOUNTY_FIELDS, deadline=timezone.now() + timedelta(days=2))
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "race tests need PostgreSQL row locks")
+@requires_postgres("race tests need PostgreSQL row locks")
 class CreateBountyCapRaceTests(TransactionTestCase):
     """I4: at most 5 OPEN bounties per user, even under concurrent creates."""
 
@@ -325,7 +324,7 @@ class CreateBountyCapRaceTests(TransactionTestCase):
         self.assertEqual(self.open_count(poster), 5)
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "race tests need PostgreSQL row locks")
+@requires_postgres("race tests need PostgreSQL row locks")
 class EditBountyRaceTests(TransactionTestCase):
     def setUp(self):
         self.poster = make_user("editposter")
