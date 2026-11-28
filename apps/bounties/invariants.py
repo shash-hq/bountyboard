@@ -41,14 +41,14 @@ class Violation:
 class _Data:
     """One read of everything the checks need."""
 
-    def __init__(self):
+    def __init__(self, history):
         self.now = timezone.now()
         self.bounties = {b.pk: b for b in Bounty.objects.select_related("accepted_claim", "poster")}
         self.claims = {c.pk: c for c in Claim.objects.select_related("claimant")}
         self.claims_of = defaultdict(list)
         for claim in self.claims.values():
             self.claims_of[claim.bounty_id].append(claim)
-        self.events = dict(Notification.objects.values_list("idempotency_key", "created_at"))
+        self.events = dict(Notification.objects.values_list("idempotency_key", "created_at")) if history else {}
         self.verifications = defaultdict(list)
         for user, since, revoked in CampusVerification.objects.values_list("user_id", "verified_at", "revoked_at"):
             self.verifications[user].append((since, revoked))
@@ -219,7 +219,7 @@ def _i9_acceptances(data):
 
 
 def _run(history, viewers):
-    data = _Data()
+    data = _Data(history)
     checks = [_i1(data), _i2(data), _i3(data), _i4(data), _i6(data, viewers), _i8(data), _i9_bindings(data)]
     if history:
         checks += [_i5_i7(data), _i9_acceptances(data)]
@@ -232,6 +232,9 @@ def check(history=True, viewers=()) -> list:
     ``history=False`` runs only the state checks, for data that was not written through the services
     (the demo seed, hand-built fixtures). ``viewers`` are extra users whose contact access I6 tries,
     besides each bounty's poster and claimants and every moderator.
+
+    Called inside a transaction (as tests do), it reads under that transaction's isolation level: the
+    caller is then responsible for nothing else writing in the meantime.
     """
     if connection.in_atomic_block or connection.vendor != "postgresql":
         return _run(history, viewers)
