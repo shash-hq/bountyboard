@@ -174,7 +174,7 @@ user gets one row. A poster cancelling a bounty with no pending claims has nobod
 | `cancel_after_counterparty_revocation` | bounty, accepted claim, both users |
 | Revocation and other moderator actions on a user | the moderator and the subject |
 
-`create_claim`, `reject_claim` and `withdraw_claim` find which bounty to lock with an unlocked read of
+`accept_claim`, `reject_claim` and `withdraw_claim` find which bounty to lock with an unlocked read of
 `claim.bounty_id`, which never changes; everything else is re-read after the lock. Account deletion
 runs the bounty services first, each in its own transaction, and locks the user row only afterwards.
 Revocation reads bounties without locking them, so it never holds a user lock while waiting for a
