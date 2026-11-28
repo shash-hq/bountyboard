@@ -1,0 +1,32 @@
+"""Each transition checks where it starts from, even when another invariant should have made the
+situation impossible (I5)."""
+from datetime import timedelta
+
+from django.test import TestCase
+from django.utils import timezone
+
+from apps.accounts.testing import create_verified_user
+
+from . import services
+from .exceptions import InvalidTransition
+from .models import Bounty, BountyStatus, Claim, ClaimStatus
+
+
+class AcceptOnAClosedBountyTests(TestCase):
+    def test_a_stray_pending_claim_cannot_reopen_a_cancelled_bounty(self):
+        """No service leaves a PENDING claim on a closed bounty (I3). If one existed anyway (a data
+        fix, a future bug), accepting it must not move the bounty from CANCELLED to CLAIMED."""
+        poster = create_verified_user("poster", "poster@example.org", campus=True)
+        claimant = create_verified_user("claimant", "claimant@example.org", campus=True)
+        bounty = services.create_bounty(poster, title="Closed bounty", description="d" * 30, reward=100,
+                                        deadline=timezone.now() + timedelta(days=2))
+        claim = services.create_claim(bounty.pk, claimant, "m" * 12)
+        Bounty.objects.filter(pk=bounty.pk).update(status=BountyStatus.CANCELLED)  # claim left PENDING
+
+        with self.assertRaisesMessage(InvalidTransition, "Cannot accept claims on a bounty"):
+            services.accept_claim(claim.pk, poster)
+
+        bounty.refresh_from_db()
+        claim.refresh_from_db()
+        self.assertEqual((bounty.status, claim.status), (BountyStatus.CANCELLED, ClaimStatus.PENDING))
+        self.assertFalse(Claim.objects.filter(status=ClaimStatus.ACCEPTED).exists())
