@@ -172,9 +172,10 @@ make coverage   # branch coverage of app code, with the same gate as CI
 make mutation   # remove each lock, constraint and rate limit; a test must fail
 ```
 
-These targets refuse to run on another database (`ALLOW_SQLITE=1` overrides, for a quick local run;
-the race tests are then skipped). Coverage is branch coverage of `apps/` and `config/`, without tests,
-migrations, `manage.py`, the settings modules and the WSGI/ASGI entry points.
+These targets refuse to run unless `DATABASE_URL` in the environment is PostgreSQL. For a quick local
+run, `ALLOW_SQLITE=1 make test` skips the PostgreSQL-only tests (`make mutation` and `make bench` still
+need PostgreSQL). Coverage is branch coverage of `apps/` and `config/`, without tests and their
+helpers, migrations, the settings modules and the WSGI/ASGI entry points.
 
 [CI](https://github.com/shash-hq/bountyboard/actions/workflows/ci.yml) runs the suite, the coverage gate and the mutation check.
 

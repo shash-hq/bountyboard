@@ -27,7 +27,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/bountyboard
-      REQUIRE_POSTGRES: "1" # the race tests fail instead of skipping
+      REQUIRE_POSTGRES: "1" # PostgreSQL-only test classes fail instead of skipping
     strategy:
       matrix:
         python-version: ["3.12", "3.13"]

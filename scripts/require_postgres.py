@@ -10,14 +10,15 @@ import sys
 
 def check(environ):
     """(exit code, message) for this environment."""
-    if environ.get("DATABASE_URL", "").startswith(("postgres://", "postgresql://")):
+    if environ.get("DATABASE_URL", "").lower().startswith(("postgres://", "postgresql://")):
         return 0, ""
     if environ.get("ALLOW_SQLITE") == "1":
         return 0, "WARNING: ALLOW_SQLITE=1 and DATABASE_URL is not PostgreSQL: the race tests will not run."
     return 1, (
         "DATABASE_URL must be a PostgreSQL URL, e.g. export DATABASE_URL=postgres://localhost/bountyboard\n"
         "(or use: docker compose run --rm app make test). SQLite ignores row locks, so the race tests\n"
-        "would skip and the run would prove nothing about them. ALLOW_SQLITE=1 overrides."
+        "would skip and the run would prove nothing about them. ALLOW_SQLITE=1 overrides. A DATABASE_URL\n"
+        "that is only in .env does not count: export it."
     )
 
 
