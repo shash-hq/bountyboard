@@ -1,5 +1,5 @@
 from django.contrib import admin, messages
-from .models import Bounty, Claim, Report
+from .models import Bounty, Claim, Report, TickRun
 
 
 @admin.action(description="Hide selected bounties from public board")
@@ -89,3 +89,21 @@ class ReportAdmin(admin.ModelAdmin):
     list_filter = ["resolved", "reason", "created_at"]
     search_fields = ["bounty__title", "reporter__username", "note"]
     actions = [mark_reports_resolved, resolve_and_hide_bounty]
+
+
+@admin.register(TickRun)
+class TickRunAdmin(admin.ModelAdmin):
+    """A log: look, don't touch. The tick prunes it."""
+
+    list_display = ["started_at", "source", "duration_ms", "errors", "commit"]
+    list_filter = ["source"]
+    date_hierarchy = "started_at"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

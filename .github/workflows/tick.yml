@@ -40,4 +40,4 @@ jobs:
           # A cold start of the free instance can take ~60 s, so retry and allow a long first response.
           curl --silent --show-error --fail-with-body --proto '=https' \
             --retry 3 --retry-delay 15 --retry-all-errors --max-time 90 \
-            -X POST -H "X-Tick-Secret: ${TICK_SECRET}" "${TICK_URL}"
+            -X POST -H "X-Tick-Secret: ${TICK_SECRET}" -H "X-Tick-Source: github-actions" "${TICK_URL}"

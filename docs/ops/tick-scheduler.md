@@ -53,6 +53,21 @@ To rotate the secret, update all three places, in this order:
 
 Ticks answer `403` between the first step and the others; the next one catches up.
 
+## How often it really runs
+
+Each authenticated call is recorded, best effort (`TickRun`, read-only in the admin, kept for 30
+days): a call whose process dies, or whose row cannot be written, shows up only as a longer gap. The
+row carries the caller's `X-Tick-Source`: the two schedulers send `pg_cron` and `github-actions`, and a
+missing or malformed value is stored as `unknown`. A row lists a task under `errors` only when the
+whole task failed; single emails that failed appear in its counts, and single bounties that could not
+be expired only in the app log. To summarise the gaps
+and durations of the last days into `docs/report/data/ops/tick_cadence.json`, run this on your own
+machine with `DATABASE_URL` set to the deployed database. It only reads from the database.
+
+```bash
+python manage.py tick_cadence --days 3
+```
+
 ## Limits and things to verify
 
 - **Not yet run against Supabase.** The SQL follows the documentation; nothing here has executed it.
