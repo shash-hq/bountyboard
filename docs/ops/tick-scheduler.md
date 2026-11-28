@@ -53,6 +53,17 @@ To rotate the secret, update all three places, in this order:
 
 Ticks answer `403` between the first step and the others; the next one catches up.
 
+## How often it really runs
+
+Every authenticated call is recorded (`TickRun`, read-only in the admin, kept for 30 days) with its
+`X-Tick-Source`: `pg_cron`, `github-actions`, or `unknown` for anything else. To summarise the gaps
+and durations of the last days into `docs/report/data/ops/tick_cadence.json`, run this on your own
+machine with `DATABASE_URL` set to the deployed database. It only reads.
+
+```bash
+python manage.py tick_cadence --days 3
+```
+
 ## Limits and things to verify
 
 - **Not yet run against Supabase.** The SQL follows the documentation; nothing here has executed it.
