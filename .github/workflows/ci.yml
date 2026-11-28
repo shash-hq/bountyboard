@@ -83,6 +83,11 @@ jobs:
     - name: Run Test Suite & Coverage
       run: make coverage
 
+    # Fails if the shipped configuration shows a violation or a cell errors; the committed results are
+    # not overwritten.
+    - name: Anomaly matrix
+      run: make anomaly-matrix MATRIX="--out ${{ runner.temp }}/matrix"
+
     - name: Mutation check (removing a lock, constraint or limit must fail the tests)
       run: make mutation
 
