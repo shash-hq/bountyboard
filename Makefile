@@ -23,7 +23,7 @@ test: require-postgres
 # Scope, gate and omissions are in .coveragerc.
 coverage: require-postgres
 	$(PYTHON) -m coverage run manage.py test $(SETTINGS) --noinput
-	@echo "Branch coverage of apps/ and config/, without tests, migrations, manage.py, settings and wsgi/asgi:"
+	@echo "Branch coverage of apps/ and config/, without tests and helpers, migrations, settings and wsgi/asgi:"
 	$(PYTHON) -m coverage report
 
 # Run the concurrency tests 20 times; stops at the first failure.

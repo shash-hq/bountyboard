@@ -1,4 +1,5 @@
 """The guards that stop a run on the wrong database from looking like a pass."""
+import os
 import re
 import shutil
 import subprocess
@@ -19,7 +20,7 @@ GUARDED_TARGETS = ("test", "coverage", "mutation", "stress", "bench")
 
 class RequirePostgresScriptTests(SimpleTestCase):
     def test_postgres_urls_pass(self):
-        for url in ("postgres://localhost/x", "postgresql://u:p@db:5432/x"):
+        for url in ("postgres://localhost/x", "postgresql://u:p@db:5432/x", "POSTGRES://localhost/x"):
             self.assertEqual(check({"DATABASE_URL": url}), (0, ""))
 
     def test_unset_or_sqlite_is_refused(self):
@@ -36,10 +37,13 @@ class RequirePostgresScriptTests(SimpleTestCase):
 
 @unittest.skipUnless(shutil.which("make"), "make is not installed")
 class MakefileGuardTests(SimpleTestCase):
-    def make(self, *args, env=None):
+    def make(self, *args):
+        # No database settings, and nothing inherited from an outer `make test`.
+        inherited = ("DATABASE_URL", "ALLOW_SQLITE", "MAKEFLAGS", "MFLAGS", "MAKELEVEL")
+        env = {name: value for name, value in os.environ.items() if name not in inherited}
         return subprocess.run(
             ["make", f"PYTHON={sys.executable}", *args], cwd=ROOT, capture_output=True, text=True,
-            env={"PATH": "/usr/bin:/bin", **(env or {})},
+            env=env,
         )
 
     def test_every_target_that_needs_postgres_checks_first(self):
@@ -82,6 +86,11 @@ class RequiresPostgresDecoratorTests(SimpleTestCase):
         self.assertFalse(result.wasSuccessful())
         self.assertEqual(result.skipped, [])
         self.assertIn("REQUIRE_POSTGRES=1", result.errors[0][1])
+
+    def test_refuses_to_decorate_a_method(self):
+        # On a function the REQUIRE_POSTGRES branch would set an unused attribute and the test would pass.
+        with mock.patch.object(connection, "vendor", "sqlite"), self.assertRaises(TypeError):
+            requires_postgres("needs row locks")(lambda self: None)
 
     def test_no_test_module_skips_on_vendor_by_hand(self):
         by_hand = re.compile(r"skip(Unless|If)\(\s*connection\.vendor")
