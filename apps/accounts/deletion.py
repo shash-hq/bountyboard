@@ -15,7 +15,7 @@ stays: ids, bounties, claims, reports, audit rows, the HMAC binding and revocati
 data: a keyed hash, last 4 digits, reasons). Bounty and claim *text* the user wrote stays too, shown
 under the placeholder username; scrubbing user-authored content is a separate decision.
 
-Lock order (CLAUDE.local.md): bounty -> claims -> user. The cleanup goes through the bounties
+Lock order (docs/design.md): bounty -> claims -> user. The cleanup goes through the bounties
 services, each in its own transaction (which take bounty then claims). Only after those commit do we
 lock the user row, so we never hold the user lock while a service takes a bounty lock.
 """

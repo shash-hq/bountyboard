@@ -2,7 +2,7 @@
 verified. Least privilege: the verifier needs only ``accounts.verify_student`` and sees only the
 username, never the student's email or contact.
 
-Lock order (CLAUDE.local.md): bounty -> claims -> user; users in ascending id order.
+Lock order (docs/design.md): bounty -> claims -> user; users in ascending id order.
 """
 import hashlib
 import hmac
