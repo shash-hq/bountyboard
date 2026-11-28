@@ -2,7 +2,7 @@
 the lock, and writes exactly one AuditEvent in the same transaction, so there is no privileged
 action without a record and no record of an action that rolled back.
 
-Lock order (CLAUDE.local.md): bounty -> claims -> user; users ascending by id. ``accept_claim``
+Lock order (docs/design.md): bounty -> claims -> user; users ascending by id. ``accept_claim``
 (PR 6) locks the same user rows, which is what makes accept and revoke serialize: either the accept
 sees the verification already revoked and fails, or the revoke waits until the accept commits.
 """

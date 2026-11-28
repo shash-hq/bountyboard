@@ -1,6 +1,6 @@
 """Campus verification: who counts as campus-verified, and the CAMPUS_EMAIL path to become one.
 
-Lock order (see CLAUDE.local.md): bounty -> claims -> user. Everything here runs under the locked
+Lock order (see docs/design.md): bounty -> claims -> user. Everything here runs under the locked
 user row that the caller (``services.confirm_email``) already holds, so two concurrent confirms for
 one user serialize and the "one active verification per user" index never fires in normal flow.
 """
