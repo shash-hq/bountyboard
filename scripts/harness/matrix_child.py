@@ -186,6 +186,9 @@ def interleave(calls, first, second, retry):
     a.resume.set()
     a.join(TIMEOUT)
     b.join(TIMEOUT)
+    if a.is_alive() or b.is_alive():
+        # A live actor still holds its connection and could write into the next cell's rows.
+        raise RuntimeError(f"an actor did not finish: {first}={a.result}, {second}={b.result}")
     order = [name for _, name in sorted(
         (actor.finished_at or float("inf"), name) for actor, name in ((a, first), (b, second))
     )]

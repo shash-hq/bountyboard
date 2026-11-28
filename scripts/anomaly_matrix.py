@@ -82,7 +82,7 @@ def markdown(report):
             attempts = max(r["attempts"] for r in cell["actors"].values())
             if attempts > 1:
                 text += f" ×{attempts}"
-            if cell["expected"] and cell["expected"] != cell["outcome"]:
+            if cell["expected"] != cell["outcome"]:
                 text += " ⚠"
             shown.append(text)
         lines.append(f"| {scenario} | {first} | " + " | ".join(shown) + " |")

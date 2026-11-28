@@ -7,7 +7,7 @@ from unittest import mock
 from django.test import SimpleTestCase
 
 from scripts.anomaly_matrix import EXPECTED, parse_expected
-from scripts.harness import common
+from scripts.harness import common, matrix_child
 
 
 class StripLocksTests(SimpleTestCase):
@@ -76,8 +76,11 @@ class RetryTests(SimpleTestCase):
 
 
 class ExpectedTableTests(SimpleTestCase):
-    def test_every_configuration_has_a_prediction_for_every_row(self):
-        expected = parse_expected(EXPECTED.read_text())
-        rows = {(scenario, first) for scenario, first, _ in expected}
-        self.assertEqual(len(expected), len(rows) * len(common.CONFIGS))
-        self.assertEqual({config for *_, config in expected}, set(common.CONFIGS))
+    def test_every_cell_that_runs_has_a_prediction(self):
+        cells = {
+            (scenario.__name__, first, config)
+            for scenario, orders in matrix_child.SCENARIOS
+            for first, _ in orders
+            for config in common.CONFIGS
+        }
+        self.assertEqual(set(parse_expected(EXPECTED.read_text())), cells)
