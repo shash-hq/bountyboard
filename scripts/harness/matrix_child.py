@@ -22,7 +22,7 @@ import django  # noqa: E402
 django.setup()
 
 from django.core.management import call_command  # noqa: E402
-from django.db import IntegrityError, connection, connections  # noqa: E402
+from django.db import IntegrityError, connection, connections, transaction  # noqa: E402
 from django.test.utils import (  # noqa: E402
     setup_databases,
     setup_test_environment,
@@ -216,9 +216,14 @@ def main():
     setup_test_environment()
     databases = setup_databases(verbosity=0, interactive=False)
     try:
-        with connection.cursor() as cursor:
+        # Inside a transaction: the level applies to transactions, not to autocommit statements.
+        with transaction.atomic(), connection.cursor() as cursor:
             cursor.execute("SHOW transaction_isolation")
             isolation = cursor.fetchone()[0]
+            wanted = common.CONFIGS[config][0].replace("_", " ").lower()
+            if isolation != wanted:
+                raise RuntimeError(f"{config} should run at {wanted}, but transactions are {isolation}")
+        with connection.cursor() as cursor:
             cursor.execute("SHOW server_version")
             server_version = cursor.fetchone()[0]
         cells = []
