@@ -27,7 +27,9 @@ select cron.schedule(
         headers := jsonb_build_object(
             'Content-Type', 'application/json',
             'X-Tick-Secret',
-            (select decrypted_secret from vault.decrypted_secrets where name = 'bountyboard_tick_secret')
+            (select decrypted_secret from vault.decrypted_secrets where name = 'bountyboard_tick_secret'),
+            -- Recorded with each run, so this scheduler's cadence can be told apart from the backup's.
+            'X-Tick-Source', 'pg_cron'
         ),
         -- The default is 2000 ms. A sleeping Render instance takes about a minute to wake,
         -- and the tick itself may then use up to ~30 s.

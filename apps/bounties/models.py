@@ -331,3 +331,24 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.kind} for {self.recipient_id}"
+
+
+class TickRun(models.Model):
+    """One authenticated call of /internal/tick: when it ran, how long it took and what it did.
+
+    The record of how often the scheduler really runs. No personal data; the tick itself prunes rows
+    older than tick.RUN_RETENTION.
+    """
+
+    started_at = models.DateTimeField(db_index=True)
+    duration_ms = models.PositiveIntegerField()
+    source = models.CharField(max_length=32)  # the caller's X-Tick-Source
+    commit = models.CharField(max_length=40, blank=True, default="")  # deployed code (RENDER_GIT_COMMIT)
+    counts = models.JSONField(default=dict)  # what each task did
+    errors = models.JSONField(default=list)  # tasks that failed as a whole; failed items show in counts or logs
+
+    class Meta:
+        ordering = ["-started_at", "-id"]
+
+    def __str__(self):
+        return f"{self.source} at {self.started_at:%Y-%m-%d %H:%M:%S}"
