@@ -13,7 +13,7 @@ jobs:
     # makes select_for_update a no-op, which hides the real races.
     services:
       postgres:
-        image: postgres:16
+        image: postgres:${{ matrix.postgres-version }}
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -31,6 +31,8 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.12", "3.13"]
+        # 17 is what production runs (Supabase, 17.x); 16 is what the audit and local development used.
+        postgres-version: ["16", "17"]
 
     steps:
     - uses: actions/checkout@v4
