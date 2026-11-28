@@ -155,7 +155,15 @@ new deployment by hand.
 
 ##  Testing & Quality Assurance
 
-The tests need PostgreSQL, because SQLite ignores the row locks they exercise:
+The tests need PostgreSQL, because SQLite ignores the row locks they exercise. With Docker, nothing
+else is needed:
+
+```bash
+docker compose run --rm app make test
+make up      # the app on http://localhost:8000, `make down` to stop
+```
+
+With a local PostgreSQL:
 
 ```bash
 export DATABASE_URL=postgres://localhost/bountyboard
@@ -163,6 +171,10 @@ make test       # the suite
 make coverage   # branch coverage of app code, with the same gate as CI
 make mutation   # remove each lock, constraint and rate limit; a test must fail
 ```
+
+These targets refuse to run on another database (`ALLOW_SQLITE=1` overrides, for a quick local run;
+the race tests are then skipped). Coverage is branch coverage of `apps/` and `config/`, without tests,
+migrations, `manage.py`, the settings modules and the WSGI/ASGI entry points.
 
 [CI](https://github.com/shash-hq/bountyboard/actions/workflows/ci.yml) runs the suite, the coverage gate and the mutation check.
 
