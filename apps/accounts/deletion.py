@@ -48,7 +48,6 @@ def _blocked() -> DeletionBlocked:
 
 
 def delete_account(user_id, now=None) -> None:
-    now = now or timezone.now()
     user = User.objects.filter(pk=user_id).first()
     if user is None or user.deleted_at is not None:
         raise InvalidState("This account is already deleted.")
@@ -81,7 +80,7 @@ def delete_account(user_id, now=None) -> None:
             or Claim.objects.filter(claimant_id=user_id, status=ClaimStatus.PENDING).exists()
         ):
             raise _blocked()
-        _anonymize(locked, now)
+        _anonymize(locked, now or timezone.now())  # dated under the lock (I9 reads it)
 
 
 def _anonymize(user, now) -> None:
