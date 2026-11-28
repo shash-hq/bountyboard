@@ -304,8 +304,8 @@ constant time, and does not exist (404) if no secret is configured. In order, it
 4. deletes a batch of abandoned unverified accounts.
 
 A failure in one step does not skip the others, and the response is an error if any step failed. Each
-authenticated call is then recorded in a `TickRun` row (start, duration, per-task counts, failed
-tasks, the caller's `X-Tick-Source`), and rows past their retention are pruned. `manage.py
+authenticated call is then recorded, best effort, in a `TickRun` row (start, duration, per-task counts,
+tasks that failed as a whole, the caller's `X-Tick-Source`), and rows past their retention are pruned. `manage.py
 tick_cadence` summarises them. Every
 step is safe to run twice or concurrently. Correctness does not depend on the tick being on time: an
 overdue bounty cannot be claimed or accepted, and a lapsed verification does not count, before the

@@ -10,6 +10,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from apps.bounties.models import TickRun
+from apps.bounties.tick import RUN_RETENTION
 from scripts.harness.common import git_state
 
 DEFAULT_OUT = Path("docs/report/data/ops/tick_cadence.json")
@@ -46,8 +47,8 @@ class Command(BaseCommand):
         parser.add_argument("--out", type=Path, default=settings.BASE_DIR / DEFAULT_OUT)
 
     def handle(self, *args, days, out, **options):
-        if days < 1:
-            raise CommandError("--days must be at least 1")
+        if not 1 <= days <= RUN_RETENTION.days:
+            raise CommandError(f"--days must be between 1 and {RUN_RETENTION.days}, how long runs are kept")
         now = timezone.now()
         rows = list(
             TickRun.objects.filter(started_at__gte=now - timedelta(days=days))
