@@ -2,8 +2,8 @@
 # The credentials are throwaway values for a database that is not published outside this network.
 services:
   db:
-    # Must match the major version production runs (and the CI service in .github/workflows/ci.yml).
-    image: postgres:16
+    # The major version production runs (Supabase); CI tests it too.
+    image: postgres:17
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
