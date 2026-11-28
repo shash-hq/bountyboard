@@ -9,7 +9,7 @@ Today the app uses `auth.User` (no `apps/accounts/models.py`). Signup gates on `
 - In-person ID check is the **fallback**.
 - The staff role is granted only by a moderator or an allowlist, never inferred from email.
 
-PR 1 updates CLAUDE.local.md to match (decision 2 and invariant I9).
+PR 1 records this as decision 2 and invariant I9 (see [design.md](../design.md)).
 
 ## Verification tiers
 
@@ -40,7 +40,7 @@ Methods enum: `CAMPUS_EMAIL`, `IN_PERSON`. `VOUCH` is **not** added until it is 
 - `reg_no_last4`, `user` FK, `bound_at`.
 - `source`: `SELF_DECLARED` (typed in on the campus-email path) or `CARD_CHECKED` (a verifier saw the card). Moderators use it in review: a card check outranks a self-declaration.
 - **Collected on both paths.** The `CAMPUS_EMAIL` confirm form also asks for the reg no, with the same normalization and HMAC.
-- **A collision never blocks** (on either path). If the HMAC is already bound to another user, the binding is inserted inside a savepoint, the savepoint catches the `IntegrityError`, and the verification still goes through with `identity=NULL`. An `IdentityReview` item is opened. A mistyped or squatted reg no therefore can't lock out the real owner. The trade-off is that I9's "one account per reg no" becomes "one *bound* account per reg no; duplicates are flagged for review, not prevented". I'll update I9's wording in CLAUDE.local.md to match.
+- **A collision never blocks** (on either path). If the HMAC is already bound to another user, the binding is inserted inside a savepoint, the savepoint catches the `IntegrityError`, and the verification still goes through with `identity=NULL`. An `IdentityReview` item is opened. A mistyped or squatted reg no therefore can't lock out the real owner. The trade-off is that I9's "one account per reg no" becomes "one *bound* account per reg no; duplicates are flagged for review, not prevented". I9's wording in [design.md](../design.md) says so.
 - The binding outlives revocation, so a revoked user can't re-verify the same card on a new account. Only a moderator `release_identity` (audited) frees it, e.g. when someone verified with another student's number.
 - No plaintext and no reversible copy. Moderators look up a student by typing a reg no, which is HMACed and compared; the lookup is audited.
 
@@ -165,7 +165,7 @@ New prod-required settings (fail closed in `config/settings/prod.py`): `REG_NO_H
 
 ## PR breakdown (each: small commits, tests in the same commit, full Postgres suite green, "not covered" list)
 
-1. **Custom user + migration reset.** Adds User, the case-insensitive unique constraints, `email_verified_at` (existing behaviour otherwise unchanged; signup still logs in), the groups migration, the drift test, admin and seed. Tests: an `IntegrityError` on `A@x.com` vs `a@x.com` and on usernames, at the ORM `bulk_create` level so form checks are bypassed. Also updates CLAUDE.local.md decision 2 / I9.
+1. **Custom user + migration reset.** Adds User, the case-insensitive unique constraints, `email_verified_at` (existing behaviour otherwise unchanged; signup still logs in), the groups migration, the drift test, admin and seed. Tests: an `IntegrityError` on `A@x.com` vs `a@x.com` and on usernames, at the ORM `bulk_create` level so form checks are bypassed. Also updates decision 2 / I9.
 2. **Policies + domain exceptions.** A pure refactor: `can_moderate`, `NotPermitted`, and replacing the scattered checks. No behaviour change except dropping `is_staff`-as-moderator, which gets a test.
 3. **Email verification** on top of the existing signup domain gate (the gate is **not** removed here). Covers the token flow, POST-confirm, resend rate-limited per address and IP, login refused for unverified accounts, the logout middleware, `LoginRequiredMiddleware`, the landing page and `/board/`, and the robots/sitemap scope. `CAMPUS_EMAIL` auto-verification is **not** in this PR (no model yet).
 4. **Campus verification model + services.** Adds `StudentIdentity`, `CampusVerification`, `IdentityReview`, `AuditEvent`, and `CAMPUS_EMAIL` on confirm (the reg-no field, plus a review on collision). TTL is enforced in the policy from day one. Also **removes the signup domain gate and introduces `ALLOWED_CAMPUS_DOMAINS`** together with the campus check (closes Phase 0), and adds the `User` staff fields (`staff_since`, `staff_source`, `staff_granted_by`) with their check constraint, the allowlisted staff grant, `verify_in_person` with the rate limit, `revoke_verification`, `release_identity`, card-name encryption and the prod settings. `accounts.verify_student` is already on `User` (PR 1); no move. Admin is read-only; its actions call services.
