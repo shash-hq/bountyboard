@@ -58,7 +58,9 @@ class DesignDocTests(SimpleTestCase):
     def test_transition_tables_match_the_stateful_test(self):
         for title, allowed in (("Bounty", ALLOWED_BOUNTY_MOVES), ("Claim", ALLOWED_CLAIM_MOVES)):
             with self.subTest(model=title):
-                rows = re.findall(r"^\| ([A-Z]+) \| ([A-Z]+) \|", section(title), re.M)
+                table = [line for line in section(title).splitlines() if line.startswith("|")][2:]  # no header
+                rows = re.findall(r"^\| ([A-Z]+) \| ([A-Z]+) \|", "\n".join(table), re.M)
+                self.assertEqual(len(rows), len(table), "a table row is not in the | STATE | STATE | form")
                 self.assertEqual(set(rows), {(str(a), str(b)) for a, b in allowed})
 
     @unittest.skipUnless(shutil.which("git") and (ROOT / ".git").exists(), "not a git checkout")
