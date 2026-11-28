@@ -1,7 +1,7 @@
 """The unverified-account purge runs from /internal/tick, in bounded batches (issue #14)."""
 import threading
 from datetime import timedelta
-from unittest import mock, skipUnless
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -11,7 +11,7 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
 from apps.accounts import services
-from apps.accounts.testing import create_verified_user
+from apps.accounts.testing import create_verified_user, requires_postgres
 
 User = get_user_model()
 SECRET = "s" * 40
@@ -114,7 +114,7 @@ class PurgeFromTickTests(TestCase):
         self.assertTrue(User.objects.filter(pk=later.pk).exists())
 
 
-@skipUnless(connection.vendor == "postgresql", "needs real row locks")
+@requires_postgres("needs real row locks")
 class PurgeSkipsLockedRowsTests(TransactionTestCase):
     def test_a_locked_account_is_skipped_instead_of_waited_for(self):
         user = abandoned("busy")

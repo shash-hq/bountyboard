@@ -1,5 +1,4 @@
 """After a claim exists the poster may only improve the offer (reward up, deadline later, scope frozen)."""
-import unittest
 from datetime import timedelta
 
 from django.db import connection, transaction
@@ -7,7 +6,7 @@ from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts.testing import create_verified_user
+from apps.accounts.testing import create_verified_user, requires_postgres
 
 from . import services
 from .exceptions import InvalidTransition
@@ -134,7 +133,7 @@ class EditTermsTests(TestCase):
         self.assertEqual(self.bounty.reward, 1000)
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "race tests need PostgreSQL row locks")
+@requires_postgres("race tests need PostgreSQL row locks")
 class EditVersusClaimRaceTests(TransactionTestCase):
     """The claim check is made under the bounty lock. A claim committed while the edit waits for that
     lock must be seen by it; checking before the lock would let the cut through."""

@@ -1,5 +1,4 @@
 """Revocation consequences: the counterparty is notified, and may cancel (and only then)."""
-import unittest
 
 from datetime import timedelta
 from unittest import mock
@@ -14,7 +13,7 @@ from django.utils import timezone
 from apps.accounts import moderation
 from apps.accounts.errors import InvalidState
 from apps.accounts.models import CampusVerification, User
-from apps.accounts.testing import campus_verify, create_verified_user
+from apps.accounts.testing import campus_verify, create_verified_user, requires_postgres
 from apps.bounties import services
 from apps.bounties.exceptions import InvalidTransition, NotPermitted
 from apps.bounties.models import Bounty, BountyStatus, Claim, ClaimStatus, Notification, NotificationKind
@@ -209,7 +208,7 @@ class CancelViewTests(Base):
         self.assert_still_claimed()
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "race tests need PostgreSQL row locks")
+@requires_postgres("race tests need PostgreSQL row locks")
 class CancelVersusReVerifyRaceTests(TransactionTestCase):
     """The cancel is decided on the locked user rows, so a re-verification that commits first wins.
 

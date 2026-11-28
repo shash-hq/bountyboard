@@ -8,11 +8,11 @@ has already read the stale row, so the test goes red.
 Claim-vs-accept, edit-vs-accept, the open-bounty cap and revoke-vs-accept live in tests_races.py and
 tests_accept_gating.py.
 """
-import unittest
 
 from django.db import connection, transaction
 from django.test import TransactionTestCase
 
+from apps.accounts.testing import requires_postgres
 from apps.bounties import services
 from apps.bounties.exceptions import InvalidTransition
 from apps.bounties.models import Bounty, BountyStatus, Claim, ClaimStatus
@@ -25,7 +25,7 @@ from apps.bounties.tests_races import (
 )
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "race tests need PostgreSQL row locks")
+@requires_postgres("race tests need PostgreSQL row locks")
 class BountyLockAnomalyTests(TransactionTestCase):
     def setUp(self):
         self.poster = make_user("poster")

@@ -1,5 +1,4 @@
 """Revoke, release identity, reveal card name: permission, audit, and lock behaviour."""
-import unittest
 
 import threading
 from datetime import timedelta
@@ -10,6 +9,7 @@ from django.test import TestCase, TransactionTestCase
 from django.db import transaction
 from django.utils import timezone
 
+from apps.accounts.testing import requires_postgres
 from apps.bounties.tests_races import in_worker, wait_until_a_lock_request_is_waiting
 
 from . import campus, desk, moderation
@@ -158,7 +158,7 @@ class RevealCardNameTests(ModTestCase):
             moderation.reveal_card_name(self.mod.pk, self.student.pk, "why")
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "race tests need PostgreSQL row locks")
+@requires_postgres("race tests need PostgreSQL row locks")
 class RevokeLocksTheSubjectRowTests(TransactionTestCase):
     """accept_claim (PR 6) will lock this same row, so holding it must block a revoke."""
 

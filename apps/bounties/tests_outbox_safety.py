@@ -1,6 +1,5 @@
 """What must not go out by email, or go wrong on the way out."""
 import threading
-import unittest
 from datetime import timedelta
 from unittest import mock
 
@@ -10,6 +9,7 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts.testing import requires_postgres
 from apps.accounts import moderation
 from apps.accounts.models import User
 
@@ -74,7 +74,7 @@ class ExpiredFilterTests(TestCase):
         self.assertEqual({b.pk for b in response.context["bounties"]}, {swept.pk, overdue.pk})
 
 
-@unittest.skipUnless(connection.vendor == "postgresql", "needs PostgreSQL advisory locks")
+@requires_postgres("needs PostgreSQL advisory locks")
 class DailyCapConcurrencyTests(TransactionTestCase):
     @override_settings(OUTBOX_EMAIL_DAILY_CAP=1)
     def test_two_deliveries_at_once_cannot_both_spend_the_last_slot(self):

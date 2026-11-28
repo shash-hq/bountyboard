@@ -2,7 +2,7 @@
 PYTHON ?= python
 SETTINGS = --settings=config.settings.test
 
-.PHONY: install lock test coverage stress mutation bench
+.PHONY: install lock test coverage stress mutation bench require-postgres up down
 
 install:
 	$(PYTHON) -m pip install --require-hashes -r requirements-dev.lock
@@ -13,24 +13,37 @@ lock:
 	uv pip compile requirements.txt --universal --python-version 3.12 --generate-hashes $(UPGRADE) -o requirements.lock
 	uv pip compile requirements-dev.txt --universal --python-version 3.12 --generate-hashes $(UPGRADE) -o requirements-dev.lock
 
-test:
+# SQLite ignores row locks, so a run on it proves nothing about the races. ALLOW_SQLITE=1 overrides.
+require-postgres:
+	@$(PYTHON) scripts/require_postgres.py
+
+test: require-postgres
 	$(PYTHON) manage.py test $(SETTINGS) --noinput
 
-coverage:
-	$(PYTHON) -m coverage run --branch manage.py test $(SETTINGS) --noinput
-	$(PYTHON) -m coverage report --fail-under=92 --omit="*/tests*.py,*/migrations/*,manage.py,config/*"
+# Scope, gate and omissions are in .coveragerc.
+coverage: require-postgres
+	$(PYTHON) -m coverage run manage.py test $(SETTINGS) --noinput
+	@echo "Branch coverage of apps/ and config/, without tests, migrations, manage.py, settings and wsgi/asgi:"
+	$(PYTHON) -m coverage report
 
 # Run the concurrency tests 20 times; stops at the first failure.
-stress:
+stress: require-postgres
 	for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do \
 	  $(PYTHON) manage.py test apps.bounties.tests_races apps.bounties.tests_race_anomalies \
 	    apps.bounties.tests_accept_gating $(SETTINGS) --noinput || exit 1; \
 	done
 
 # Strip each lock, constraint and rate limit and require the tests to fail.
-mutation:
+mutation: require-postgres
 	$(PYTHON) scripts/mutation_check.py
 
 # Time the hot paths and count their queries, on a throwaway database. BENCH="--bounties 5000" to change.
-bench:
+bench: require-postgres
 	$(PYTHON) scripts/bench.py $(BENCH)
+
+# The app and its PostgreSQL in containers. Tests: docker compose run --rm app make test
+up:
+	docker compose up --build --detach --wait
+
+down:
+	docker compose down
