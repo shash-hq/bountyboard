@@ -2,6 +2,7 @@ import logging
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
@@ -171,7 +172,12 @@ def create_claim(bounty_id: int, claimant, message: str) -> Claim:
             raise InvalidTransition("You have already submitted a claim on this bounty.")
 
         claim = Claim(bounty=bounty, claimant=claimant, message=message)
-        claim.save()
+        try:
+            claim.save()  # full_clean() looks at the clock again
+        except ValidationError:
+            if bounty.is_expired:  # the deadline passed since the check above
+                raise InvalidTransition("This bounty is no longer accepting claims.")
+            raise
         # No claimant contact in the text: nothing is revealed before acceptance.
         inbox.notify(
             bounty.poster, NotificationKind.CLAIM_RECEIVED,
