@@ -26,12 +26,9 @@ coverage: require-postgres
 	@echo "Branch coverage of apps/ and config/, without tests and helpers, migrations, settings and wsgi/asgi:"
 	$(PYTHON) -m coverage report
 
-# Run the concurrency tests 20 times; stops at the first failure.
+# Many processes at once, with and without row locks. STRESS=--quick takes about a minute.
 stress: require-postgres
-	for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do \
-	  $(PYTHON) manage.py test apps.bounties.tests_races apps.bounties.tests_race_anomalies \
-	    apps.bounties.tests_accept_gating $(SETTINGS) --noinput || exit 1; \
-	done
+	$(PYTHON) scripts/stress.py $(STRESS)
 
 # Strip each lock, constraint and rate limit and require the tests to fail.
 mutation: require-postgres

@@ -88,6 +88,11 @@ jobs:
     - name: Anomaly matrix
       run: make anomaly-matrix MATRIX="--out ${{ runner.temp }}/matrix"
 
+    # About a minute. Fails if the shipped or the SERIALIZABLE configuration violates an invariant, or
+    # if removing the locks breaks nothing (the harness's own mutation check).
+    - name: Stress harness, quick
+      run: make stress STRESS=--quick
+
     - name: Mutation check (removing a lock, constraint or limit must fail the tests)
       run: make mutation
 
