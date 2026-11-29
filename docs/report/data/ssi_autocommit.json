@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-11-29T23:08:19+00:00",
+  "git_sha": "35c7c9fd25bc1fd117668f5eb8d20a705ea8c2eb",
+  "git_dirty": false,
+  "machine": {
+    "cpu": "Apple M1",
+    "cores": 8,
+    "ram_gib": 8.0,
+    "os": "Darwin 25.5.0 arm64",
+    "python": "3.13.9"
+  },
+  "config": "ser_nolocks",
+  "variants": [
+    {
+      "variant": "no_hide",
+      "actors": {
+        "cancel": {
+          "status": "committed",
+          "attempts": 1,
+          "sqlstates": []
+        },
+        "claim": {
+          "status": "refused",
+          "attempts": 2,
+          "sqlstates": [
+            "40001"
+          ],
+          "detail": "InvalidTransition"
+        }
+      },
+      "violations": []
+    },
+    {
+      "variant": "hide_in_autocommit",
+      "actors": {
+        "hide": {
+          "status": "committed",
+          "attempts": 1,
+          "sqlstates": []
+        },
+        "cancel": {
+          "status": "committed",
+          "attempts": 1,
+          "sqlstates": []
+        },
+        "claim": {
+          "status": "committed",
+          "attempts": 1,
+          "sqlstates": []
+        }
+      },
+      "violations": [
+        "I3: PENDING claim on a CANCELLED bounty (bounty=1, claim=1)"
+      ]
+    },
+    {
+      "variant": "hide_in_a_transaction",
+      "actors": {
+        "hide": {
+          "status": "committed",
+          "attempts": 1,
+          "sqlstates": []
+        },
+        "cancel": {
+          "status": "committed",
+          "attempts": 1,
+          "sqlstates": []
+        },
+        "claim": {
+          "status": "refused",
+          "attempts": 2,
+          "sqlstates": [
+            "40001"
+          ],
+          "detail": "InvalidTransition"
+        }
+      },
+      "violations": []
+    }
+  ]
+}

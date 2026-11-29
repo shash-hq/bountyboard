@@ -5,9 +5,16 @@ After that, a change is made only to fix a bug, and is listed here.
 
 ## Stress harness
 
-No full run yet. Before it: the first CI quick run raised an unhandled `ValidationError` under
+Before the first full run: the first CI quick run raised an unhandled `ValidationError` under
 `rc_locks` (a deadline passing between `create_claim`'s check and the model's second check). That was
 an application bug, fixed in `create_claim`; the harness and grid are unchanged.
+
+First full run (`stress/`, at the commit named in `stress/meta.json`): it failed its own check, because
+`ser_nolocks` broke I3 in one run, against the prediction. Cause, reproduced in `ssi_autocommit.json`:
+Django's `isolation_level` option applies to transactions only, and `hide_bounty` saves in autocommit,
+so that write ran at READ COMMITTED, where SERIALIZABLE's conflict tracking does not see it. So
+`ser_nolocks` (and `rr_nolocks`) as run means "every `transaction.atomic()` block at that level", not
+"every statement". Nothing has been changed in response.
 
 ## Anomaly matrix
 
