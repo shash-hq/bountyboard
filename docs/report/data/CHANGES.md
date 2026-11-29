@@ -3,6 +3,12 @@
 The predictions (`../expected.md`) and the configuration grid are committed before the first full run.
 After that, a change is made only to fix a bug, and is listed here.
 
+## Stress harness
+
+No full run yet. Before it: the first CI quick run raised an unhandled `ValidationError` under
+`rc_locks` (a deadline passing between `create_claim`'s check and the model's second check). That was
+an application bug, fixed in `create_claim`; the harness and grid are unchanged.
+
 ## Anomaly matrix
 
 - 2026-11-29: the `isolation` field recorded `read committed` for every configuration. It was read
