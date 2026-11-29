@@ -99,8 +99,12 @@ be above the lower cap afterwards; the cap is applied when a bounty is created.
   function: the tables below describe what the services allow.
 - **Backstop:** none for the order of moves.
 - **Tests:** `apps.bounties.tests_admin_readonly`, `apps.bounties.tests_admin_actions`,
-  `apps.bounties.tests_race_anomalies`, `apps.bounties.tests_stateful`.
-- **Mutations:** none dedicated to this invariant.
+  `apps.bounties.tests_race_anomalies`, `apps.bounties.tests_transition_guards`, `apps.bounties.tests_stateful`.
+- **Mutations:** `mutation: bounty status read-only in admin`, `mutation: claim status read-only in admin`,
+  `mutation: accept: bounty must be OPEN`, `mutation: accept: claim must be PENDING`,
+  `mutation: reject: claim must be PENDING`, `mutation: withdraw: claim must be PENDING`,
+  `mutation: done: bounty must be CLAIMED`, `mutation: cancel: bounty must be OPEN`,
+  `mutation: expire: bounty must be OPEN`.
 
 ### I6
 
@@ -115,7 +119,7 @@ only through a separate, audited action.
 - **Backstop:** none.
 - **Tests:** `apps.bounties.tests_contact_policy`, `apps.accounts.tests_moderation_reveal`,
   `apps.bounties.tests_stateful`.
-- **Mutations:** none.
+- **Mutations:** `mutation: no contact before acceptance`, `mutation: contact only between the two parties`.
 
 ### I7
 
@@ -129,7 +133,15 @@ user gets one row. A poster cancelling a bounty with no pending claims has nobod
 - **Backstop:** `Notification.idempotency_key` is unique (at most one; nothing forces at least one).
 - **Tests:** `apps.bounties.tests_outbox_transitions`, `apps.bounties.tests_inbox`,
   `apps.bounties.tests_stateful`.
-- **Mutations:** `mutation: constraint unique idempotency_key`.
+- **Mutations:** `mutation: constraint unique idempotency_key`,
+  `mutation: outbox row refused outside a transaction`,
+  `mutation: transition and its row in one transaction` (shown on `reject_claim`),
+  `mutation: outbox row: claim received`, `mutation: outbox row: claim accepted`,
+  `mutation: outbox row: others rejected by an accept`, `mutation: outbox row: claim rejected`,
+  `mutation: outbox row: claim withdrawn`, `mutation: outbox row: bounty done`,
+  `mutation: outbox row: bounty cancelled`, `mutation: outbox row: cancel after revocation`,
+  `mutation: outbox row: bounty expired, to the poster`,
+  `mutation: outbox row: bounty expired, to claimants`.
 
 ### I8
 
