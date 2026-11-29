@@ -49,3 +49,34 @@ Where the per-cell table is more specific than, or departs from, the statements 
   this is a legitimate outcome. The I9 check compares timestamps, and without locks the revocation is
   dated before the acceptance it did not wait for. It is expected to be reported as an anomaly, and is
   one only in the sense that the record contradicts the rule.
+
+## Stress harness
+
+Written before the first run of the harness, including any quick run.
+
+Workload decisions these depend on (the grid itself is `scripts/stress_grid.json`):
+
+- The "hot set" is the H oldest bounties that are OPEN or CLAIMED. Every operation targets it, and a
+  new bounty is created whenever fewer than H exist.
+- Revocations use only the two reasons that block (`POLICY_VIOLATION`, `VERIFICATION_INVALID`). The
+  history check for I9 compares timestamps; under SERIALIZABLE a revocation for another reason could
+  legitimately be serialised after an acceptance it was dated before.
+
+Predictions:
+
+1. `rc_locks`: no violation, nothing caught by the database, no retry and no deadlock, at every P and H.
+2. `rc_nolocks`: violations or constraint rejections whenever P >= 2 and H = 1, more as P grows and H
+   shrinks. None at P = 1, where there is no concurrency; that is not a broken control.
+3. `rr_nolocks`: fewer violations than `rc_nolocks`, none of the lost updates (I5), but some write
+   skews (I3, I4 or I9) under contention.
+4. `ser_nolocks`: no violation. Retries rise with P and fall with H. Some operations may use up all
+   their attempts at H = 1 with the highest P.
+5. Throughput at P = 1: the four configurations are within noise of each other.
+6. Throughput under contention (H = 1, P >= 4): `rc_locks` commits at least as many operations per
+   second as `ser_nolocks`.
+7. Throughput at low contention (H = 64): `ser_nolocks` is close to `rc_locks`; it may beat it.
+8. Latency: at H = 1, p99 grows with P for `rc_locks` (queueing on the row) and more for `ser_nolocks`
+   (retries and backoff).
+
+I9 violations under `rc_nolocks` and `rr_nolocks` may include timestamp artefacts, as in the anomaly
+matrix.
