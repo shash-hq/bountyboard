@@ -61,6 +61,19 @@ def check(target, *command):
     return subprocess.run([sys.executable, "manage.py", *command], cwd=common.ROOT, env=env).returncode == 0
 
 
+def counts(target):
+    """How many users and bounties the restored copy holds: counts only, never rows. A copy without
+    those tables (an old or damaged backup) gets no counts and still gets a verdict."""
+    try:
+        with psycopg.connect(target) as copy:
+            return {
+                "users": copy.execute("SELECT count(*) FROM accounts_user").fetchone()[0],
+                "bounties": copy.execute("SELECT count(*) FROM bounties_bounty").fetchone()[0],
+            }
+    except psycopg.errors.UndefinedTable:
+        return {}
+
+
 def verdict(restored, migrations, invariants):
     if not restored:
         return "restore failed"
@@ -98,9 +111,7 @@ def main():
             if restored:
                 migrations = check(target, "migrate", "--check")
                 invariants = check(target, "check_invariants")
-                with psycopg.connect(target) as copy:  # counts only, never rows
-                    report["users"] = copy.execute("SELECT count(*) FROM accounts_user").fetchone()[0]
-                    report["bounties"] = copy.execute("SELECT count(*) FROM bounties_bounty").fetchone()[0]
+                report.update(counts(target))
             report.update(restored=restored, migrations_applied=migrations, invariants_hold=invariants,
                           result=verdict(restored, migrations, invariants))
         finally:
