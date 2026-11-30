@@ -14,6 +14,7 @@ from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts.testing import freeze_rate_limit_window
 from apps.bounties.models import Bounty
 from apps.bounties.tests_races import wait_until_a_lock_request_is_waiting
 
@@ -134,6 +135,10 @@ class VerifiedAccountTests(SignupBase):
 
 
 class EmailBudgetTests(SignupBase):
+    def setUp(self):
+        super().setUp()
+        freeze_rate_limit_window(self)
+
     @limits(verify_resend_per_email="2/h")
     def test_signup_and_resend_share_one_per_address_budget(self):
         self.signup("target@example.org", "t1", PW1)
