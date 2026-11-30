@@ -99,6 +99,64 @@ jobs:
     - name: Mutation check (removing a lock, constraint or limit must fail the tests)
       run: make mutation
 
+  # The backup path end to end, on throwaway data: the read-only role from docs/ops/backup-role.sql, the
+  # dump and encryption the nightly workflow runs, and the restore drill.
+  backup-drill:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bountyboard
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/bountyboard
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        cache: pip
+        cache-dependency-path: "*.lock"
+    - run: pip install --require-hashes -r requirements-dev.lock
+    - name: Install the PostgreSQL 17 client and age
+      run: |
+        sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+        sudo apt-get install --yes postgresql-client-17 age
+    - name: Data, and the read-only role
+      run: |
+        python manage.py migrate --noinput --settings=config.settings.dev
+        python scripts/ci_drill_data.py
+        sed "s/<choose-a-long-password>/drillpassword/" docs/ops/backup-role.sql \
+          | /usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -v ON_ERROR_STOP=1
+    - name: The role cannot write
+      run: |
+        reader=postgres://backup_reader:drillpassword@localhost:5432/bountyboard
+        if /usr/lib/postgresql/17/bin/psql "$reader" -v ON_ERROR_STOP=1 \
+             -c "set default_transaction_read_only = off" -c "delete from bounties_notification"; then
+          echo "::error::the backup role was able to write"; exit 1
+        fi
+    - name: Back up and restore
+      env:
+        BACKUP_DATABASE_URL: postgres://backup_reader:drillpassword@localhost:5432/bountyboard
+        RESTORE_SERVER_URL: postgres://postgres:postgres@localhost:5432/postgres
+      run: |
+        export PATH="/usr/lib/postgresql/17/bin:$PATH"
+        age-keygen -o "$RUNNER_TEMP/key.txt"
+        BACKUP_AGE_RECIPIENT=$(age-keygen -y "$RUNNER_TEMP/key.txt") scripts/backup_dump.sh "$RUNNER_TEMP/drill.dump.age"
+        scripts/restore_drill.sh "$RUNNER_TEMP/drill.dump.age" "$RUNNER_TEMP/key.txt" --out "$RUNNER_TEMP/restore_drill.json"
+        cat "$RUNNER_TEMP/restore_drill.json"
+
   # The path a reader takes: a fresh checkout and nothing but Docker.
   container:
     runs-on: ubuntu-latest

@@ -104,6 +104,13 @@ class TermsAndPrivacyCopyTests(TestCase):
         self.assertIn("private arrangement", html)
         self.assertIn("never official university work", html)
 
+    def test_privacy_says_how_long_backups_are_kept(self):
+        from scripts.backup_prune import KEEP
+
+        html = self.client.get("/privacy/").content.decode()
+        self.assertIn(f"the {KEEP} most recent backups are kept", html)
+        self.assertIn("remains in earlier backups", html)
+
     def test_privacy_says_what_is_stored_about_id_cards(self):
         html = self.client.get("/privacy/").content.decode()
         self.assertIn("never store a photo or scan", html)
