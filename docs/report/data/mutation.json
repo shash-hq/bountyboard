@@ -1,0 +1,729 @@
+{
+  "generated_at": "2026-11-30T15:46:05+00:00",
+  "git_sha": "7d494df6ab209a99ce057c02c762b0ea6576aad8",
+  "git_dirty": false,
+  "mutations_run": 74,
+  "mutations_defined": 74,
+  "killed": 74,
+  "survivors": [],
+  "results": [
+    {
+      "name": "bounty row lock",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_race_anomalies",
+        "apps.bounties.tests_races"
+      ],
+      "killed": true,
+      "seconds": 2.2
+    },
+    {
+      "name": "poster lock in create_bounty",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_race_anomalies",
+        "apps.bounties.tests_races"
+      ],
+      "killed": true,
+      "seconds": 1.7
+    },
+    {
+      "name": "verifier lock at the desk",
+      "file": "apps/accounts/desk.py",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_lock_gaps"
+      ],
+      "killed": true,
+      "seconds": 1.0
+    },
+    {
+      "name": "user lock in confirm_email",
+      "file": "apps/accounts/services.py",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_lock_gaps"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "holder lock in signup",
+      "file": "apps/accounts/services.py",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_lock_gaps"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "user locks in accept_claim",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_accept_gating"
+      ],
+      "killed": true,
+      "seconds": 11.0
+    },
+    {
+      "name": "user locks in cancel_after_counterparty_revocation",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_revocation_cancel"
+      ],
+      "killed": true,
+      "seconds": 11.6
+    },
+    {
+      "name": "bounty lock strength",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_revocation_deadlocks"
+      ],
+      "killed": true,
+      "seconds": 2.5
+    },
+    {
+      "name": "user lock strength in accept_claim",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_revocation_deadlocks"
+      ],
+      "killed": true,
+      "seconds": 1.9
+    },
+    {
+      "name": "user lock strength in revoke_verification",
+      "file": "apps/accounts/moderation.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_revocation_deadlocks"
+      ],
+      "killed": true,
+      "seconds": 2.0
+    },
+    {
+      "name": "outbox SKIP LOCKED",
+      "file": "apps/bounties/outbox.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox"
+      ],
+      "killed": true,
+      "seconds": 16.3
+    },
+    {
+      "name": "claim-only lock in cancel",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_revocation_deadlocks"
+      ],
+      "killed": true,
+      "seconds": 2.6
+    },
+    {
+      "name": "purge SKIP LOCKED",
+      "file": "apps/accounts/services.py",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_purge_tick"
+      ],
+      "killed": true,
+      "seconds": 6.0
+    },
+    {
+      "name": "claim state check before emailing",
+      "file": "apps/bounties/emails.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox_safety"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "daily cap lock",
+      "file": "apps/bounties/outbox.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox_safety"
+      ],
+      "killed": true,
+      "seconds": 1.0
+    },
+    {
+      "name": "reminder still true before emailing",
+      "file": "apps/bounties/emails.py",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_renewal_reminders_safety"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "block at campus-email verification",
+      "file": "apps/accounts/campus.py",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_verification_block"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "block at the verification desk",
+      "file": "apps/accounts/desk.py",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_verification_block"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "block on renewal",
+      "file": "apps/accounts/renewal.py",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_verification_block"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "revoking an expired verification",
+      "file": "apps/accounts/moderation.py",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_lapsed_revocation"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "block_cleared_at check constraint",
+      "file": "apps/accounts/migrations/0009_verification_block.py",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_lapsed_revocation"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "reminder budget lock",
+      "file": "apps/accounts/expiry.py",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_renewal_reminders_safety"
+      ],
+      "killed": true,
+      "seconds": 11.0
+    },
+    {
+      "name": "terms guard once claimed",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_edit_terms"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "bounty row lock, as the terms guard relies on it",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_edit_terms"
+      ],
+      "killed": true,
+      "seconds": 1.0
+    },
+    {
+      "name": "poster lock in update_bounty_details",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_expiry"
+      ],
+      "killed": true,
+      "seconds": 11.0
+    },
+    {
+      "name": "bounty status read-only in admin",
+      "file": "apps/bounties/admin.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_admin_readonly"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "claim status read-only in admin",
+      "file": "apps/bounties/admin.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_admin_readonly"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "accept: bounty must be OPEN",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_race_anomalies",
+        "apps.bounties.tests",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_transition_guards"
+      ],
+      "killed": true,
+      "seconds": 1.7
+    },
+    {
+      "name": "accept: claim must be PENDING",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_race_anomalies",
+        "apps.bounties.tests",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_transition_guards"
+      ],
+      "killed": true,
+      "seconds": 1.8
+    },
+    {
+      "name": "reject: claim must be PENDING",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_race_anomalies",
+        "apps.bounties.tests",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_transition_guards"
+      ],
+      "killed": true,
+      "seconds": 1.6
+    },
+    {
+      "name": "withdraw: claim must be PENDING",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_race_anomalies",
+        "apps.bounties.tests",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_transition_guards"
+      ],
+      "killed": true,
+      "seconds": 1.1
+    },
+    {
+      "name": "done: bounty must be CLAIMED",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_race_anomalies",
+        "apps.bounties.tests",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_transition_guards"
+      ],
+      "killed": true,
+      "seconds": 1.1
+    },
+    {
+      "name": "cancel: bounty must be OPEN",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_race_anomalies",
+        "apps.bounties.tests",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_transition_guards"
+      ],
+      "killed": true,
+      "seconds": 1.1
+    },
+    {
+      "name": "expire: bounty must be OPEN",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_race_anomalies",
+        "apps.bounties.tests",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_transition_guards"
+      ],
+      "killed": true,
+      "seconds": 2.6
+    },
+    {
+      "name": "no contact before acceptance",
+      "file": "apps/bounties/policies.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_contact_policy"
+      ],
+      "killed": true,
+      "seconds": 1.0
+    },
+    {
+      "name": "contact only between the two parties",
+      "file": "apps/bounties/policies.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_contact_policy"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "outbox row refused outside a transaction",
+      "file": "apps/bounties/inbox.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_inbox"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "batched outbox rows refused outside a transaction",
+      "file": "apps/bounties/inbox.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_inbox"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "transition and its row in one transaction",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_revocation_cancel"
+      ],
+      "killed": true,
+      "seconds": 1.0
+    },
+    {
+      "name": "outbox row: claim received",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_revocation_cancel"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "outbox row: claim accepted",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_revocation_cancel"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "outbox row: others rejected by an accept",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_revocation_cancel"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "outbox row: claim rejected",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_revocation_cancel"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "outbox row: claim withdrawn",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_revocation_cancel"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "outbox row: bounty done",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_revocation_cancel"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "outbox row: bounty cancelled",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_revocation_cancel"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "outbox row: cancel after revocation",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_revocation_cancel"
+      ],
+      "killed": true,
+      "seconds": 1.2
+    },
+    {
+      "name": "outbox row: bounty expired, to the poster",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_revocation_cancel"
+      ],
+      "killed": true,
+      "seconds": 1.0
+    },
+    {
+      "name": "outbox row: bounty expired, to claimants",
+      "file": "apps/bounties/services.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox_transitions",
+        "apps.bounties.tests_expire_sweep",
+        "apps.bounties.tests_revocation_cancel"
+      ],
+      "killed": true,
+      "seconds": 1.1
+    },
+    {
+      "name": "create rate limit",
+      "file": "apps/bounties/views.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_ratelimits"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "claim rate limit",
+      "file": "apps/bounties/views.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_ratelimits"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "report rate limit",
+      "file": "apps/bounties/views.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_ratelimits"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "login failure limit",
+      "file": "apps/accounts/views.py",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_ratelimits"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "signup rate limit",
+      "file": "apps/accounts/views.py",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_ratelimits"
+      ],
+      "killed": true,
+      "seconds": 1.1
+    },
+    {
+      "name": "I2 check constraint",
+      "file": "apps/bounties/migrations/0008_expired_in_accepted_claim_constraint.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_db_constraints"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "EXPIRED in the I2 no-claim group",
+      "file": "apps/bounties/migrations/0008_expired_in_accepted_claim_constraint.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_expire_sweep"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "I2 no-claim rule for EXPIRED",
+      "file": "apps/bounties/migrations/0008_expired_in_accepted_claim_constraint.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_db_constraints"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "I1 unique index",
+      "file": "apps/bounties/migrations/0003_accepted_claim_constraints.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_db_constraints"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "I2 accepted-claim triggers",
+      "file": "apps/bounties/migrations/0012_accepted_claim_matches_bounty.py",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_db_constraints"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "constraint accounts_user_email_ci_uniq",
+      "file": "apps/accounts (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_user_model"
+      ],
+      "killed": true,
+      "seconds": 1.0
+    },
+    {
+      "name": "constraint accounts_user_username_ci_uniq",
+      "file": "apps/accounts (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_user_model"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "constraint accounts_user_staff_source_iff_since",
+      "file": "apps/accounts (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_campus_models"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "constraint accounts_user_deleted_is_inactive",
+      "file": "apps/accounts (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_campus_models"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "constraint accounts_campusverification_one_active_per_user",
+      "file": "apps/accounts (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_campus_models"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "constraint accounts_campusverification_revoked_iff_reason",
+      "file": "apps/accounts (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_campus_models"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "constraint accounts_campusverification_in_person_fields",
+      "file": "apps/accounts (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_campus_models"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "constraint accounts_campusverification_campus_email_fields",
+      "file": "apps/accounts (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_campus_models"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "constraint accounts_identityreview_one_open_per_claimant",
+      "file": "apps/accounts (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_campus_models"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "constraint accounts_identityreview_resolved_iff_resolution",
+      "file": "apps/accounts (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_campus_models"
+      ],
+      "killed": true,
+      "seconds": 0.9
+    },
+    {
+      "name": "constraint unique_bounty_claimant",
+      "file": "apps/bounties (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_db_claim_unique"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "constraint notification_pending_iff_next_attempt",
+      "file": "apps/bounties (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox"
+      ],
+      "killed": true,
+      "seconds": 1.2
+    },
+    {
+      "name": "constraint notification_sent_has_delivered_at",
+      "file": "apps/bounties (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_outbox"
+      ],
+      "killed": true,
+      "seconds": 1.1
+    },
+    {
+      "name": "constraint unique reg_no_hmac",
+      "file": "apps/accounts (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.accounts.tests_campus_email"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    },
+    {
+      "name": "constraint unique idempotency_key",
+      "file": "apps/bounties (dropped by an added migration)",
+      "tests_that_must_fail": [
+        "apps.bounties.tests_inbox"
+      ],
+      "killed": true,
+      "seconds": 0.8
+    }
+  ]
+}
