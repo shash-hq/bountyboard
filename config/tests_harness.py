@@ -165,3 +165,13 @@ class AtLevelTests(TestCase):
             self.assertEqual(self.default_level(), "serializable")
             raise RuntimeError("a failing call must not leave the level raised")
         self.assertEqual(self.default_level(), "read committed")
+
+
+class SweepOnceTests(SimpleTestCase):
+    def test_a_failing_listing_query_is_recorded_not_fatal(self):
+        handler = stress_run._SweepFailures()
+        handler.failures.append(ValueError("one bounty"))
+        with mock.patch("apps.bounties.services.sweep_expired", side_effect=Serialization()):
+            closed, failures = stress_run.sweep_once(handler)
+        self.assertEqual((closed, [type(exc) for exc in failures]), (0, [ValueError, Serialization]))
+        self.assertEqual(handler.failures, [])
