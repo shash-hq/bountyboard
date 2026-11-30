@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from urllib.parse import urlsplit
+
 from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
@@ -361,3 +363,9 @@ def notifications_read_view(request):
 class RateLimitedPasswordResetView(auth_views.PasswordResetView):
     """Password reset sends email (300/day budget), so it is limited per target address and per IP.
     The limit applies whether or not the address has an account, so responses stay identical."""
+
+    @property
+    def extra_email_context(self):
+        # Every link in an email comes from SITE_URL; Django would take the host from the request.
+        site = urlsplit(settings.SITE_URL)
+        return {"protocol": site.scheme, "domain": site.netloc}
