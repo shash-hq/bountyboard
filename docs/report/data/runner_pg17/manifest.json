@@ -1,0 +1,58 @@
+{
+  "started_at": "2026-11-30T17:26:36+00:00",
+  "git_sha": "33bfdc320333e1a76bd772f32b92aa81115800b3",
+  "git_dirty": false,
+  "quick": false,
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "cores": 4,
+    "ram_gib": 15.6,
+    "os": "Linux 7.0.0-1020-azure x86_64",
+    "python": "3.12.16"
+  },
+  "versions": {
+    "django": "5.2.19",
+    "psycopg": "3.3.9",
+    "hypothesis": "6.170.17",
+    "coverage": "7.17.5",
+    "django-ratelimit": "4.1.0"
+  },
+  "postgres": "17.12 (Debian 17.12-1.pgdg13+1)",
+  "power_source_at_start": "unknown",
+  "steps": {
+    "tests_and_coverage": {
+      "exit_code": 0,
+      "seconds": 150.6
+    },
+    "mutation": {
+      "exit_code": 0,
+      "seconds": 274.0
+    },
+    "stateful": {
+      "exit_code": 0,
+      "seconds": 1884.7
+    },
+    "matrix": {
+      "exit_code": 0,
+      "seconds": 16.6
+    },
+    "autocommit": {
+      "exit_code": 0,
+      "seconds": 2.5
+    },
+    "repro_before": {
+      "exit_code": 0,
+      "seconds": 151.4
+    },
+    "bench": {
+      "exit_code": 0,
+      "seconds": 29.5
+    },
+    "stress": {
+      "exit_code": 0,
+      "seconds": 2361.6
+    }
+  },
+  "finished_at": "2026-11-30T18:47:47+00:00",
+  "power_source_at_end": "unknown"
+}

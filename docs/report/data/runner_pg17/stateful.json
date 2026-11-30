@@ -1,0 +1,102 @@
+{
+  "generated_at": "2026-11-30T18:05:05+00:00",
+  "git_sha": "33bfdc320333e1a76bd772f32b92aa81115800b3",
+  "git_dirty": false,
+  "profile": "report",
+  "derandomized": true,
+  "max_histories": 2000,
+  "max_steps": 50,
+  "histories_run": 2031,
+  "steps_run": 90295,
+  "invariant_checks": 92326,
+  "seconds": 1880.8,
+  "rules": {
+    "accept": {
+      "calls": 4161,
+      "service_calls": 4161,
+      "refused": 3867
+    },
+    "cancel": {
+      "calls": 6210,
+      "service_calls": 6210,
+      "refused": 4744
+    },
+    "cancel_after_revocation": {
+      "calls": 6280,
+      "service_calls": 6280,
+      "refused": 6232
+    },
+    "done": {
+      "calls": 5138,
+      "service_calls": 5138,
+      "refused": 4447
+    },
+    "edit": {
+      "calls": 10045,
+      "service_calls": 10045,
+      "refused": 8615
+    },
+    "expire": {
+      "calls": 5916,
+      "service_calls": 5916,
+      "refused": 0
+    },
+    "lapse_or_renew_verification": {
+      "calls": 6099,
+      "service_calls": 0,
+      "refused": 0
+    },
+    "pitch": {
+      "calls": 5595,
+      "service_calls": 5595,
+      "refused": 4538
+    },
+    "post": {
+      "calls": 5640,
+      "service_calls": 5640,
+      "refused": 1175
+    },
+    "reject": {
+      "calls": 6732,
+      "service_calls": 6732,
+      "refused": 5968
+    },
+    "renew_lapsed_verifications": {
+      "calls": 8629,
+      "service_calls": 0,
+      "refused": 0
+    },
+    "revoke_a_party": {
+      "calls": 6325,
+      "service_calls": 3452,
+      "refused": 2098
+    },
+    "revoke_then_counterparty_cancels": {
+      "calls": 5880,
+      "service_calls": 3056,
+      "refused": 1452
+    },
+    "withdraw": {
+      "calls": 7645,
+      "service_calls": 7645,
+      "refused": 6811
+    }
+  },
+  "transitions_covered": [
+    "Bounty CLAIMED -> CANCELLED",
+    "Bounty CLAIMED -> DONE",
+    "Bounty OPEN -> CANCELLED",
+    "Bounty OPEN -> CLAIMED",
+    "Bounty OPEN -> EXPIRED",
+    "Claim ACCEPTED -> CANCELLED",
+    "Claim PENDING -> ACCEPTED",
+    "Claim PENDING -> REJECTED",
+    "Claim PENDING -> WITHDRAWN"
+  ],
+  "edit_cases_covered": [
+    "had_claims=False accepted=False",
+    "had_claims=False accepted=True",
+    "had_claims=True accepted=False",
+    "had_claims=True accepted=True"
+  ]
+}
