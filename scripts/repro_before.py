@@ -84,15 +84,24 @@ def reproductions(audited):
     return found
 
 
+def verdict(audited, label):
+    """A test result that is a pass or a failure. An error is neither, and says nothing about whether
+    the test can notice the missing protection."""
+    result = audited.test(label)
+    if result["errored"]:
+        sys.exit(f"{label} raised instead of passing or failing")
+    return result
+
+
 def cannot_fail(audited):
     """The two tests that stayed green with the thing they were named for removed."""
     results = {}
 
-    original = audited.test(RATE_LIMIT_TEST)
+    original = verdict(audited, RATE_LIMIT_TEST)
     removed = sum(audited.edit(f"apps/{app}/views.py", r"^@ratelimit\(.*\)\n", "", re.M) for app in ("accounts", "bounties"))
     results["rate_limit_test"] = {
         "test": RATE_LIMIT_TEST, "passed_unmodified": original["passed"], "decorators_removed": removed,
-        "passed_with_them_removed": audited.test(RATE_LIMIT_TEST)["passed"],
+        "passed_with_them_removed": verdict(audited, RATE_LIMIT_TEST)["passed"],
         "exit_code_unmodified": original["exit_code"],
     }
     audited.restore()
@@ -100,18 +109,19 @@ def cannot_fail(audited):
     tests = (audited.tree / "apps" / "bounties" / "tests.py").read_text()
     owner = re.findall(r"^class (\w+)\(", tests[: tests.index(f"def {RACE_TEST_NAME}")], re.M)[-1]
     label = f"apps.bounties.tests.{owner}.{RACE_TEST_NAME}"
-    original = audited.test(label)
+    original = verdict(audited, label)
     services = audited.tree / "apps" / "bounties" / "services.py"
     text = services.read_text()
     start, end = text.index("def accept_claim("), text.index("def reject_claim(")
     body, removed = re.subn(r"\.select_for_update\(\)", "", text[start:end])
     services.write_text(text[:start] + body + text[end:])
-    mutated = audited.test(label)
+    mutated = verdict(audited, label)
     results["double_accept_test"] = {
         "test": label, "passed_unmodified": original["passed"], "locks_removed": removed,
         "passed_with_them_removed": mutated["passed"],
         "teardown_could_not_drop_database": original["teardown_could_not_drop_database"],
         "exit_code_unmodified": original["exit_code"],
+        "exit_code_with_them_removed": mutated["exit_code"],
     }
     audited.restore()
     return results
