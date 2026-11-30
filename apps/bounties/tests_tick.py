@@ -8,7 +8,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts.testing import create_verified_user
+from apps.accounts.testing import create_verified_user, freeze_rate_limit_window
 
 from . import services
 from .models import Bounty, BountyStatus, Claim, EmailStatus, Notification, NotificationKind
@@ -22,6 +22,7 @@ URL = "/internal/tick/"
 @override_settings(TICK_SECRET=SECRET)
 class TickTests(TestCase):
     def setUp(self):
+        freeze_rate_limit_window(self)
         cache.clear()  # rate-limit counters live in the cache and would carry over between tests
         self.poster = create_verified_user("poster", "poster@gmail.com", PW, campus=True)
         self.claimant = create_verified_user("claimant", "claimant@gmail.com", PW, campus=True)
