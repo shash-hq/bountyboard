@@ -11,7 +11,7 @@ from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts.testing import requires_postgres
+from apps.accounts.testing import freeze_rate_limit_window, requires_postgres
 from apps.bounties.exceptions import NotPermitted
 from apps.bounties.policies import is_campus_verified
 from apps.bounties.tests_races import in_worker, wait_until_a_lock_request_is_waiting
@@ -150,6 +150,7 @@ class RequestAndConfirmTests(TestCase):
 
 class ViewTests(TestCase):
     def setUp(self):
+        freeze_rate_limit_window(self)
         cache.clear()
         self.u = campus_user("stu")
         self.client.force_login(self.u)

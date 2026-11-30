@@ -4,6 +4,7 @@ from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from apps.accounts.testing import freeze_rate_limit_window
 from . import desk
 from .identity import decrypt_card_name
 from .models import CampusVerification, VerificationMethod
@@ -130,6 +131,10 @@ class VerifyThroughTheDeskTests(DeskViewTestCase):
 
 
 class DeskRateLimitTests(DeskViewTestCase):
+    def setUp(self):
+        super().setUp()
+        freeze_rate_limit_window(self)
+
     @override_settings(RATE_LIMITS={**GENEROUS, "desk_per_verifier": "3/h"})
     def test_the_fourth_submission_is_refused_even_though_all_were_wrong_codes(self):
         statuses = [self.post(code=WRONG_CODE).status_code for _ in range(5)]

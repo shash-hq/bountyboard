@@ -6,13 +6,14 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts.testing import create_verified_user
+from apps.accounts.testing import create_verified_user, freeze_rate_limit_window
 
 from .models import Bounty
 
 
 class BountyViewRateLimitTests(TestCase):
     def setUp(self):
+        freeze_rate_limit_window(self)
         cache.clear()  # LocMem counters are process-wide and would leak between tests
         self.addCleanup(cache.clear)
         self.poster = create_verified_user("poster", "poster@example.org")
