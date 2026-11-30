@@ -3,6 +3,38 @@
 The predictions (`../expected.md`) and the configuration grid are committed before the first full run.
 After that, a change is made only to fix a bug, and is listed here.
 
+## Stress harness
+
+Before the first full run: the first CI quick run raised an unhandled `ValidationError` under
+`rc_locks` (a deadline passing between `create_claim`'s check and the model's second check). That was
+an application bug, fixed in `create_claim`; the harness and grid are unchanged.
+
+First full run (`stress_first_run/`, at the commit named in its `meta.json`): it failed its own check, because
+`ser_nolocks` broke I3 in one run, against the prediction. Cause, reproduced in `ssi_autocommit.json`:
+Django's `isolation_level` option applies to transactions only, and `hide_bounty` saves in autocommit,
+so that write ran at READ COMMITTED, where SERIALIZABLE's conflict tracking does not see it. So
+`ser_nolocks` (and `rr_nolocks`) as run means "every `transaction.atomic()` block at that level", not
+"every statement".
+
+Fix, then a second full run: the stress harness now raises the session's default isolation level around
+every application call, so statements outside transactions run at the configured level as well; its own
+target-choosing queries stay at READ COMMITTED, as before. Grid, seeds, weights and predictions are
+unchanged. The first run is kept in `stress_first_run/`; `stress/` holds the second complete run.
+
+A run in between aborted partway and produced no results: with the level applied to autocommit
+statements, the sweeper's listing query can itself fail with a serialization failure, which killed the
+harness's sweeper process. It now records that failure and carries on, as the tick does.
+
+Found in review after both complete runs, with no change to any run:
+
+- The operation-log check did not treat `done` and `cancel_after_revocation` on one bounty as
+  exclusive. The raw logs contain that pair under `rc_nolocks` only, so the `log_violations` counts
+  there are too low in both runs; no other configuration is affected. Fixed in the script.
+- The harness's `reverify` operation gives a user a new verification even after a revocation that blocks
+  re-verification, where production would need a moderator to lift the block first. The workload
+  therefore visits states that take an extra step in production. The anomaly matrix is
+not affected: none of its scenarios writes outside a transaction.
+
 ## Anomaly matrix
 
 - 2026-11-29: the `isolation` field recorded `read committed` for every configuration. It was read

@@ -1,7 +1,7 @@
 """Check the invariants of docs/design.md against the rows in a database.
 
-Read-only. Used by `manage.py check_invariants` (CI, restored backups, the live database) and by the
-stateful test. It deliberately does not call the services: a check that
+Read-only. Used by `manage.py check_invariants` (CI, restored backups, the live database), by the
+stateful test and by the stress harness. It deliberately does not call the services: a check that
 shared their code would share their mistakes. The one exception is I6, which is about what the policy
 function answers.
 
