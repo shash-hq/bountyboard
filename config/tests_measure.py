@@ -67,9 +67,11 @@ class MeasureAgainstALiveServerTests(LiveServerTestCase):
             self.run_script("--expect-cold")
 
     def test_nonsense_arguments_are_refused(self):
+        create_verified_user("meter", "meter@example.org", PASSWORD)  # so only the validation can stop it
         for bad in (["--requests", "0"], ["--logins", "0"], ["--pause", "-1"], ["--location", " "]):
-            with self.subTest(args=bad), mock.patch("sys.stderr"), self.assertRaises(SystemExit):
+            with self.subTest(args=bad), mock.patch("sys.stderr"), self.assertRaises(SystemExit) as raised:
                 self.run_script(*bad)
+            self.assertEqual(raised.exception.code, 2)  # argparse's refusal, not a failure further on
 
     def test_a_wrong_password_stops_the_run(self):
         create_verified_user("meter", "meter@example.org", "a different password 123")
