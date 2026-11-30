@@ -19,7 +19,11 @@ so that write ran at READ COMMITTED, where SERIALIZABLE's conflict tracking does
 Fix, then a second full run: the stress harness now raises the session's default isolation level around
 every application call, so statements outside transactions run at the configured level as well; its own
 target-choosing queries stay at READ COMMITTED, as before. Grid, seeds, weights and predictions are
-unchanged. The first run is kept in `stress_first_run/`; `stress/` is the second. The anomaly matrix is
+unchanged. The first run is kept in `stress_first_run/`; `stress/` holds the second complete run.
+
+A run in between aborted partway and produced no results: with the level applied to autocommit
+statements, the sweeper's listing query can itself fail with a serialization failure, which killed the
+harness's sweeper process. It now records that failure and carries on, as the tick does. The anomaly matrix is
 not affected: none of its scenarios writes outside a transaction.
 
 ## Anomaly matrix

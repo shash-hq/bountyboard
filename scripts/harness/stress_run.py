@@ -295,6 +295,23 @@ class _SweepFailures(logging.Handler):
             self.failures.append(record.exc_info[1])
 
 
+def sweep_once(handler):
+    """One sweep as the tick does it. Returns (bounties closed, [exception, ...]).
+
+    sweep_expired catches a failure per bounty and logs it; its listing query can fail too (a
+    serialization failure under SERIALIZABLE), which the tick catches around the whole call."""
+    from apps.bounties import services
+
+    closed, raised = 0, []
+    try:
+        closed = services.sweep_expired()
+    except Exception as exc:  # noqa: BLE001 - recorded; the next sweep tries again, like the next tick
+        raised.append(exc)
+    failures = [*handler.failures, *raised]
+    handler.failures.clear()
+    return closed, failures
+
+
 def sweep(index, params, barrier, path):
     setup_django()
     from django.db import IntegrityError, connection, connections
@@ -312,18 +329,17 @@ def sweep(index, params, barrier, path):
     start = time.monotonic()
     while (now := time.monotonic()) - start < params["duration_seconds"]:
         with at_level(level):  # its listing query runs outside a transaction too
-            closed = services.sweep_expired()
+            closed, failures = sweep_once(handler)
         latency = round((time.monotonic() - now) * 1000, 2)
         if closed:
             records.append((round((now - start) * 1000), index, "sweep", "ok", 1, latency, None, None, str(closed)))
-        for exc in handler.failures:
+        for exc in failures:
             code = common.sqlstate(exc)
             outcome = ("caught_by_db" if isinstance(exc, IntegrityError) else
                        "deadlock" if code == "40P01" else
                        "serialization_failure" if code == "40001" else "error")
             detail = common.constraint_name(exc) if outcome == "caught_by_db" else (code or repr(exc)[:200])
             records.append((round((now - start) * 1000), index, "sweep", outcome, 1, latency, None, None, detail))
-        handler.failures.clear()
         time.sleep(params["sweeper_interval_seconds"])
     connections.close_all()
     Path(path).write_text(json.dumps({"records": records, "skipped": 0}))
