@@ -1,3 +1,6 @@
+import itertools
+import logging
+
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.http import Http404, HttpResponse, HttpResponseRedirect
@@ -7,11 +10,24 @@ from django.views.decorators.http import require_GET, require_POST
 
 from config.http import safe_referer
 
+logger = logging.getLogger(__name__)
+
+# /healthz is public: while the diagnostic is on, nobody may fill the log with it. Generous, because the
+# platform's own health checks count too and the line being looked for must still get in.
+PROXY_LOG_LIMIT = 500  # per process; a restart starts again
+_proxy_lines = itertools.count()
+
 
 @login_not_required
 @require_GET
 def healthz(request):
     """Health check endpoint for deployment monitoring."""
+    if settings.LOG_PROXY_CHAIN and next(_proxy_lines) < PROXY_LOG_LIMIT:
+        # These two values and nothing else. %r keeps a crafted header on one line.
+        logger.warning(
+            "proxy chain: remote_addr=%r x_forwarded_for=%r",
+            request.META.get("REMOTE_ADDR", ""), request.META.get("HTTP_X_FORWARDED_FOR", "")[:500],
+        )
     return HttpResponse("OK", content_type="text/plain; charset=utf-8")
 
 
