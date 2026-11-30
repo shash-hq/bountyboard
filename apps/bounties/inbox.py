@@ -33,6 +33,25 @@ def notify(recipient, kind, message, idempotency_key, bounty=None, claim=None, e
     return notification, created
 
 
+def in_app(recipient_id, kind, message, idempotency_key, bounty=None, claim=None):
+    """An unsaved in-app notification, for notify_all."""
+    return Notification(
+        recipient_id=recipient_id, kind=kind, message=message[:300], bounty=bounty, claim=claim,
+        idempotency_key=idempotency_key,
+    )
+
+
+def notify_all(rows, now=None):
+    """notify() for several in-app rows in one statement. Like notify: inside the transaction of the
+    change they report (I7), and a row whose key already exists is skipped, not duplicated."""
+    if not transaction.get_connection().in_atomic_block:
+        raise RuntimeError("notify_all() must be called inside transaction.atomic()")
+    now = now or timezone.now()
+    for row in rows:
+        row.created_at = now
+    Notification.objects.bulk_create(rows, ignore_conflicts=True)
+
+
 def recent_for(user):
     """The user's newest notifications. Scoped to the recipient here, so no caller can widen it."""
     return list(Notification.objects.filter(recipient=user).select_related("bounty")[:RECENT_LIMIT])

@@ -1,3 +1,5 @@
+from unittest import mock
+
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
@@ -25,6 +27,17 @@ class NotifyTests(TestCase):
         self.assertTrue(first)
         self.assertFalse(second)
         self.assertEqual(Notification.objects.count(), 1)
+
+    def test_notify_all_skips_existing_keys_and_needs_a_transaction(self):
+        user = create_verified_user("many", "many@gmail.com")
+        row = lambda key: inbox.in_app(user.pk, NotificationKind.BOUNTY_EXPIRED, "m", key)  # noqa: E731
+        with transaction.atomic():
+            inbox.notify_all([row("a")])
+            inbox.notify_all([row("a"), row("b")])
+        self.assertEqual(sorted(Notification.objects.values_list("idempotency_key", flat=True)), ["a", "b"])
+        with mock.patch.object(transaction.get_connection(), "in_atomic_block", False):
+            with self.assertRaises(RuntimeError):
+                inbox.notify_all([row("c")])
 
     def test_the_unique_key_is_enforced_by_the_database(self):
         make = lambda: Notification.objects.create(  # noqa: E731
