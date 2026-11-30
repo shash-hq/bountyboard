@@ -101,3 +101,23 @@ class RequiresPostgresDecoratorTests(SimpleTestCase):
             if path.name != Path(__file__).name and by_hand.search(path.read_text())
         ]
         self.assertEqual(offenders, [], "use apps.accounts.testing.requires_postgres")
+
+
+class RateLimitClockTests(SimpleTestCase):
+    def test_every_module_that_expects_429_holds_the_limiter_clock_still(self):
+        offenders = [
+            str(path.relative_to(ROOT))
+            for path in (ROOT / "apps").rglob("tests*.py")
+            if re.search(r"\b429\b", source := path.read_text()) and "freeze_rate_limit_window(self)" not in source
+        ]
+        self.assertEqual(offenders, [], "use apps.accounts.testing.freeze_rate_limit_window")
+
+    def test_without_a_frozen_clock_a_boundary_resets_the_count(self):
+        """The flake this guards against: the same requests, with the window changing part way."""
+        from django_ratelimit import core
+
+        clock = [1_000_000_000]
+        with mock.patch.object(core, "time", mock.Mock(time=lambda: clock[0])):
+            first = core._get_window("key", 60)
+            clock[0] = first + 1
+            self.assertNotEqual(core._get_window("key", 60), first)
