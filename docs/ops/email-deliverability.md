@@ -18,7 +18,9 @@ they do:
 | SPF (TXT, if Brevo asks for it) | which servers may send for the domain. A domain has one SPF record: add to it, do not add a second |
 | DMARC (TXT at `_dmarc.<domain>`) | what to do with mail that fails the checks, and where to send reports |
 
-Start DMARC at `v=DMARC1; p=none`, which only observes. Tighten it after the reports look clean.
+Start DMARC at `v=DMARC1; p=none; rua=mailto:<an address you read>`, which only observes and asks
+receivers to send reports there (Brevo may suggest its own reporting address). Tighten the policy only
+after the reports look clean.
 
 DNS changes can take up to two days. Wait until Brevo shows the domain as authenticated.
 
@@ -29,6 +31,8 @@ in the login written `%40`) and `DEFAULT_FROM_EMAIL` (`Bounty Board <no-reply@yo
 because Render's free tier blocks 25, 465 and 587.
 
 ## Checks
+
+The test messages check delivery only: their links are made up and neither confirms nor resets anything.
 
 Run these on your own machine, with the same two values and the deployed address:
 
