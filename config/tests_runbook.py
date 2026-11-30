@@ -36,6 +36,6 @@ class RunbookTests(SimpleTestCase):
     def test_every_step_but_the_unbuilt_one_says_how_to_confirm_it(self):
         steps = re.findall(r"^## (\d+)\. .*?(?=^## |\Z)", TEXT, re.M | re.S)
         self.assertEqual(steps, [str(n) for n in range(1, 10)])
-        for section in re.findall(r"^(## [2-8]\. .*?)(?=^## |\Z)", TEXT, re.M | re.S):
+        for section in re.findall(r"^(## [1-8]\. .*?)(?=^## |\Z)", TEXT, re.M | re.S):
             with self.subTest(step=section.splitlines()[0]):
                 self.assertIn("*Confirm", section)

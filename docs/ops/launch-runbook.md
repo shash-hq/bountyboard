@@ -17,6 +17,8 @@ Status on 1 Dec 2026: steps 1 to 3 are done.
 
 PostgreSQL 17. CI and `compose.yaml` use it.
 
+*Confirm:* `select version();` in the Supabase SQL editor starts with `PostgreSQL 17`.
+
 ## 2. Deploy (done)
 
 Render Blueprint from `render.yaml`, with every `sync: false` value set. **Supabase's Data API must stay
@@ -61,8 +63,10 @@ then goes into `render.yaml` with a test of the observed shape.
 
 Do the cold measurement **after step 8**: it needs the scheduler paused.
 
-1. On the site, sign up a measurement account (any email you read; before step 4 the confirmation link
-   is only in the Render logs). With it, post one bounty with a far deadline, so there is a detail page.
+1. On the site, sign up a measurement account (an email you read). Do this **after step 4**: without
+   `EMAIL_URL` the confirmation link, which is enough to finish the signup with the password, is printed
+   into the Render logs, where anyone with access to them can read it. With the account, post one bounty
+   with a far deadline, so there is a detail page.
 2. On Render, add `SERVER_TIMING=1`.
 3. Warm:
 
@@ -81,13 +85,17 @@ Do the cold measurement **after step 8**: it needs the scheduler paused.
    gh workflow disable tick.yml
    ```
 
+   **From here on, step 5 below is owed whatever happens**: if you stop, or the measurement fails, still
+   resume both schedulers and delete `SERVER_TIMING`. Until you do, nothing expires and no email is
+   retried.
+
    Wait at least 20 minutes without visiting the site, then:
 
    ```bash
    make measure URL=https://<host> LOCATION="<city>, India" NETWORK=broadband COLD=1
    ```
 
-5. **Resume both**, and delete `SERVER_TIMING` on Render:
+5. **Resume both** (always), and delete `SERVER_TIMING` on Render:
 
    ```sql
    select cron.alter_job((select jobid from cron.job where jobname = 'bountyboard-tick'), active := true);
@@ -110,15 +118,17 @@ the password hasher is a decision to take, not a fix to apply.
 
    ```bash
    brew install postgresql@17 age
-   PG17=/opt/homebrew/opt/postgresql@17/bin
+   PG17=$(brew --prefix postgresql@17)/bin
    $PG17/initdb -D ~/pg17-drill && $PG17/pg_ctl -D ~/pg17-drill -o "-p 5434" -l ~/pg17-drill.log start
    gh release download --repo <owner>/<backup-repo> --pattern '*.age' --dir ~/drill
    PG_BIN=$PG17 RESTORE_SERVER_URL=postgres://localhost:5434/postgres \
        scripts/restore_drill.sh ~/drill/*.age <path-to-private-key>
    $PG17/pg_ctl -D ~/pg17-drill stop
+   rm -r ~/pg17-drill ~/pg17-drill.log ~/drill
    ```
 
-   Afterwards delete `~/drill`, which holds an encrypted copy of production data.
+   The last line removes the throwaway cluster, so the next drill starts clean, and the downloaded copy of
+   production data.
 
 *Confirm:* a release in the private repository; the drill prints `restore drill: ok` and writes
 `docs/report/data/ops/restore_drill.json`.
