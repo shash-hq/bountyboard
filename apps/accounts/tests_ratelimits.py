@@ -7,6 +7,7 @@ from django.urls import reverse
 
 from config.http import client_ip
 
+from apps.accounts.testing import freeze_rate_limit_window
 from .testing import create_verified_user
 
 User = get_user_model()
@@ -28,6 +29,7 @@ def limits(**overrides):
 
 class RateLimitTestBase(TestCase):
     def setUp(self):
+        freeze_rate_limit_window(self)
         cache.clear()  # LocMem counters are process-wide and would leak between tests
         self.alice = create_verified_user("alice", "alice@example.org", PW)
         self.bob = create_verified_user("bob", "bob@example.org", PW)

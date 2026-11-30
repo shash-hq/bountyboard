@@ -1,6 +1,9 @@
 """Test helpers. Production code never imports this module."""
 import os
+import time
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.db import connection
@@ -29,6 +32,18 @@ def requires_postgres(reason):
         return cls
 
     return decorate
+
+
+def freeze_rate_limit_window(testcase):
+    """Hold the rate limiter's clock still for one test.
+
+    django-ratelimit counts in fixed windows aligned to the wall clock, so a test that happens to
+    cross a boundary starts counting again and sees its last requests allowed.
+    """
+    now = time.time()
+    patcher = mock.patch("django_ratelimit.core.time", SimpleNamespace(time=lambda: now))
+    patcher.start()
+    testcase.addCleanup(patcher.stop)
 
 
 def create_verified_user(*args, campus=False, **kwargs):
