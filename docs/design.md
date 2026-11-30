@@ -171,7 +171,8 @@ user gets one row. A poster cancelling a bounty with no pending claims has nobod
 ## How each invariant is checked
 
 `apps/bounties/invariants.py` reads one snapshot of a database and lists violations. It is run by
-`manage.py check_invariants` (for CI, restored backups and the live database) and by the stateful test. `--state-only` runs just the state checks, for data that was not written through
+`manage.py check_invariants` (for CI, restored backups and the live database), by the stateful test and
+by the stress harness (`make stress`). `--state-only` runs just the state checks, for data that was not written through
 the services, such as the demo seed.
 
 History checks read the notification rows. They are written in the same transaction as the move they
