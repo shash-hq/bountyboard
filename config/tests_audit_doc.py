@@ -33,8 +33,8 @@ def audited_lines(path):
     return len(result.stdout.splitlines()) if result.returncode == 0 else None
 
 
-def has_audited_commit():
-    return bool(shutil.which("git")) and (ROOT / ".git").exists() and audited_lines("manage.py") is not None
+def is_checkout():
+    return bool(shutil.which("git")) and (ROOT / ".git").exists()
 
 
 class FindingsDocTests(SimpleTestCase):
@@ -53,13 +53,15 @@ class FindingsDocTests(SimpleTestCase):
         self.assertGreater(len(cited), 25)
         for dotted in sorted(cited):
             with self.subTest(test=dotted):
-                resolve(dotted)
+                target = resolve(dotted)
+                if isinstance(target, type):
+                    self.assertTrue(issubclass(target, unittest.TestCase))
 
     def test_every_reproduction_in_the_data_is_cited_and_every_citation_is_in_the_data(self):
         cited_tests = set(re.findall(r"`((?:RaceRepro|LogicRepro)\.test_\w+)`", DOC))
         self.assertEqual(cited_tests, {r["test"] for r in DATA["reproductions"]})
         for name, body in entries().items():
-            for key in re.findall(r"`([a-z_]+(?:\.[a-z_A-Z0-9 ]+)*)`", field(body, "Reproduced by")):
+            for key in re.findall(r"`([a-z_][a-z0-9_]*(?:\.[a-z_A-Z0-9 ]+)*)`", field(body, "Reproduced by")):
                 if key == "by hand":
                     continue
                 with self.subTest(finding=name, key=key):
@@ -67,11 +69,14 @@ class FindingsDocTests(SimpleTestCase):
                     for part in key.split("."):
                         value = value[part]
 
-    @unittest.skipUnless(has_audited_commit(), "needs a git checkout with the audited commit")
+    # A checkout without the commit (a shallow clone) fails rather than skips, so CI cannot pass this
+    # by not checking it. Only a tree with no git at all, such as the container image, skips.
+    @unittest.skipUnless(is_checkout(), "needs a git checkout")
     def test_every_evidence_line_exists_at_the_audited_commit(self):
+        self.assertIsNotNone(audited_lines("manage.py"), f"{AUDITED} is not in this clone: fetch full history")
         cited = re.findall(r"`([\w./-]+\.\w+|Procfile):(\d+)`", DOC)
         self.assertGreater(len(cited), 30)
         for path, line in cited:
             with self.subTest(evidence=f"{path}:{line}"):
                 self.assertIsNotNone(audited_lines(path), "no such file at that commit")
-                self.assertLessEqual(int(line), audited_lines(path))
+                self.assertTrue(1 <= int(line) <= audited_lines(path))

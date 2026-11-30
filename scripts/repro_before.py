@@ -51,7 +51,10 @@ class Audited:
             sys.exit(f"no test run for {labels}:\n{output[-3000:]}")
         return {
             "tests": int(ran[1]), "seconds": float(ran[2]),
+            # "passed" is unittest's verdict on the tests; the exit code can also reflect a teardown error.
             "passed": bool(re.search(r"^OK\b", output, re.M)),
+            "errored": bool(re.search(r"^FAILED \(.*errors=", output, re.M)),
+            "exit_code": result.returncode,
             "teardown_could_not_drop_database": "being accessed by other users" in output,
         }
 
@@ -74,6 +77,8 @@ def reproductions(audited):
             owner = match[1]
         elif match := re.match(r"    def (test_\w+)\(", line):
             result = audited.test(f"apps.bounties.test_audit_repro.{owner}.{match[1]}")
+            if result["errored"]:  # an error is neither "bug present" nor "bug absent"
+                sys.exit(f"{owner}.{match[1]} raised instead of passing or failing")
             # Each test asserts that its bug exists, so a pass means the bug is there.
             found.append({"test": f"{owner}.{match[1]}", "bug_present": result["passed"]})
     return found
@@ -88,6 +93,7 @@ def cannot_fail(audited):
     results["rate_limit_test"] = {
         "test": RATE_LIMIT_TEST, "passed_unmodified": original["passed"], "decorators_removed": removed,
         "passed_with_them_removed": audited.test(RATE_LIMIT_TEST)["passed"],
+        "exit_code_unmodified": original["exit_code"],
     }
     audited.restore()
 
@@ -105,13 +111,16 @@ def cannot_fail(audited):
         "test": label, "passed_unmodified": original["passed"], "locks_removed": removed,
         "passed_with_them_removed": mutated["passed"],
         "teardown_could_not_drop_database": original["teardown_could_not_drop_database"],
+        "exit_code_unmodified": original["exit_code"],
     }
     audited.restore()
     return results
 
 
 def coverage_and_speed(audited):
-    audited.run("-m", "coverage", "run", "--branch", "manage.py", "test", DEV, "--noinput")
+    run = audited.run("-m", "coverage", "run", "--branch", "manage.py", "test", DEV, "--noinput")
+    if not re.search(r"^OK\b", run.stderr, re.M):  # exit code aside: teardown fails at this commit
+        sys.exit(f"the suite did not pass, so its coverage would be partial:\n{run.stderr[-3000:]}")
 
     def totals(*omit):
         target = audited.tree / "coverage.json"
@@ -182,7 +191,7 @@ def current_mutations():
 def main():
     common.require_postgres()
     state = common.git_state()
-    url = urlunsplit(urlsplit(os.environ["DATABASE_URL"])._replace(path="/bb_repro_before"))
+    url = urlunsplit(urlsplit(os.environ["DATABASE_URL"])._replace(path=f"/bb_repro_before_{os.getpid()}"))
     env = {k: v for k, v in os.environ.items() if k not in ("DJANGO_SETTINGS_MODULE", "SECRET_KEY")}
     env.update(DATABASE_URL=url, PYTHONDONTWRITEBYTECODE="1")
     with tempfile.TemporaryDirectory() as tmp:
@@ -210,6 +219,10 @@ def main():
             subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=common.ROOT, check=True)
     print("running the matching mutations on the current tree...", flush=True)
     report["same_mutations_on_current_tree"] = current_mutations()
+    report["not_covered_by_a_mutation"] = [
+        "login_view's limit: counted per account in code rather than by a decorator, and tested "
+        "(apps.accounts.tests_ratelimits.LoginFailureLimitTests) but with no mutation"
+    ]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(report, indent=2) + "\n")
     present = sum(r["bug_present"] for r in report["reproductions"])
