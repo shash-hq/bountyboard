@@ -1,5 +1,10 @@
 """LOG_PROXY_CHAIN: for reading the real proxy chain off a deployment, and silent otherwise."""
+import itertools
+from unittest import mock
+
 from django.test import TestCase, override_settings
+
+from apps.pages import views
 
 LOGGER = "apps.pages.views"
 # documentation addresses (RFC 5737), never real ones
@@ -8,6 +13,18 @@ EXTRA = {"HTTP_COOKIE": "sessionid=secret", "HTTP_USER_AGENT": "agent-string", "
 
 
 class ProxyChainLogTests(TestCase):
+    def setUp(self):
+        patcher = mock.patch.object(views, "_proxy_lines", itertools.count())
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    @override_settings(LOG_PROXY_CHAIN=True)
+    def test_the_number_of_lines_is_bounded(self):
+        with mock.patch.object(views, "PROXY_LOG_LIMIT", 2), self.assertLogs(LOGGER) as logs:
+            for _ in range(5):
+                self.assertEqual(self.client.get("/healthz").status_code, 200)
+        self.assertEqual(len(logs.output), 2)
+
     def test_off_by_default(self):
         with self.assertNoLogs(LOGGER):
             self.client.get("/healthz", **HEADERS)
