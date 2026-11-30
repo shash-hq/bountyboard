@@ -25,7 +25,7 @@ def table(headers, rows):
     return lines
 
 
-def source(name, data):
+def source(name, data):  # name: the file's path under docs/report/data/
     dirty = " with uncommitted changes" if data.get("git_dirty") else ""
     return f"Source: `{name}`, commit `{data.get('git_sha', 'unknown')[:7]}`{dirty}."
 
@@ -250,6 +250,12 @@ SECTIONS = (
     ("Autocommit under SERIALIZABLE", "ssi_autocommit.json", autocommit),
     ("Audit, before", "repro_before.json", repro),
     ("Benchmarks (laptop, not the production instance)", ".", bench),
+    # The same pipeline on other hardware and the production major version, from the report-data workflow.
+    ("GitHub runner, PostgreSQL 17: this run", "runner_pg17/manifest.json", manifest),
+    ("GitHub runner, PostgreSQL 17: anomaly matrix", "runner_pg17/anomaly_matrix.json", matrix),
+    ("GitHub runner, PostgreSQL 17: stress harness", "runner_pg17/stress/meta.json",
+     lambda data, d: stress_run(data, "runner_pg17/stress")),
+    ("GitHub runner, PostgreSQL 17: benchmarks", "runner_pg17", lambda data, d: bench(data / "runner_pg17", d)),
     ("Operations", "ops", operations),
 )
 

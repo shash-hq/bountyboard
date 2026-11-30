@@ -1,0 +1,76 @@
+{
+  "started_at": "2026-11-30T18:08:25+00:00",
+  "git_sha": "33bfdc320333e1a76bd772f32b92aa81115800b3",
+  "git_dirty": false,
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "cores": 4,
+    "ram_gib": 15.6,
+    "os": "Linux 7.0.0-1020-azure x86_64",
+    "python": "3.12.16"
+  },
+  "power_source_at_start": "unknown",
+  "quick": false,
+  "isolation_applies_to": "every statement of an application call",
+  "grid": {
+    "seed": 20261130,
+    "duration_seconds": 6,
+    "repetitions": 5,
+    "processes": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "hot_bounties": [
+      1,
+      8,
+      64
+    ],
+    "users": {
+      "campus": 24,
+      "email_only": 8,
+      "moderators": 4
+    },
+    "weights": {
+      "create": 10,
+      "claim": 25,
+      "withdraw": 8,
+      "accept": 18,
+      "reject": 6,
+      "cancel": 6,
+      "done": 8,
+      "edit": 8,
+      "hide": 2,
+      "revoke": 2,
+      "reverify": 4,
+      "cancel_after_revocation": 3
+    },
+    "pending_claims_seeded_per_bounty": 3,
+    "short_deadline_fraction": 0.3,
+    "sweeper_interval_seconds": 0.2
+  },
+  "op_log_fields": [
+    "t_ms",
+    "worker",
+    "op",
+    "outcome",
+    "attempts",
+    "latency_ms",
+    "bounty",
+    "claim",
+    "detail"
+  ],
+  "postgres": {
+    "server_version": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "max_connections": "100",
+    "shared_buffers": "128MB",
+    "deadlock_timeout": "1s",
+    "synchronous_commit": "on",
+    "fsync": "on"
+  },
+  "finished_at": "2026-11-30T18:47:47+00:00",
+  "minutes": 39.4,
+  "power_source_at_end": "unknown",
+  "problems": []
+}
