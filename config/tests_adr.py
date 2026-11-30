@@ -17,13 +17,16 @@ class DecisionRecordTests(SimpleTestCase):
             text = path.read_text()
             with self.subTest(record=path.name):
                 self.assertRegex(text, rf"^# {int(path.name[:4])}\. ")
-                headings = re.findall(r"^## (\w+)", text, re.M)
+                headings = re.findall(r"^## (.*)$", text, re.M)
                 self.assertEqual(headings, ["Status", "Context", "Decision", "Consequences", "Evidence"])
 
     def test_cited_tests_mutations_and_files_exist(self):
         for path in RECORDS:
             text = path.read_text()
-            for dotted in re.findall(r"`((?:apps\.\w+|config)\.tests[\w.]*)`", text):
+            cited = re.findall(r"`((?:apps\.\w+|config)\.tests[\w.]*)`", text)
+            with self.subTest(record=path.name, check="cites a test"):
+                self.assertTrue(cited)
+            for dotted in cited:
                 with self.subTest(record=path.name, test=dotted):
                     resolve(dotted)
             for name in re.findall(r"`mutation: ([^`]+)`", text):

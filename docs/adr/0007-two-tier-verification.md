@@ -28,6 +28,6 @@ number binds one account; a collision is flagged for review, not blocked. No ID 
 ## Evidence
 
 - Tests: `apps.accounts.tests_campus_email`, `apps.accounts.tests_desk`,
-  `apps.accounts.tests_moderation_review`, `apps.bounties.tests_gating_policies`
+  `apps.accounts.tests_moderation_review`, `apps.bounties.tests_gating_policies`, `apps.accounts.tests_verification_block`
 - Mutations: `mutation: constraint unique reg_no_hmac`, `mutation: block at the verification desk`
 - [Plan](../plans/custom-user-and-campus-verification.md)

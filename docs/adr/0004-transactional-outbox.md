@@ -18,7 +18,8 @@ limit and a daily budget. Only the few kinds worth an email are emailed.
 
 ## Consequences
 
-- No notification without its change, and no change without its notification.
+- Each notification commits or rolls back with the change it reports. (A change with nobody to tell,
+  such as cancelling a bounty with no pending claims, writes none.)
 - Delivery is at-least-once: a crash between the mail server accepting a message and the commit
   resends it. The unique idempotency key stops duplicate rows, not duplicate deliveries.
 - Retries are only as prompt as the scheduler.
@@ -27,6 +28,6 @@ limit and a daily budget. Only the few kinds worth an email are emailed.
 ## Evidence
 
 - Tests: `apps.bounties.tests_outbox`, `apps.bounties.tests_outbox_safety`,
-  `apps.bounties.tests_outbox_transitions`
+  `apps.bounties.tests_outbox_transitions`, `apps.bounties.tests_inbox`
 - Mutations: `mutation: outbox SKIP LOCKED`, `mutation: daily cap lock`,
   `mutation: outbox row refused outside a transaction`

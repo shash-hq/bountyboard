@@ -12,11 +12,13 @@ no shared cache service, and rate-limit counters kept per process are wrong if t
 ## Decision
 
 Run one gunicorn worker with several threads on the free web tier, with the free database in the same
-region, and keep rate-limit counters in process memory.
+region, and keep request rate-limit counters in process memory. (The caps on in-person verifications are
+counted from audit rows instead.)
 
 ## Consequences
 
-- The counters are correct for one process, and reset on every restart or deploy.
+- The in-memory counters are correct for one process, and reset on every restart or deploy. The
+  verifier caps, counted in the database, do not.
 - Scaling to a second process or instance needs a shared cache first.
 - A sleeping instance makes the first request slow, and password hashing on a small CPU may be slow;
   neither has been measured yet.

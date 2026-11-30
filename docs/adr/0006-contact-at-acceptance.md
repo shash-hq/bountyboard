@@ -13,14 +13,16 @@ before anything was accepted, against the privacy page.
 
 Collect no contact at pitch time. Nothing is revealed before acceptance. Acceptance requires both
 parties to be campus-verified, checked under their row locks; then each sees the other's profile contact.
-A moderator can reveal contact only through an audited action. One policy function decides.
+One policy function decides what users see of each other. A moderator's reveal is a separate service
+with its own permission check, a required reason and an audit record.
 
 ## Consequences
 
 - A claimant's contact is not exposed to a poster who never picks them.
 - Posters cannot talk to claimants before choosing.
 - Contact already exchanged stays visible after a later revocation.
-- Only the policy function guards it: there is no database backstop.
+- Application code is the only guard (the policy function, and the audited moderator path): there is no
+  database backstop.
 
 ## Evidence
 
