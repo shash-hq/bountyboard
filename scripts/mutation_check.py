@@ -90,8 +90,7 @@ MUTATIONS = [
      "", ["apps.bounties.tests_revocation_deadlocks"]),
     ("outbox SKIP LOCKED", "apps/bounties/outbox.py", r"skip_locked=True, ", "", ["apps.bounties.tests_outbox"]),
     # Without of=("self",), select_related also locks the claimants' user rows FOR UPDATE.
-    ("claim-only lock in cancel and expire", SERVICES,
-     r'(?s)of=\("self",\)(\)\.select_related\("claimant"\)(?:.*?))of=\("self",\)(?=\)\.select_related\("claimant"\))', r"\1",
+    ("claim-only lock in cancel", SERVICES, r'of=\("self",\)(?=\)\.select_related\("claimant"\))', "",
      ["apps.bounties.tests_revocation_deadlocks"]),
     ("purge SKIP LOCKED", "apps/accounts/services.py", r"skip_locked=True(?=\)\.filter\()", "",
      ["apps.accounts.tests_purge_tick"]),
@@ -146,7 +145,11 @@ MUTATIONS = [
      r"return viewer\.id in parties and subject\.id in parties", "return True", POLICY),
     # I7: one row per move, committed or rolled back with it.
     ("outbox row refused outside a transaction", "apps/bounties/inbox.py",
-     r"if not transaction\.get_connection\(\)\.in_atomic_block:", "if False:", ["apps.bounties.tests_inbox"]),
+     r'if not transaction\.get_connection\(\)\.in_atomic_block:(?=\n        raise RuntimeError\("notify\(\))',
+     "if False:", ["apps.bounties.tests_inbox"]),
+    ("batched outbox rows refused outside a transaction", "apps/bounties/inbox.py",
+     r'if not transaction\.get_connection\(\)\.in_atomic_block:(?=\n        raise RuntimeError\("notify_all\(\))',
+     "if False:", ["apps.bounties.tests_inbox"]),
     ("transition and its row in one transaction", SERVICES,
      r'(?<="""Poster explicitly rejects a pending claim."""\n    )with transaction\.atomic\(\):', "if True:", OUTBOX),
     *(
