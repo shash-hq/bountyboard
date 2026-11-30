@@ -428,6 +428,10 @@ def expire_bounty(bounty_id: int, now=None) -> bool:
     its claims (no user rows are needed). State is re-read under the lock, so a bounty that was
     accepted, cancelled or extended since the sweeper looked at it is left alone. Returns whether
     it expired the bounty. Safe to run repeatedly and from several tickers at once.
+
+    Its queries are per bounty on purpose: each bounty is its own transaction holding its own lock
+    (I3), so one failure neither blocks nor rolls back the others, and the sweep never holds many
+    locks at once.
     """
     now = now or timezone.now()
     with transaction.atomic():
@@ -435,23 +439,27 @@ def expire_bounty(bounty_id: int, now=None) -> bool:
         if bounty.status != BountyStatus.OPEN or bounty.deadline > now:
             return False
         pending = list(
-            Claim.objects.select_for_update(of=("self",)).select_related("claimant")
+            Claim.objects.select_for_update(of=("self",))
             .filter(bounty=bounty, status=ClaimStatus.PENDING).order_by("id")
         )
         bounty.status = BountyStatus.EXPIRED
-        bounty.save(update_fields=["status", "updated_at"])
+        # Status only, on the row just locked and re-read: the check constraint is what guards it.
+        bounty.save(update_fields=["status", "updated_at"], validate=False)
         Claim.objects.filter(id__in=[c.id for c in pending]).update(status=ClaimStatus.REJECTED, updated_at=now)
-        inbox.notify(
-            bounty.poster, NotificationKind.BOUNTY_EXPIRED,
+        to_poster = inbox.in_app(
+            bounty.poster_id, NotificationKind.BOUNTY_EXPIRED,
             f"'{bounty.title}' expired with its deadline. Post it again if you still need it.",
-            f"bounty-expired:{bounty.pk}", bounty=bounty, now=now,
+            f"bounty-expired:{bounty.pk}", bounty=bounty,
         )
-        for c in pending:
-            inbox.notify(
-                c.claimant, NotificationKind.BOUNTY_EXPIRED,
+        to_claimants = [
+            inbox.in_app(
+                c.claimant_id, NotificationKind.BOUNTY_EXPIRED,
                 f"'{bounty.title}' expired before the poster chose anyone, so your claim was closed.",
-                f"bounty-expired:{bounty.pk}:{c.pk}", bounty=bounty, claim=c, now=now,
+                f"bounty-expired:{bounty.pk}:{c.pk}", bounty=bounty, claim=c,
             )
+            for c in pending
+        ]
+        inbox.notify_all([to_poster, *to_claimants], now=now)
     return True
 
 

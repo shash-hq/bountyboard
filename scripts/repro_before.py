@@ -7,6 +7,7 @@ runs against PostgreSQL with config.settings.dev, writes docs/report/data/repro_
 removes both. Then shows that the two tests which could not fail at that commit have successors that
 do: it runs the matching mutations on the current tree.
 """
+import argparse
 import json
 import os
 import re
@@ -30,7 +31,8 @@ RATE_LIMIT_TEST = "apps.bounties.tests.RateLimitingVerificationTests.test_rate_l
 RACE_TEST_NAME = "test_double_accept_race_prevented"
 # The same two protections on the current tree (names from scripts/mutation_check.py).
 CURRENT_MUTATIONS = {
-    "rate limits": ["create rate limit", "claim rate limit", "report rate limit", "signup rate limit"],
+    "rate limits": ["create rate limit", "claim rate limit", "report rate limit", "signup rate limit",
+                    "login failure limit"],
     "row lock accept_claim takes first": ["bounty row lock"],
 }
 
@@ -199,6 +201,9 @@ def current_mutations():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, default=OUT)
+    out = parser.parse_args().out
     common.require_postgres()
     state = common.git_state()
     url = urlunsplit(urlsplit(os.environ["DATABASE_URL"])._replace(path=f"/bb_repro_before_{os.getpid()}"))
@@ -229,14 +234,10 @@ def main():
             subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=common.ROOT, check=True)
     print("running the matching mutations on the current tree...", flush=True)
     report["same_mutations_on_current_tree"] = current_mutations()
-    report["not_covered_by_a_mutation"] = [
-        "login_view's limit: counted per account in code rather than by a decorator, and tested "
-        "(apps.accounts.tests_ratelimits.LoginFailureLimitTests) but with no mutation"
-    ]
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(report, indent=2) + "\n")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2) + "\n")
     present = sum(r["bug_present"] for r in report["reproductions"])
-    print(f"{present} of {len(report['reproductions'])} reproductions show their bug. Wrote {OUT}")
+    print(f"{present} of {len(report['reproductions'])} reproductions show their bug. Wrote {out}")
 
 
 if __name__ == "__main__":

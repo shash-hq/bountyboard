@@ -179,7 +179,6 @@ rate-limit decorator removed.
 - **Reproduced by:** `tests_that_could_not_fail.rate_limit_test`; the current tree: `same_mutations_on_current_tree.rate limits`
 - **Fixed in:** PR #24
 - **Regression tests:** `apps.bounties.tests_ratelimits.BountyViewRateLimitTests`, `apps.accounts.tests_ratelimits.LoginFailureLimitTests`, `apps.accounts.tests_ratelimits.SignupLimitTests`
-- **Gap:** the old test named the login view too. Its limit has tests but no mutation (`not_covered_by_a_mutation`).
 
 ### P2-2
 The double-accept test passed with `select_for_update` removed from `accept_claim`.
