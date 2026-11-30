@@ -70,8 +70,9 @@ python manage.py tick_cadence --days 3
 
 ## Limits and things to verify
 
-- **Not yet run against Supabase.** The SQL follows the documentation; nothing here has executed it.
-- Supabase's pages did not state that Cron is available on the free plan. Step 2 will show it.
+- The SQL was run against the deployed project on 30 Nov 2026, and the first `pg_cron` calls were
+  answered with `200` and recorded as `TickRun` rows. How regular it is over days has not been
+  measured yet (`tick_cadence`).
 - Free projects pause after a week of inactivity, and Supabase does not define "inactivity" or say
   whether a `pg_cron` job counts. The tick makes the app query the database from outside, which is
   the safer assumption, but check the dashboard in week two.
