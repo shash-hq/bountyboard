@@ -211,6 +211,9 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="BountyBoard <notificatio
 # load balancer = at least 1). 0 means "trust only REMOTE_ADDR": the header is then ignored,
 # so a client cannot dodge limits by spoofing it. Measure on the real instance before raising it.
 TRUSTED_PROXY_COUNT = env.int("TRUSTED_PROXY_COUNT", default=0)
+# Set for a few minutes to read the real chain off a deployment: /healthz requests then log
+# REMOTE_ADDR and X-Forwarded-For (client addresses, so unset it again).
+LOG_PROXY_CHAIN = env.bool("LOG_PROXY_CHAIN", default=False)
 RATELIMIT_IP_META_KEY = "config.http.client_ip"
 RATELIMIT_VIEW = "apps.pages.views.ratelimited"  # renders HTTP 429
 # Campus NAT means many students can share one public IP, so per-IP ceilings are generous
