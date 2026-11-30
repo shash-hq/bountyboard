@@ -119,16 +119,16 @@ the password hasher is a decision to take, not a fix to apply.
    ```bash
    brew install postgresql@17 age
    PG17=$(brew --prefix postgresql@17)/bin
-   $PG17/initdb -D ~/pg17-drill && $PG17/pg_ctl -D ~/pg17-drill -o "-p 5434" -l ~/pg17-drill.log start
-   gh release download --repo <owner>/<backup-repo> --pattern '*.age' --dir ~/drill
+   work=$(mktemp -d)   # everything the drill creates goes in here, and nothing else is removed
+   $PG17/initdb -D $work/cluster && $PG17/pg_ctl -D $work/cluster -o "-p 5434" -l $work/server.log start
+   gh release download --repo <owner>/<backup-repo> --pattern '*.age' --dir $work/dump
    PG_BIN=$PG17 RESTORE_SERVER_URL=postgres://localhost:5434/postgres \
-       scripts/restore_drill.sh ~/drill/*.age <path-to-private-key>
-   $PG17/pg_ctl -D ~/pg17-drill stop
-   rm -r ~/pg17-drill ~/pg17-drill.log ~/drill
+       scripts/restore_drill.sh $work/dump/*.age <path-to-private-key>
+   $PG17/pg_ctl -D $work/cluster stop
+   rm -r "$work"
    ```
 
-   The last line removes the throwaway cluster, so the next drill starts clean, and the downloaded copy of
-   production data.
+   The last line removes the throwaway cluster and the downloaded copy of production data.
 
 *Confirm:* a release in the private repository; the drill prints `restore drill: ok` and writes
 `docs/report/data/ops/restore_drill.json`.
