@@ -1,0 +1,52 @@
+# Regenerate the report's numbers on neutral hardware: start it by hand, then download the artifact.
+name: Report data
+
+on:
+  workflow_dispatch:
+    inputs:
+      postgres:
+        description: PostgreSQL major version
+        default: "17"
+        type: choice
+        options: ["16", "17"]
+
+permissions:
+  contents: read
+
+jobs:
+  report-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    services:
+      postgres:
+        image: postgres:${{ inputs.postgres }}
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bountyboard
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/bountyboard
+      REQUIRE_POSTGRES: "1"
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0 # repro-before checks out the audited commit
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        cache: pip
+        cache-dependency-path: "*.lock"
+    - run: pip install --require-hashes -r requirements-dev.lock
+    - run: make report-data
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: report-data-postgres-${{ inputs.postgres }}
+        path: docs/report/data

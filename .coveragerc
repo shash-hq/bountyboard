@@ -13,6 +13,7 @@ fail_under = 92
 omit =
     */tests*.py
     */testing.py
+    config/report_runner.py
     */migrations/*
     config/settings/*
     config/wsgi.py
