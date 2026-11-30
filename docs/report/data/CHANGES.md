@@ -23,7 +23,16 @@ unchanged. The first run is kept in `stress_first_run/`; `stress/` holds the sec
 
 A run in between aborted partway and produced no results: with the level applied to autocommit
 statements, the sweeper's listing query can itself fail with a serialization failure, which killed the
-harness's sweeper process. It now records that failure and carries on, as the tick does. The anomaly matrix is
+harness's sweeper process. It now records that failure and carries on, as the tick does.
+
+Found in review after both complete runs, with no change to any run:
+
+- The operation-log check did not treat `done` and `cancel_after_revocation` on one bounty as
+  exclusive. The raw logs contain that pair under `rc_nolocks` only, so the `log_violations` counts
+  there are too low in both runs; no other configuration is affected. Fixed in the script.
+- The harness's `reverify` operation gives a user a new verification even after a revocation that blocks
+  re-verification, where production would need a moderator to lift the block first. The workload
+  therefore visits states that take an extra step in production. The anomaly matrix is
 not affected: none of its scenarios writes outside a transaction.
 
 ## Anomaly matrix

@@ -57,9 +57,13 @@ def run_variant(variant):
         actor = matrix.Actor(step, retry=True)
         actor.start()
         actor.join(matrix.TIMEOUT)
+        if actor.is_alive():
+            raise RuntimeError(f"{variant}: {step.__name__} did not finish")
         results[step.__name__] = actor.result
     claim.resume.set()
     claim.join(matrix.TIMEOUT)
+    if claim.is_alive():
+        raise RuntimeError(f"{variant}: the claim did not finish")
     results["claim"] = claim.result
     return {"variant": variant, "actors": results, "violations": [str(v) for v in invariants.check()]}
 

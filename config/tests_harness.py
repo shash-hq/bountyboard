@@ -121,8 +121,10 @@ class StressSummaryTests(SimpleTestCase):
             record("accept", claim=2, bounty=2), record("cancel", bounty=2),
             record("accept", claim=3, bounty=3), record("done", bounty=3),
             record("withdraw", "refused", claim=3, bounty=3),
+            record("done", bounty=4), record("cancel_after_revocation", claim=4, bounty=4),
+            record("accept", claim=5, bounty=5), record("cancel_after_revocation", claim=5, bounty=5),  # allowed
         ])
-        self.assertEqual([line.split(":")[0] for line in found], ["claim 1", "bounty 2"])
+        self.assertEqual([line.split(":")[0] for line in found], ["claim 1", "bounty 2", "bounty 4"])
 
     def run_of(self, config, violations=0, caught=None, errors=0):
         return {"config": config, "violations": {"I3": violations} if violations else {}, "log_violations": 0,

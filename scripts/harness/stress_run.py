@@ -357,11 +357,12 @@ def log_violations(records):
             continue
         if row["op"] in ("accept", "reject", "withdraw"):
             claims[row["claim"]][row["op"]] += 1
-        if row["op"] in ("accept", "cancel", "done"):
+        if row["op"] in ("accept", "cancel", "done", "cancel_after_revocation"):
             bounties[row["bounty"]][row["op"]] += 1
     found = [f"claim {pk}: {dict(ops)}" for pk, ops in claims.items() if sum(ops.values()) > 1]
     for pk, ops in bounties.items():
-        if ops["accept"] + ops["cancel"] > 1 or ops["done"] > 1:
+        # done and cancel_after_revocation both start from CLAIMED, so only one of them can win.
+        if ops["accept"] + ops["cancel"] > 1 or ops["done"] + ops["cancel_after_revocation"] > 1:
             found.append(f"bounty {pk}: {dict(ops)}")
     return found
 

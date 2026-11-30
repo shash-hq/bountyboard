@@ -56,10 +56,14 @@ class Databases:
     def __enter__(self):
         self.drop()
         self.sql(f'CREATE DATABASE "{self.template}"')
-        subprocess.run(
-            [sys.executable, "manage.py", "migrate", "--noinput", "--verbosity", "0", "--settings=config.settings.test"],
-            cwd=common.ROOT, env={**os.environ, "DATABASE_URL": database_url(self.url, self.template)}, check=True,
-        )
+        try:
+            subprocess.run(
+                [sys.executable, "manage.py", "migrate", "--noinput", "--verbosity", "0", "--settings=config.settings.test"],
+                cwd=common.ROOT, env={**os.environ, "DATABASE_URL": database_url(self.url, self.template)}, check=True,
+            )
+        except BaseException:
+            self.drop()  # __exit__ does not run if __enter__ raises
+            raise
         return self
 
     def fresh(self):
@@ -100,10 +104,11 @@ def summarise(params, result, records):
         latency[op] = {"count": len(times), "p50_ms": percentile(times, 0.5), "p95_ms": percentile(times, 0.95),
                        "p99_ms": percentile(times, 0.99)}
     times = sorted(r["latency_ms"] for r in business)
+    elapsed = round(elapsed, 2)  # as published, so the published rate can be recomputed
     return {
         **{key: params[key] for key in ("config", "processes", "hot_bounties", "repetition", "seed")},
         "operations": len(business),
-        "elapsed_seconds": round(elapsed, 2),
+        "elapsed_seconds": elapsed,
         "committed_per_second": round(outcomes["ok"] / elapsed, 1),
         "ok": outcomes["ok"], "refused": outcomes["refused"], "gave_up": outcomes["gave_up"],
         "retried_operations": sum(1 for r in business if r["attempts"] > 1),
