@@ -5,6 +5,7 @@
 Django's isolation_level option applies to transactions, not to statements in autocommit, and
 hide_bounty saves in autocommit. Writes docs/report/data/ssi_autocommit.json.
 """
+import argparse
 import json
 import subprocess
 import sys
@@ -20,6 +21,9 @@ OUT = common.ROOT / "docs" / "report" / "data" / "ssi_autocommit.json"
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, default=OUT)
+    out = parser.parse_args().out
     common.require_postgres()
     with tempfile.TemporaryDirectory() as work:
         tree = Path(work) / "tree"
@@ -35,7 +39,8 @@ def main():
         **common.git_state(), "machine": common.machine(), "config": "ser_nolocks",
         **json.loads(result.stdout.strip().splitlines()[-1]),
     }
-    OUT.write_text(json.dumps(report, indent=2) + "\n")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2) + "\n")
     for variant in report["variants"]:
         actors = {name: (a["status"], a["attempts"]) for name, a in variant["actors"].items()}
         print(f"{variant['variant']:<24} {actors} violations={variant['violations']}")

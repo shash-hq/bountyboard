@@ -20,6 +20,7 @@ def requires_postgres(reason):
     def decorate(cls):
         if not isinstance(cls, type):
             raise TypeError("requires_postgres decorates test classes, not methods")
+        cls.postgres_only = reason  # lets the report count these tests and any that were skipped
         if connection.vendor == "postgresql":
             return cls
         if os.environ.get("REQUIRE_POSTGRES") != "1":

@@ -135,6 +135,7 @@ user gets one row. A poster cancelling a bounty with no pending claims has nobod
   `apps.bounties.tests_stateful`.
 - **Mutations:** `mutation: constraint unique idempotency_key`,
   `mutation: outbox row refused outside a transaction`,
+  `mutation: batched outbox rows refused outside a transaction`,
   `mutation: transition and its row in one transaction` (shown on `reject_claim`),
   `mutation: outbox row: claim received`, `mutation: outbox row: claim accepted`,
   `mutation: outbox row: others rejected by an accept`, `mutation: outbox row: claim rejected`,
@@ -239,7 +240,7 @@ the other party and the bounty. If another transaction held one of those `FOR UP
 for the subject, the two would deadlock. `apps.bounties.tests_revocation_deadlocks` reproduces each
 case, and `mutation: bounty lock strength`, `mutation: user lock strength in accept_claim` and
 `mutation: user lock strength in revoke_verification` show the tests fail when a lock is strengthened.
-`mutation: claim-only lock in cancel and expire` covers the related trap: `select_related` with a plain
+`mutation: claim-only lock in cancel` covers the related trap: `select_related` with a plain
 `select_for_update` would also lock the claimants' user rows.
 
 Claim rows, the poster's row in `create_bounty` and a few account paths (sending the verification

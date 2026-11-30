@@ -38,6 +38,7 @@ jobs:
     - uses: actions/checkout@v4
       with:
         fetch-depth: 0 # the audit doc's line references are checked against an old commit
+        persist-credentials: false
 
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
@@ -103,9 +104,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0 # the image carries the history: repro-before and the audit line check need it
+        persist-credentials: false # nothing here pushes; keep the token out of the checkout
 
     - name: Test suite in the container
       run: docker compose run --rm app make test
+
+    - name: Report data, quick smoke run
+      run: docker compose run --rm app make report-data QUICK=1
 
     - name: The app starts and answers
       run: |

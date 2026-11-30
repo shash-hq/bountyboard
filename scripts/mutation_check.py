@@ -6,15 +6,23 @@ fails this script loudly instead of silently skipping a check.
 
     DATABASE_URL=postgres://localhost/bountyboard python scripts/mutation_check.py
 """
+import argparse
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from scripts.harness.common import git_state  # noqa: E402
+
 SERVICES = "apps/bounties/services.py"
 VIEWS = "apps/bounties/views.py"
 CONSTRAINTS = "apps/bounties/migrations/0003_accepted_claim_constraints.py"
@@ -82,8 +90,7 @@ MUTATIONS = [
      "", ["apps.bounties.tests_revocation_deadlocks"]),
     ("outbox SKIP LOCKED", "apps/bounties/outbox.py", r"skip_locked=True, ", "", ["apps.bounties.tests_outbox"]),
     # Without of=("self",), select_related also locks the claimants' user rows FOR UPDATE.
-    ("claim-only lock in cancel and expire", SERVICES,
-     r'(?s)of=\("self",\)(\)\.select_related\("claimant"\)(?:.*?))of=\("self",\)(?=\)\.select_related\("claimant"\))', r"\1",
+    ("claim-only lock in cancel", SERVICES, r'of=\("self",\)(?=\)\.select_related\("claimant"\))', "",
      ["apps.bounties.tests_revocation_deadlocks"]),
     ("purge SKIP LOCKED", "apps/accounts/services.py", r"skip_locked=True(?=\)\.filter\()", "",
      ["apps.accounts.tests_purge_tick"]),
@@ -138,7 +145,11 @@ MUTATIONS = [
      r"return viewer\.id in parties and subject\.id in parties", "return True", POLICY),
     # I7: one row per move, committed or rolled back with it.
     ("outbox row refused outside a transaction", "apps/bounties/inbox.py",
-     r"if not transaction\.get_connection\(\)\.in_atomic_block:", "if False:", ["apps.bounties.tests_inbox"]),
+     r'if not transaction\.get_connection\(\)\.in_atomic_block:(?=\n        raise RuntimeError\("notify\(\))',
+     "if False:", ["apps.bounties.tests_inbox"]),
+    ("batched outbox rows refused outside a transaction", "apps/bounties/inbox.py",
+     r'if not transaction\.get_connection\(\)\.in_atomic_block:(?=\n        raise RuntimeError\("notify_all\(\))',
+     "if False:", ["apps.bounties.tests_inbox"]),
     ("transition and its row in one transaction", SERVICES,
      r'(?<="""Poster explicitly rejects a pending claim."""\n    )with transaction\.atomic\(\):', "if True:", OUTBOX),
     *(
@@ -152,13 +163,18 @@ MUTATIONS = [
             ("bounty done", 'f"bounty-done:'),
             ("bounty cancelled", 'f"bounty-cancelled:'),
             ("cancel after revocation", 'f"cancel-after-revocation:'),
-            ("bounty expired, to the poster", 'f"bounty-expired:{bounty.pk}",'),
-            ("bounty expired, to claimants", 'f"bounty-expired:{bounty.pk}:{c.pk}"'),
         )
     ),
+    # Expiry writes its rows in one insert: drop one side of the list.
+    ("outbox row: bounty expired, to the poster", SERVICES, r"(?<=inbox\.notify_all\(\[)to_poster, ", "", OUTBOX),
+    ("outbox row: bounty expired, to claimants", SERVICES, r"(?<=inbox\.notify_all\(\[to_poster), \*to_claimants", "", OUTBOX),
     ("create rate limit", VIEWS, after("bounty_create_view"), "", LIMITS),
     ("claim rate limit", VIEWS, after("bounty_claim_view"), "", LIMITS),
     ("report rate limit", VIEWS, after("bounty_report_view"), "", LIMITS),
+    # Login is limited per account in code, not by a decorator.
+    ("login failure limit", "apps/accounts/views.py",
+     r"(?<=even the right password is refused\.\n        )if _login_failure_limit\(request, increment=False\):", "if False:",
+     ["apps.accounts.tests_ratelimits"]),
     ("signup rate limit", "apps/accounts/views.py", after("signup_view"), "", ["apps.accounts.tests_ratelimits"]),
     ("I2 check constraint", I2_CONSTRAINT, r"(?s)        migrations\.AddConstraint\(.*?(?=    \]\n)", "", DB),
     # EXPIRED needs no accepted claim (that is what the sweeper writes) and may not keep one.
@@ -233,12 +249,22 @@ def add_migration(tree, app, sql):
     return path
 
 
-def report(name, result, survivors):
+def report(name, file, labels, result, seconds, results):
     # Require a test run that finished and failed; an import error would prove nothing.
-    killed = result.returncode != 0 and re.search(r"^FAILED \(", result.stderr, re.M)
+    killed = bool(result.returncode != 0 and re.search(r"^FAILED \(", result.stderr, re.M))
     print(f"{'caught  ' if killed else 'SURVIVED'} {name}", flush=True)
+    record = {"name": name, "file": file, "tests_that_must_fail": labels, "killed": killed, "seconds": round(seconds, 1)}
     if not killed:
-        survivors.append(name)
+        # What the run did instead, so a survivor can be explained and not only seen.
+        record["exit_code"], record["output_tail"] = result.returncode, result.stderr[-3000:]
+        print(f"         exit {result.returncode}\n{result.stderr[-1500:]}", flush=True)
+    results.append(record)
+
+
+def timed(tree, labels):
+    start = time.monotonic()
+    result = run_tests(tree, labels)
+    return result, time.monotonic() - start
 
 
 def run_tests(tree, labels):
@@ -249,37 +275,55 @@ def run_tests(tree, labels):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--json", type=Path, help="write each mutation's result to this file")
+    parser.add_argument("--only", action="append", help="run just the named mutation (repeatable)")
+    args = parser.parse_args()
     if not os.environ.get("DATABASE_URL", "").startswith("postgres"):
         sys.exit("DATABASE_URL must point at PostgreSQL: SQLite ignores row locks.")
-    survivors = []
+    known = {name for name, *_ in MUTATIONS} | {f"constraint {name}" for name, *_ in CONSTRAINT_DROPS}
+    if unknown := set(args.only or []) - known:
+        sys.exit(f"no such mutation: {sorted(unknown)}")
+    mutations = [m for m in MUTATIONS if not args.only or m[0] in args.only]
+    drops = [d for d in CONSTRAINT_DROPS if not args.only or f"constraint {d[0]}" in args.only]
+    results = []
     with tempfile.TemporaryDirectory() as tmp:
         tree = Path(tmp) / "tree"
         shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__", "*.sqlite3", ".env"))
 
         # A suite that is already red would "kill" every mutation, so require green first.
-        every = [*MUTATIONS, *CONSTRAINT_DROPS]
+        every = [*mutations, *drops]
         baseline = run_tests(tree, sorted({label for *_, labels in every for label in labels}))
         if baseline.returncode:
             sys.exit("Unmutated tests fail, so the mutation results would be meaningless:\n" + baseline.stderr[-4000:])
 
-        for name, rel, pattern, replacement, labels in MUTATIONS:
+        for name, rel, pattern, replacement, labels in mutations:
             path = tree / rel
             original = path.read_text()
             mutated, count = re.subn(pattern, replacement, original)
             if count != 1:
                 sys.exit(f"{name}: pattern matched {count} times in {rel}; update this script.")
             path.write_text(mutated)
-            result = run_tests(tree, labels)
+            result, seconds = timed(tree, labels)
             path.write_text(original)
-            report(name, result, survivors)
+            report(name, rel, labels, result, seconds, results)
 
-        for name, app, sql, labels in CONSTRAINT_DROPS:
+        for name, app, sql, labels in drops:
             extra = add_migration(tree, app, sql)
-            report(f"constraint {name}", run_tests(tree, labels), survivors)
+            result, seconds = timed(tree, labels)
+            report(f"constraint {name}", f"apps/{app} (dropped by an added migration)", labels, result, seconds, results)
             extra.unlink()
+    survivors = [r["name"] for r in results if not r["killed"]]
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps({
+            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **git_state(),
+            "mutations_run": len(results), "mutations_defined": len(known), "killed": len(results) - len(survivors),
+            "survivors": survivors, "results": results,
+        }, indent=2) + "\n")
     if survivors:
         sys.exit(f"{len(survivors)} protection(s) can be removed without a test failing: {', '.join(survivors)}")
-    print(f"All {len(MUTATIONS) + len(CONSTRAINT_DROPS)} mutations caught.")
+    print(f"All {len(results)} mutations caught.")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-30T10:32:29+00:00",
-  "git_sha": "85f635b185d1a890b36979c4149bf74ea63924b0",
+  "generated_at": "2026-11-30T15:57:55+00:00",
+  "git_sha": "7d494df6ab209a99ce057c02c762b0ea6576aad8",
   "git_dirty": false,
   "audited_commit": "a5144676a721f02fb5e576ed24bedd548c7e6289",
   "machine": {
@@ -84,12 +84,12 @@
   "coverage_omit_for_app_only": "*/tests*.py,*/migrations/*,manage.py,config/*",
   "suite_default_hasher": {
     "tests": 51,
-    "seconds": 16.065,
+    "seconds": 16.043,
     "passed": true
   },
   "suite_md5_hasher": {
     "tests": 51,
-    "seconds": 1.696,
+    "seconds": 1.689,
     "passed": true
   },
   "same_mutations_on_current_tree": {
@@ -109,6 +109,10 @@
       {
         "mutation": "signup rate limit",
         "killed": true
+      },
+      {
+        "mutation": "login failure limit",
+        "killed": true
       }
     ],
     "row lock accept_claim takes first": [
@@ -117,8 +121,5 @@
         "killed": true
       }
     ]
-  },
-  "not_covered_by_a_mutation": [
-    "login_view's limit: counted per account in code rather than by a decorator, and tested (apps.accounts.tests_ratelimits.LoginFailureLimitTests) but with no mutation"
-  ]
+  }
 }

@@ -9,12 +9,13 @@ hashing and template rendering will be many times slower there: measure those on
 carries over is the query count, and whether it grows with the data.
 """
 import argparse
+import json
 import math
 import os
 import statistics
 import sys
 import time
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone as dt_timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -46,8 +47,10 @@ from django.utils import timezone  # noqa: E402
 from apps.accounts.testing import create_verified_user  # noqa: E402
 from apps.bounties import services  # noqa: E402
 from apps.bounties.models import Bounty, BountyStatus, Category, Claim  # noqa: E402
+from scripts.harness import common  # noqa: E402
 
 CLAIM_COUNTS = (2, 20)  # two detail pages: if their query counts differ, the page has an N+1
+RESULTS = []  # every row printed, for --json
 
 
 def measure(fn, repeat):
@@ -63,8 +66,9 @@ def measure(fn, repeat):
     return statistics.median(times), times[math.ceil(len(times) * 0.95) - 1], queries
 
 
-def row(name, result):
+def row(name, result, **extra):
     median, p95, queries = result
+    RESULTS.append({"path": name, "median_ms": round(median, 1), "p95_ms": round(p95, 1), "queries": queries, **extra})
     print(f"{name:<44} {median:>9.1f} {p95:>9.1f} {queries:>8}")
 
 
@@ -148,13 +152,15 @@ def run(bounties, repeat):
     left = Bounty.objects.filter(status=BountyStatus.OPEN, deadline__lte=timezone.now()).count()
     assert swept[0] > 0 or overdue == 0, "the sweep closed nothing"
     assert overdue - left == swept[0], "the sweep's count does not match what changed"
-    row(f"sweep_expired, one pass closing {swept[0]} of {overdue} overdue", result)
+    row(f"sweep_expired, one pass closing {swept[0]} of {overdue} overdue", result,
+        key="sweep_expired", closed=swept[0], overdue=overdue)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--bounties", type=int, default=1000, help="rows on the board (default 1000)")
     parser.add_argument("--repeat", type=int, default=20, help="runs per path (default 20)")
+    parser.add_argument("--json", type=Path, help="also write the results to this file")
     args = parser.parse_args()
     if args.bounties < 1 or args.repeat < 1:
         parser.error("--bounties and --repeat must be at least 1")
@@ -165,9 +171,17 @@ def main():
     databases = setup_databases(verbosity=0, interactive=False)
     try:
         run(args.bounties, args.repeat)
+        server_version = connection.pg_version
     finally:
         teardown_databases(databases, verbosity=0)
         teardown_test_environment()
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps({
+            "generated_at": datetime.now(dt_timezone.utc).isoformat(timespec="seconds"),
+            **common.git_state(), "machine": common.machine(), "postgres_version_num": server_version,
+            "bounties": args.bounties, "repeat": args.repeat, "results": RESULTS,
+        }, indent=2) + "\n")
 
 
 if __name__ == "__main__":
