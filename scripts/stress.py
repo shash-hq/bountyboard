@@ -241,7 +241,7 @@ def main():
     meta = {
         "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         **common.git_state(), "machine": common.machine(), "power_source_at_start": power_source(),
-        "quick": args.quick, "grid": {k: v for k, v in grid.items() if k != "quick"}, "op_log_fields": list(FIELDS),
+        "quick": args.quick, "isolation_applies_to": "every statement of an application call", "grid": {k: v for k, v in grid.items() if k != "quick"}, "op_log_fields": list(FIELDS),
     }
     if out:
         out.mkdir(parents=True, exist_ok=True)
