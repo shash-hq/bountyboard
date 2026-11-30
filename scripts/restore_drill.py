@@ -1,7 +1,7 @@
 """Decrypt a backup, restore it into a throwaway database on THIS machine, and check it.
 
 Called by restore_drill.sh. Never touches a remote server: the restore target must be local. Writes
-sizes, times and verdicts (no row data) to docs/report/data/ops/restore_drill.json.
+sizes, times, verdicts and how many users and bounties there are (no row data) to docs/report/data/ops/restore_drill.json.
 
 RESTORE_SERVER_URL (default postgres://localhost/postgres) is the local server; PG_BIN, if set, is the
 directory of a pg_restore at least as new as the pg_dump that made the file.
@@ -61,6 +61,19 @@ def check(target, *command):
     return subprocess.run([sys.executable, "manage.py", *command], cwd=common.ROOT, env=env).returncode == 0
 
 
+def counts(target):
+    """How many users and bounties the restored copy holds: counts only, never rows. A copy without
+    those tables (an old or damaged backup) gets no counts and still gets a verdict."""
+    try:
+        with psycopg.connect(target) as copy:
+            return {
+                "users": copy.execute("SELECT count(*) FROM accounts_user").fetchone()[0],
+                "bounties": copy.execute("SELECT count(*) FROM bounties_bounty").fetchone()[0],
+            }
+    except psycopg.errors.UndefinedTable:
+        return {}
+
+
 def verdict(restored, migrations, invariants):
     if not restored:
         return "restore failed"
@@ -98,6 +111,7 @@ def main():
             if restored:
                 migrations = check(target, "migrate", "--check")
                 invariants = check(target, "check_invariants")
+                report.update(counts(target))
             report.update(restored=restored, migrations_applied=migrations, invariants_hold=invariants,
                           result=verdict(restored, migrations, invariants))
         finally:

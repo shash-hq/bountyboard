@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from scripts import report_numbers  # noqa: E402
+from scripts import report_evidence, report_numbers  # noqa: E402
 from scripts.harness import common  # noqa: E402
 
 DATA = common.ROOT / "docs" / "report" / "data"
@@ -159,6 +159,8 @@ def main():
     manifest["power_source_at_end"] = stress_module_power()
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     (out / "numbers.md").write_text(report_numbers.render(out), encoding="utf-8")
+    if not args.quick:
+        report_evidence.OUT.write_text(report_evidence.render(), encoding="utf-8")
 
     failed = [name for name, step in manifest["steps"].items() if step["exit_code"]]
     print(f"\nWrote {out}")

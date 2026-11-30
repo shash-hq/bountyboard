@@ -1,8 +1,11 @@
 """The pieces of the backup and restore drill that can be checked without a server or a key."""
+from unittest import mock
+
+import psycopg
 from django.test import SimpleTestCase
 
 from scripts.backup_prune import KEEP, to_delete
-from scripts.restore_drill import require_local, verdict
+from scripts.restore_drill import counts, require_local, verdict
 
 
 class PruneTests(SimpleTestCase):
@@ -17,6 +20,13 @@ class PruneTests(SimpleTestCase):
     def test_other_releases_are_left_alone(self):
         # A hand-made tag neither takes a retention slot nor gets deleted.
         self.assertEqual(to_delete(["v1.0", "backup-manual", "backup-zzz", *self.tags(15)]), self.tags(1))
+
+
+class RestoredCountTests(SimpleTestCase):
+    def test_a_copy_without_the_tables_has_no_counts_rather_than_crashing(self):
+        with mock.patch("scripts.restore_drill.psycopg.connect") as connect:
+            connect.return_value.__enter__.return_value.execute.side_effect = psycopg.errors.UndefinedTable()
+            self.assertEqual(counts("postgres://localhost/x"), {})
 
 
 class RestoreTargetTests(SimpleTestCase):
