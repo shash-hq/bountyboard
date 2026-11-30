@@ -36,6 +36,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0 # the audit doc's line references are checked against an old commit
 
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5

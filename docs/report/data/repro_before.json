@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-11-30T10:32:29+00:00",
+  "git_sha": "85f635b185d1a890b36979c4149bf74ea63924b0",
+  "git_dirty": false,
+  "audited_commit": "a5144676a721f02fb5e576ed24bedd548c7e6289",
+  "machine": {
+    "cpu": "Apple M1",
+    "cores": 8,
+    "ram_gib": 8.0,
+    "os": "Darwin 25.5.0 arm64",
+    "python": "3.13.9"
+  },
+  "reproductions": [
+    {
+      "test": "RaceRepro.test_withdraw_overwrites_accept",
+      "bug_present": true
+    },
+    {
+      "test": "RaceRepro.test_cancel_overwrites_accept",
+      "bug_present": true
+    },
+    {
+      "test": "RaceRepro.test_claim_lands_on_claimed_bounty",
+      "bug_present": true
+    },
+    {
+      "test": "RaceRepro.test_open_cap_overflow",
+      "bug_present": true
+    },
+    {
+      "test": "RaceRepro.test_double_submit_claim_500",
+      "bug_present": true
+    },
+    {
+      "test": "LogicRepro.test_validation_error_repr_in_flash",
+      "bug_present": true
+    },
+    {
+      "test": "LogicRepro.test_deadline_sort_surfaces_expired_first",
+      "bug_present": true
+    },
+    {
+      "test": "LogicRepro.test_anonymous_detail_view_creates_session_row",
+      "bug_present": true
+    },
+    {
+      "test": "LogicRepro.test_edit_after_claims_bait_and_switch",
+      "bug_present": true
+    }
+  ],
+  "tests_that_could_not_fail": {
+    "rate_limit_test": {
+      "test": "apps.bounties.tests.RateLimitingVerificationTests.test_rate_limited_views_have_ratelimit_decorators",
+      "passed_unmodified": true,
+      "decorators_removed": 5,
+      "passed_with_them_removed": true,
+      "exit_code_unmodified": 0
+    },
+    "double_accept_test": {
+      "test": "apps.bounties.tests.ConcurrencyDoubleAcceptRaceTests.test_double_accept_race_prevented",
+      "passed_unmodified": true,
+      "locks_removed": 2,
+      "passed_with_them_removed": true,
+      "teardown_could_not_drop_database": true,
+      "exit_code_unmodified": 1,
+      "exit_code_with_them_removed": 1
+    }
+  },
+  "deploy_check_without_secret_key": {
+    "secret_key_set": false,
+    "exit_code": 0,
+    "issues": 0
+  },
+  "coverage_counting_tests_and_migrations": {
+    "line_percent": 88.4,
+    "branch_percent": 67.1,
+    "lines_and_branches_percent": 85.4
+  },
+  "coverage_app_code_only": {
+    "line_percent": 82.2,
+    "branch_percent": 66.7,
+    "lines_and_branches_percent": 79.1
+  },
+  "coverage_omit_for_app_only": "*/tests*.py,*/migrations/*,manage.py,config/*",
+  "suite_default_hasher": {
+    "tests": 51,
+    "seconds": 16.065,
+    "passed": true
+  },
+  "suite_md5_hasher": {
+    "tests": 51,
+    "seconds": 1.696,
+    "passed": true
+  },
+  "same_mutations_on_current_tree": {
+    "rate limits": [
+      {
+        "mutation": "create rate limit",
+        "killed": true
+      },
+      {
+        "mutation": "claim rate limit",
+        "killed": true
+      },
+      {
+        "mutation": "report rate limit",
+        "killed": true
+      },
+      {
+        "mutation": "signup rate limit",
+        "killed": true
+      }
+    ],
+    "row lock accept_claim takes first": [
+      {
+        "mutation": "bounty row lock",
+        "killed": true
+      }
+    ]
+  },
+  "not_covered_by_a_mutation": [
+    "login_view's limit: counted per account in code rather than by a decorator, and tested (apps.accounts.tests_ratelimits.LoginFailureLimitTests) but with no mutation"
+  ]
+}

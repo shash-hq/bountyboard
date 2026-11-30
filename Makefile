@@ -2,7 +2,7 @@
 PYTHON ?= python
 SETTINGS = --settings=config.settings.test
 
-.PHONY: install lock test coverage stress mutation bench anomaly-matrix require-postgres up down
+.PHONY: install lock test coverage stress mutation bench anomaly-matrix repro-before require-postgres up down
 
 install:
 	$(PYTHON) -m pip install --require-hashes -r requirements-dev.lock
@@ -41,6 +41,10 @@ bench: require-postgres
 # Seven deterministic interleavings with row locks, without them, and under stricter isolation.
 anomaly-matrix: require-postgres
 	$(PYTHON) scripts/anomaly_matrix.py $(MATRIX)
+
+# The audit's findings, reproduced on the commit it audited. Installs into a temporary virtualenv.
+repro-before: require-postgres
+	$(PYTHON) scripts/repro_before.py
 
 # The app and its PostgreSQL in containers. Tests: docker compose run --rm app make test
 up:
