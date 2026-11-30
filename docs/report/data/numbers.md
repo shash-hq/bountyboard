@@ -1594,6 +1594,737 @@ Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 | sweep_expired, one pass closing 50 of 2525 overdue | 170.3 | 170.3 | 701 |
 
 
+## GitHub runner, PostgreSQL 17: this run
+
+Source: `runner_pg17/manifest.json`, commit `33bfdc3`.
+Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, 4 cores, 15.6 GiB, Linux 7.0.0-1020-azure x86_64, Python 3.12.16.
+Versions: django 5.2.19, psycopg 3.3.9, hypothesis 6.170.17, coverage 7.17.5, django-ratelimit 4.1.0.
+Power: unknown at start, unknown at end.
+
+| step | exit code | seconds |
+|---|---|---|
+| tests_and_coverage | 0 | 150.6 |
+| mutation | 0 | 274.0 |
+| stateful | 0 | 1884.7 |
+| matrix | 0 | 16.6 |
+| autocommit | 0 | 2.5 |
+| repro_before | 0 | 151.4 |
+| bench | 0 | 29.5 |
+| stress | 0 | 2361.6 |
+
+## GitHub runner, PostgreSQL 17: anomaly matrix
+
+Source: `runner_pg17/anomaly_matrix.json`, commit `33bfdc3`.
+PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1). Cells differing from the predictions: 0.
+
+| scenario | paused first | rc_locks | rc_nolocks | rr_nolocks | ser_nolocks |
+|---|---|---|---|---|---|
+| withdraw_vs_accept | withdraw | blocked_then_ok | caught_by_db | aborted_then_retried_ok | aborted_then_retried_ok |
+| withdraw_vs_accept | accept | blocked_then_ok | anomaly (I5) | aborted_then_retried_ok | aborted_then_retried_ok |
+| cancel_vs_accept | cancel | blocked_then_ok | caught_by_db | aborted_then_retried_ok | aborted_then_retried_ok |
+| cancel_vs_accept | accept | blocked_then_ok | anomaly (I5) | aborted_then_retried_ok | aborted_then_retried_ok |
+| claim_vs_accept | claim | blocked_then_ok | anomaly (I3) | aborted_then_retried_ok | aborted_then_retried_ok |
+| claim_vs_accept | accept | blocked_then_ok | anomaly (I3) | anomaly (I3) | aborted_then_retried_ok |
+| two_creates_at_cap | create | blocked_then_ok | anomaly (I4) | anomaly (I4) | aborted_then_retried_ok |
+| double_submit | submit | blocked_then_ok | caught_by_db | caught_by_db | aborted_then_retried_ok |
+| edit_vs_cancel | edit | blocked_then_ok | both_committed_no_violation | aborted_then_retried_ok | aborted_then_retried_ok |
+| edit_vs_cancel | cancel | blocked_then_ok | both_committed_no_violation | aborted_then_retried_ok | aborted_then_retried_ok |
+| revoke_vs_accept | accept | blocked_then_ok | anomaly (I9) | anomaly (I9) | aborted_then_retried_ok |
+| revoke_vs_accept | revoke | blocked_then_ok | anomaly (I9) | anomaly (I9) | aborted_then_retried_ok |
+
+## GitHub runner, PostgreSQL 17: stress harness (shared runner, one run, not production)
+
+Source: `runner_pg17/stress/meta.json`, commit `33bfdc3`.
+5 repetitions of 6 s per cell, 39.4 min in all, power unknown. PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1), deadlock_timeout 1s, shared_buffers 128MB, max_connections 100.
+Control checks that failed: none.
+
+Median [min to max] across repetitions; the last four columns are totals over them.
+
+| config | P | H | committed/s | p50 ms | p95 ms | p99 ms | retry rate | serialization failures | deadlocks | gave up | errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| rc_locks | 1 | 1 | 60.0 [59.1 to 63.5] | 6.2 [6.0 to 6.9] | 12.6 [12.1 to 13.2] | 32.3 [31.6 to 34.2] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_locks | 1 | 8 | 64.6 [61.0 to 66.3] | 7.1 [6.9 to 8.4] | 14.3 [13.5 to 27.2] | 34.8 [32.1 to 38.5] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_locks | 1 | 64 | 56.4 [55.9 to 62.8] | 9.3 [8.9 to 9.7] | 36.4 [35.1 to 38.4] | 41.3 [40.1 to 45.3] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_locks | 2 | 1 | 80.5 [75.4 to 82.9] | 8.9 [8.1 to 9.9] | 22.2 [21.7 to 26.0] | 41.2 [39.1 to 45.9] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_locks | 2 | 8 | 102.0 [99.3 to 107.5] | 9.7 [9.5 to 10.0] | 27.8 [21.6 to 29.9] | 38.6 [37.9 to 44.2] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_locks | 2 | 64 | 105.5 [91.7 to 107.2] | 10.1 [10.0 to 11.1] | 37.1 [35.7 to 40.9] | 45.4 [42.3 to 50.7] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_locks | 4 | 1 | 85.7 [78.1 to 87.2] | 14.1 [13.8 to 15.6] | 38.9 [35.0 to 43.7] | 56.6 [55.3 to 63.8] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_locks | 4 | 8 | 119.1 [113.3 to 130.7] | 14.9 [14.0 to 15.8] | 38.4 [33.8 to 41.2] | 57.4 [52.0 to 66.5] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_locks | 4 | 64 | 124.1 [119.1 to 133.6] | 16.6 [15.5 to 16.8] | 56.1 [51.0 to 57.7] | 77.0 [68.6 to 83.1] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_locks | 8 | 1 | 82.6 [77.2 to 90.3] | 31.4 [31.1 to 34.4] | 68.3 [66.4 to 75.7] | 96.8 [85.1 to 131.0] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_locks | 8 | 8 | 125.0 [111.4 to 134.8] | 25.1 [23.8 to 28.8] | 69.7 [63.8 to 79.3] | 126.1 [101.5 to 139.8] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_locks | 8 | 64 | 130.1 [127.4 to 133.7] | 30.3 [28.7 to 30.6] | 97.5 [91.8 to 98.3] | 167.1 [152.8 to 176.4] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_nolocks | 1 | 1 | 61.2 [58.3 to 66.2] | 6.4 [6.1 to 6.4] | 12.4 [12.3 to 13.2] | 34.1 [31.2 to 34.6] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_nolocks | 1 | 8 | 62.5 [61.5 to 65.6] | 7.1 [6.8 to 7.8] | 14.9 [13.2 to 27.5] | 34.8 [34.5 to 35.3] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_nolocks | 1 | 64 | 57.8 [54.2 to 64.4] | 9.2 [9.1 to 9.8] | 35.9 [34.5 to 37.2] | 42.8 [37.7 to 44.4] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rc_nolocks | 2 | 1 | 65.3 [47.9 to 106.0] | 7.1 [6.9 to 8.0] | 17.0 [14.7 to 19.1] | 47.5 [37.6 to 1009.4] | 0.0 [0.0 to 0.0] | 0 | 10 | 0 | 3 |
+| rc_nolocks | 2 | 8 | 101.5 [72.5 to 111.3] | 9.1 [7.9 to 9.9] | 26.4 [16.9 to 33.2] | 41.0 [36.9 to 43.0] | 0.0 [0.0 to 0.0] | 0 | 3 | 0 | 2 |
+| rc_nolocks | 2 | 64 | 89.4 [83.7 to 107.0] | 10.1 [9.9 to 10.3] | 37.3 [37.0 to 39.0] | 47.0 [44.9 to 47.4] | 0.0 [0.0 to 0.0] | 0 | 3 | 0 | 2 |
+| rc_nolocks | 4 | 1 | 62.0 [32.3 to 89.0] | 10.2 [6.4 to 11.6] | 31.3 [26.2 to 47.7] | 1023.0 [124.3 to 1036.7] | 0.0 [0.0 to 0.0] | 0 | 22 | 0 | 4 |
+| rc_nolocks | 4 | 8 | 107.8 [90.7 to 133.9] | 15.0 [14.5 to 15.5] | 43.0 [34.6 to 49.4] | 74.2 [62.4 to 893.8] | 0.0 [0.0 to 0.0] | 0 | 7 | 0 | 8 |
+| rc_nolocks | 4 | 64 | 131.7 [103.3 to 134.2] | 15.1 [14.3 to 16.0] | 52.3 [49.4 to 55.9] | 76.0 [66.8 to 130.3] | 0.0 [0.0 to 0.0] | 0 | 5 | 0 | 4 |
+| rc_nolocks | 8 | 1 | 41.9 [20.7 to 80.6] | 19.5 [15.7 to 23.5] | 83.9 [65.2 to 980.6] | 2973.2 [1040.2 to 4042.0] | 0.0 [0.0 to 0.0] | 0 | 36 | 0 | 11 |
+| rc_nolocks | 8 | 8 | 69.2 [10.6 to 77.8] | 24.0 [21.0 to 27.6] | 131.8 [93.9 to 3635.8] | 1825.1 [1058.7 to 7046.9] | 0.0 [0.0 to 0.0] | 0 | 31 | 0 | 5 |
+| rc_nolocks | 8 | 64 | 130.0 [119.9 to 136.5] | 28.8 [26.0 to 30.2] | 97.2 [87.8 to 100.8] | 207.4 [156.0 to 246.2] | 0.0 [0.0 to 0.0] | 0 | 4 | 0 | 5 |
+| rr_nolocks | 1 | 1 | 59.5 [55.1 to 61.7] | 6.4 [6.3 to 7.1] | 13.2 [12.2 to 13.6] | 34.2 [33.5 to 35.6] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rr_nolocks | 1 | 8 | 63.9 [60.4 to 66.3] | 7.2 [6.7 to 8.1] | 27.2 [12.9 to 28.3] | 35.2 [33.2 to 38.9] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rr_nolocks | 1 | 64 | 58.6 [54.2 to 60.8] | 9.4 [9.2 to 9.7] | 36.2 [35.0 to 37.5] | 41.7 [39.9 to 43.6] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| rr_nolocks | 2 | 1 | 66.3 [42.3 to 92.7] | 7.9 [6.6 to 8.7] | 23.3 [20.1 to 25.0] | 65.5 [40.4 to 1036.2] | 0.069 [0.059 to 0.075] | 298 | 8 | 0 | 0 |
+| rr_nolocks | 2 | 8 | 91.0 [82.5 to 102.5] | 9.0 [7.9 to 9.6] | 27.0 [19.5 to 28.5] | 41.4 [38.4 to 43.2] | 0.03 [0.024 to 0.04] | 140 | 3 | 0 | 0 |
+| rr_nolocks | 2 | 64 | 106.5 [85.7 to 106.6] | 10.1 [9.9 to 10.2] | 37.5 [36.5 to 37.9] | 46.2 [44.7 to 47.8] | 0.005 [0.003 to 0.007] | 20 | 1 | 0 | 0 |
+| rr_nolocks | 4 | 1 | 52.5 [31.1 to 60.2] | 12.2 [11.4 to 14.2] | 41.9 [37.1 to 48.0] | 1087.3 [1031.0 to 2004.6] | 0.124 [0.122 to 0.134] | 491 | 20 | 0 | 0 |
+| rr_nolocks | 4 | 8 | 79.4 [67.5 to 109.0] | 14.5 [13.7 to 16.2] | 43.7 [36.4 to 51.5] | 972.2 [60.8 to 977.3] | 0.068 [0.06 to 0.079] | 287 | 11 | 0 | 0 |
+| rr_nolocks | 4 | 64 | 118.1 [98.2 to 132.7] | 15.8 [15.0 to 16.4] | 53.7 [52.7 to 57.2] | 79.7 [68.9 to 139.2] | 0.012 [0.007 to 0.014] | 54 | 4 | 0 | 0 |
+| rr_nolocks | 8 | 1 | 13.3 [7.1 to 25.7] | 24.2 [20.9 to 27.6] | 977.1 [109.8 to 5946.9] | 6219.1 [4053.5 to 23336.8] | 0.186 [0.165 to 0.222] | 402 | 84 | 1 | 0 |
+| rr_nolocks | 8 | 8 | 48.3 [21.8 to 104.6] | 29.2 [18.5 to 32.7] | 171.4 [71.1 to 959.6] | 2058.3 [222.5 to 7001.8] | 0.108 [0.093 to 0.144] | 354 | 31 | 0 | 0 |
+| rr_nolocks | 8 | 64 | 113.0 [85.5 to 118.3] | 27.8 [21.8 to 33.2] | 108.0 [105.1 to 115.0] | 241.7 [188.5 to 1672.0] | 0.033 [0.025 to 0.041] | 155 | 12 | 0 | 0 |
+| ser_nolocks | 1 | 1 | 58.3 [54.8 to 63.2] | 6.6 [6.1 to 6.9] | 13.0 [12.6 to 13.7] | 35.0 [34.1 to 36.4] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| ser_nolocks | 1 | 8 | 63.1 [61.9 to 65.5] | 7.2 [6.9 to 8.1] | 26.8 [13.9 to 29.1] | 34.2 [32.2 to 37.0] | 0.0 [0.0 to 0.0] | 0 | 0 | 0 | 0 |
+| ser_nolocks | 1 | 64 | 57.6 [52.2 to 61.2] | 9.2 [9.0 to 10.0] | 35.6 [34.4 to 38.6] | 41.6 [40.6 to 43.5] | 0.002 [0.0 to 0.012] | 10 | 0 | 0 | 0 |
+| ser_nolocks | 2 | 1 | 47.3 [33.1 to 49.7] | 8.4 [7.1 to 9.1] | 45.9 [33.8 to 55.1] | 140.8 [108.4 to 1095.1] | 0.145 [0.116 to 0.179] | 563 | 12 | 0 | 0 |
+| ser_nolocks | 2 | 8 | 76.6 [43.6 to 83.4] | 9.1 [7.6 to 9.3] | 46.2 [34.0 to 48.5] | 178.3 [122.5 to 303.7] | 0.114 [0.099 to 0.127] | 659 | 4 | 0 | 0 |
+| ser_nolocks | 2 | 64 | 56.7 [55.0 to 58.8] | 9.7 [9.4 to 9.8] | 44.5 [41.5 to 47.7] | 558.5 [422.2 to 684.8] | 0.067 [0.06 to 0.09] | 518 | 0 | 12 | 0 |
+| ser_nolocks | 4 | 1 | 42.8 [0.6 to 61.4] | 11.0 [10.4 to 38.0] | 109.1 [89.1 to 15324.5] | 1050.0 [262.5 to 15324.5] | 0.253 [0.243 to 0.533] | 1245 | 27 | 1 | 0 |
+| ser_nolocks | 4 | 8 | 49.8 [37.5 to 64.8] | 12.1 [11.6 to 12.8] | 134.2 [106.3 to 166.9] | 1072.7 [525.1 to 1173.5] | 0.234 [0.208 to 0.264] | 1202 | 13 | 0 | 0 |
+| ser_nolocks | 4 | 64 | 60.7 [56.8 to 65.3] | 10.8 [10.4 to 11.2] | 215.6 [138.8 to 229.0] | 802.3 [720.2 to 968.4] | 0.153 [0.14 to 0.162] | 1292 | 3 | 42 | 0 |
+| ser_nolocks | 8 | 1 | 35.7 [26.2 to 45.5] | 24.0 [18.6 to 27.0] | 262.3 [230.7 to 429.1] | 1141.5 [436.1 to 2307.7] | 0.4 [0.368 to 0.452] | 2853 | 9 | 1 | 0 |
+| ser_nolocks | 8 | 8 | 37.8 [9.6 to 54.5] | 17.9 [14.3 to 22.4] | 909.0 [425.9 to 6259.1] | 1536.1 [863.5 to 7431.9] | 0.304 [0.299 to 0.326] | 1890 | 19 | 12 | 0 |
+| ser_nolocks | 8 | 64 | 44.3 [37.5 to 50.7] | 19.0 [16.5 to 21.3] | 843.6 [711.6 to 859.5] | 1097.0 [1018.8 to 1201.5] | 0.278 [0.273 to 0.308] | 2503 | 6 | 114 | 0 |
+
+Violations, totals over the repetitions of each cell:
+
+| config | P | H | I1 | I2 | I3 | I4 | I5 | I6 | I7 | I8 | I9 | operation log | caught by database |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| rc_locks | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_locks | 1 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_locks | 1 | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_locks | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_locks | 2 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_locks | 2 | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_locks | 4 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_locks | 4 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_locks | 4 | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_locks | 8 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_locks | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_locks | 8 | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_nolocks | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_nolocks | 1 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_nolocks | 1 | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rc_nolocks | 2 | 1 | 0 | 0 | 60 | 1 | 82 | 0 | 24 | 0 | 1 | 104 | 18 |
+| rc_nolocks | 2 | 8 | 0 | 0 | 15 | 1 | 43 | 0 | 2 | 0 | 2 | 84 | 16 |
+| rc_nolocks | 2 | 64 | 0 | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 1 | 5 | 2 |
+| rc_nolocks | 4 | 1 | 0 | 0 | 139 | 0 | 136 | 0 | 42 | 0 | 4 | 141 | 39 |
+| rc_nolocks | 4 | 8 | 0 | 0 | 51 | 1 | 97 | 0 | 22 | 0 | 3 | 175 | 36 |
+| rc_nolocks | 4 | 64 | 0 | 0 | 10 | 0 | 21 | 0 | 3 | 0 | 3 | 36 | 6 |
+| rc_nolocks | 8 | 1 | 0 | 0 | 139 | 1 | 172 | 0 | 57 | 0 | 7 | 141 | 52 |
+| rc_nolocks | 8 | 8 | 0 | 0 | 60 | 0 | 82 | 0 | 18 | 0 | 6 | 123 | 42 |
+| rc_nolocks | 8 | 64 | 0 | 0 | 30 | 0 | 45 | 0 | 8 | 0 | 8 | 71 | 15 |
+| rr_nolocks | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rr_nolocks | 1 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rr_nolocks | 1 | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rr_nolocks | 2 | 1 | 0 | 0 | 102 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 6 |
+| rr_nolocks | 2 | 8 | 0 | 0 | 19 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 3 |
+| rr_nolocks | 2 | 64 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rr_nolocks | 4 | 1 | 0 | 0 | 204 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 18 |
+| rr_nolocks | 4 | 8 | 0 | 0 | 55 | 1 | 0 | 0 | 0 | 0 | 6 | 0 | 8 |
+| rr_nolocks | 4 | 64 | 0 | 0 | 12 | 1 | 0 | 0 | 0 | 0 | 5 | 0 | 0 |
+| rr_nolocks | 8 | 1 | 0 | 0 | 114 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 13 |
+| rr_nolocks | 8 | 8 | 0 | 0 | 53 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 4 |
+| rr_nolocks | 8 | 64 | 0 | 0 | 15 | 2 | 0 | 0 | 0 | 0 | 7 | 0 | 1 |
+| ser_nolocks | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ser_nolocks | 1 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ser_nolocks | 1 | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ser_nolocks | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ser_nolocks | 2 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ser_nolocks | 2 | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ser_nolocks | 4 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ser_nolocks | 4 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ser_nolocks | 4 | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ser_nolocks | 8 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ser_nolocks | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ser_nolocks | 8 | 64 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+| config | constraint | times it rejected a write |
+|---|---|---|
+| rc_nolocks | accepted_claim_iff_claimed_or_done | 50 |
+| rc_nolocks | accepted_claim_matches_bounty | 107 |
+| rc_nolocks | one_accepted_claim_per_bounty | 39 |
+| rc_nolocks | unique_bounty_claimant | 30 |
+| rr_nolocks | one_accepted_claim_per_bounty | 22 |
+| rr_nolocks | unique_bounty_claimant | 31 |
+
+Latency per operation, median across repetitions:
+
+| config | P | H | operation | p50 ms | p95 ms | p99 ms |
+|---|---|---|---|---|---|---|
+| rc_locks | 1 | 1 | accept | 3.8 | 35.4 | 44.3 |
+| rc_locks | 1 | 1 | cancel | 7.3 | 13.0 | 18.1 |
+| rc_locks | 1 | 1 | cancel_after_revocation | 3.9 | 4.4 | 4.4 |
+| rc_locks | 1 | 1 | claim | 8.9 | 10.6 | 11.5 |
+| rc_locks | 1 | 1 | create | 6.4 | 7.6 | 8.7 |
+| rc_locks | 1 | 1 | done | 2.1 | 10.8 | 12.4 |
+| rc_locks | 1 | 1 | edit | 8.1 | 9.7 | 11.7 |
+| rc_locks | 1 | 1 | hide | 3.6 | 5.0 | 5.3 |
+| rc_locks | 1 | 1 | reject | 4.0 | 13.5 | 14.0 |
+| rc_locks | 1 | 1 | revoke | 7.0 | 10.3 | 10.3 |
+| rc_locks | 1 | 1 | withdraw | 11.0 | 13.0 | 13.9 |
+| rc_locks | 1 | 8 | accept | 6.6 | 35.0 | 44.3 |
+| rc_locks | 1 | 8 | cancel | 6.9 | 11.8 | 14.1 |
+| rc_locks | 1 | 8 | cancel_after_revocation | 3.9 | 4.5 | 4.5 |
+| rc_locks | 1 | 8 | claim | 9.0 | 10.9 | 12.6 |
+| rc_locks | 1 | 8 | create | 6.5 | 7.8 | 9.9 |
+| rc_locks | 1 | 8 | done | 2.7 | 11.6 | 12.6 |
+| rc_locks | 1 | 8 | edit | 8.4 | 10.8 | 12.5 |
+| rc_locks | 1 | 8 | hide | 3.6 | 4.6 | 4.8 |
+| rc_locks | 1 | 8 | reject | 12.0 | 13.5 | 16.1 |
+| rc_locks | 1 | 8 | revoke | 6.4 | 9.4 | 9.4 |
+| rc_locks | 1 | 8 | withdraw | 11.8 | 13.4 | 14.2 |
+| rc_locks | 1 | 64 | accept | 32.7 | 41.3 | 84.5 |
+| rc_locks | 1 | 64 | cancel | 12.4 | 16.6 | 18.1 |
+| rc_locks | 1 | 64 | cancel_after_revocation | 3.9 | 4.3 | 4.3 |
+| rc_locks | 1 | 64 | claim | 9.4 | 10.8 | 12.2 |
+| rc_locks | 1 | 64 | create | 6.3 | 8.1 | 8.4 |
+| rc_locks | 1 | 64 | done | 10.1 | 11.7 | 11.7 |
+| rc_locks | 1 | 64 | edit | 8.6 | 9.8 | 10.5 |
+| rc_locks | 1 | 64 | hide | 3.6 | 4.9 | 4.9 |
+| rc_locks | 1 | 64 | reject | 12.1 | 14.4 | 14.4 |
+| rc_locks | 1 | 64 | revoke | 8.7 | 13.5 | 13.5 |
+| rc_locks | 1 | 64 | withdraw | 12.1 | 13.5 | 14.3 |
+| rc_locks | 2 | 1 | accept | 8.7 | 42.8 | 90.8 |
+| rc_locks | 2 | 1 | cancel | 9.8 | 23.7 | 29.1 |
+| rc_locks | 2 | 1 | cancel_after_revocation | 4.3 | 16.5 | 16.5 |
+| rc_locks | 2 | 1 | claim | 10.3 | 20.9 | 24.3 |
+| rc_locks | 2 | 1 | create | 7.4 | 9.3 | 10.8 |
+| rc_locks | 2 | 1 | done | 8.2 | 13.4 | 31.1 |
+| rc_locks | 2 | 1 | edit | 9.9 | 19.8 | 25.5 |
+| rc_locks | 2 | 1 | hide | 5.5 | 13.3 | 14.5 |
+| rc_locks | 2 | 1 | reject | 12.8 | 23.3 | 26.3 |
+| rc_locks | 2 | 1 | revoke | 7.6 | 12.1 | 13.1 |
+| rc_locks | 2 | 1 | withdraw | 11.1 | 22.1 | 27.0 |
+| rc_locks | 2 | 8 | accept | 8.2 | 39.8 | 84.8 |
+| rc_locks | 2 | 8 | cancel | 8.8 | 18.1 | 23.1 |
+| rc_locks | 2 | 8 | cancel_after_revocation | 4.3 | 18.7 | 18.7 |
+| rc_locks | 2 | 8 | claim | 10.6 | 14.4 | 21.5 |
+| rc_locks | 2 | 8 | create | 7.5 | 9.4 | 11.1 |
+| rc_locks | 2 | 8 | done | 10.6 | 13.8 | 16.1 |
+| rc_locks | 2 | 8 | edit | 9.5 | 15.0 | 21.8 |
+| rc_locks | 2 | 8 | hide | 4.2 | 7.7 | 7.7 |
+| rc_locks | 2 | 8 | reject | 13.2 | 19.8 | 25.2 |
+| rc_locks | 2 | 8 | revoke | 7.7 | 10.6 | 12.0 |
+| rc_locks | 2 | 8 | withdraw | 13.1 | 21.4 | 25.8 |
+| rc_locks | 2 | 64 | accept | 30.2 | 45.8 | 94.5 |
+| rc_locks | 2 | 64 | cancel | 10.1 | 17.5 | 19.2 |
+| rc_locks | 2 | 64 | cancel_after_revocation | 4.3 | 15.8 | 17.5 |
+| rc_locks | 2 | 64 | claim | 10.5 | 12.9 | 15.7 |
+| rc_locks | 2 | 64 | create | 7.0 | 9.0 | 11.3 |
+| rc_locks | 2 | 64 | done | 11.1 | 13.6 | 14.6 |
+| rc_locks | 2 | 64 | edit | 9.5 | 12.8 | 15.3 |
+| rc_locks | 2 | 64 | hide | 4.2 | 5.9 | 5.9 |
+| rc_locks | 2 | 64 | reject | 13.4 | 16.5 | 20.3 |
+| rc_locks | 2 | 64 | revoke | 10.0 | 15.4 | 19.0 |
+| rc_locks | 2 | 64 | withdraw | 13.5 | 16.1 | 21.1 |
+| rc_locks | 4 | 1 | accept | 18.0 | 63.2 | 119.3 |
+| rc_locks | 4 | 1 | cancel | 17.3 | 37.3 | 49.8 |
+| rc_locks | 4 | 1 | cancel_after_revocation | 8.0 | 13.0 | 13.0 |
+| rc_locks | 4 | 1 | claim | 15.7 | 36.6 | 41.5 |
+| rc_locks | 4 | 1 | create | 9.3 | 14.4 | 17.1 |
+| rc_locks | 4 | 1 | done | 14.3 | 31.1 | 50.1 |
+| rc_locks | 4 | 1 | edit | 16.7 | 34.8 | 47.8 |
+| rc_locks | 4 | 1 | hide | 14.9 | 35.2 | 37.6 |
+| rc_locks | 4 | 1 | reject | 17.7 | 38.3 | 47.1 |
+| rc_locks | 4 | 1 | revoke | 9.1 | 16.9 | 19.8 |
+| rc_locks | 4 | 1 | withdraw | 17.8 | 40.1 | 48.7 |
+| rc_locks | 4 | 8 | accept | 15.4 | 57.9 | 126.4 |
+| rc_locks | 4 | 8 | cancel | 14.0 | 29.1 | 41.7 |
+| rc_locks | 4 | 8 | cancel_after_revocation | 6.7 | 23.1 | 29.3 |
+| rc_locks | 4 | 8 | claim | 16.1 | 27.7 | 35.2 |
+| rc_locks | 4 | 8 | create | 11.8 | 15.7 | 18.1 |
+| rc_locks | 4 | 8 | done | 13.7 | 22.6 | 46.4 |
+| rc_locks | 4 | 8 | edit | 15.7 | 27.9 | 37.5 |
+| rc_locks | 4 | 8 | hide | 6.5 | 23.4 | 24.8 |
+| rc_locks | 4 | 8 | reject | 20.6 | 34.6 | 44.9 |
+| rc_locks | 4 | 8 | revoke | 12.3 | 21.4 | 44.7 |
+| rc_locks | 4 | 8 | withdraw | 20.4 | 31.3 | 39.1 |
+| rc_locks | 4 | 64 | accept | 18.7 | 77.6 | 131.9 |
+| rc_locks | 4 | 64 | cancel | 16.4 | 28.9 | 33.9 |
+| rc_locks | 4 | 64 | cancel_after_revocation | 7.7 | 26.1 | 33.9 |
+| rc_locks | 4 | 64 | claim | 17.5 | 23.2 | 28.7 |
+| rc_locks | 4 | 64 | create | 11.7 | 16.5 | 32.1 |
+| rc_locks | 4 | 64 | done | 18.2 | 23.3 | 29.9 |
+| rc_locks | 4 | 64 | edit | 16.5 | 22.2 | 40.5 |
+| rc_locks | 4 | 64 | hide | 6.5 | 11.1 | 11.4 |
+| rc_locks | 4 | 64 | reject | 21.7 | 29.0 | 30.8 |
+| rc_locks | 4 | 64 | revoke | 16.2 | 30.5 | 30.5 |
+| rc_locks | 4 | 64 | withdraw | 21.9 | 29.9 | 40.1 |
+| rc_locks | 8 | 1 | accept | 43.0 | 127.2 | 161.8 |
+| rc_locks | 8 | 1 | cancel | 34.1 | 73.7 | 93.5 |
+| rc_locks | 8 | 1 | cancel_after_revocation | 22.5 | 27.7 | 27.7 |
+| rc_locks | 8 | 1 | claim | 33.4 | 66.4 | 82.0 |
+| rc_locks | 8 | 1 | create | 11.5 | 20.5 | 28.1 |
+| rc_locks | 8 | 1 | done | 30.8 | 64.6 | 86.0 |
+| rc_locks | 8 | 1 | edit | 35.0 | 69.4 | 84.5 |
+| rc_locks | 8 | 1 | hide | 36.7 | 63.3 | 64.9 |
+| rc_locks | 8 | 1 | reject | 43.8 | 76.8 | 83.9 |
+| rc_locks | 8 | 1 | revoke | 10.4 | 26.0 | 26.0 |
+| rc_locks | 8 | 1 | withdraw | 41.9 | 79.6 | 90.9 |
+| rc_locks | 8 | 8 | accept | 35.8 | 122.1 | 183.2 |
+| rc_locks | 8 | 8 | cancel | 24.8 | 64.2 | 79.5 |
+| rc_locks | 8 | 8 | cancel_after_revocation | 11.6 | 38.6 | 42.6 |
+| rc_locks | 8 | 8 | claim | 25.6 | 57.4 | 77.1 |
+| rc_locks | 8 | 8 | create | 17.4 | 28.0 | 56.6 |
+| rc_locks | 8 | 8 | done | 20.2 | 43.2 | 66.1 |
+| rc_locks | 8 | 8 | edit | 25.8 | 66.9 | 85.7 |
+| rc_locks | 8 | 8 | hide | 11.7 | 75.9 | 80.6 |
+| rc_locks | 8 | 8 | reject | 35.1 | 71.3 | 92.6 |
+| rc_locks | 8 | 8 | revoke | 16.1 | 55.1 | 62.9 |
+| rc_locks | 8 | 8 | withdraw | 33.1 | 62.2 | 74.6 |
+| rc_locks | 8 | 64 | accept | 53.3 | 169.8 | 261.9 |
+| rc_locks | 8 | 64 | cancel | 27.8 | 61.4 | 78.8 |
+| rc_locks | 8 | 64 | cancel_after_revocation | 14.7 | 60.2 | 61.9 |
+| rc_locks | 8 | 64 | claim | 31.5 | 53.1 | 70.7 |
+| rc_locks | 8 | 64 | create | 20.7 | 37.9 | 74.0 |
+| rc_locks | 8 | 64 | done | 33.9 | 46.9 | 86.6 |
+| rc_locks | 8 | 64 | edit | 31.3 | 59.4 | 87.2 |
+| rc_locks | 8 | 64 | hide | 13.4 | 25.0 | 25.0 |
+| rc_locks | 8 | 64 | reject | 39.3 | 60.9 | 69.6 |
+| rc_locks | 8 | 64 | revoke | 25.4 | 72.9 | 93.9 |
+| rc_locks | 8 | 64 | withdraw | 40.9 | 59.1 | 87.0 |
+| rc_nolocks | 1 | 1 | accept | 3.7 | 34.4 | 39.6 |
+| rc_nolocks | 1 | 1 | cancel | 7.0 | 14.0 | 17.0 |
+| rc_nolocks | 1 | 1 | cancel_after_revocation | 3.7 | 4.1 | 4.1 |
+| rc_nolocks | 1 | 1 | claim | 8.8 | 10.5 | 12.3 |
+| rc_nolocks | 1 | 1 | create | 6.5 | 7.3 | 8.4 |
+| rc_nolocks | 1 | 1 | done | 2.0 | 11.0 | 12.6 |
+| rc_nolocks | 1 | 1 | edit | 8.0 | 9.3 | 10.1 |
+| rc_nolocks | 1 | 1 | hide | 3.5 | 5.0 | 5.0 |
+| rc_nolocks | 1 | 1 | reject | 3.6 | 13.6 | 13.9 |
+| rc_nolocks | 1 | 1 | revoke | 6.7 | 10.6 | 10.6 |
+| rc_nolocks | 1 | 1 | withdraw | 11.2 | 12.6 | 13.7 |
+| rc_nolocks | 1 | 8 | accept | 6.4 | 34.9 | 41.3 |
+| rc_nolocks | 1 | 8 | cancel | 6.9 | 12.1 | 13.9 |
+| rc_nolocks | 1 | 8 | cancel_after_revocation | 3.7 | 4.4 | 4.4 |
+| rc_nolocks | 1 | 8 | claim | 9.2 | 10.7 | 12.4 |
+| rc_nolocks | 1 | 8 | create | 6.5 | 7.4 | 11.2 |
+| rc_nolocks | 1 | 8 | done | 9.1 | 11.0 | 11.9 |
+| rc_nolocks | 1 | 8 | edit | 8.4 | 9.8 | 10.6 |
+| rc_nolocks | 1 | 8 | hide | 3.6 | 5.0 | 5.0 |
+| rc_nolocks | 1 | 8 | reject | 11.5 | 14.2 | 14.6 |
+| rc_nolocks | 1 | 8 | revoke | 6.6 | 9.4 | 9.4 |
+| rc_nolocks | 1 | 8 | withdraw | 11.5 | 13.5 | 14.1 |
+| rc_nolocks | 1 | 64 | accept | 33.2 | 42.9 | 84.4 |
+| rc_nolocks | 1 | 64 | cancel | 11.3 | 15.6 | 16.4 |
+| rc_nolocks | 1 | 64 | cancel_after_revocation | 3.8 | 4.3 | 4.3 |
+| rc_nolocks | 1 | 64 | claim | 9.4 | 10.8 | 12.6 |
+| rc_nolocks | 1 | 64 | create | 6.4 | 7.3 | 9.2 |
+| rc_nolocks | 1 | 64 | done | 9.8 | 11.1 | 11.4 |
+| rc_nolocks | 1 | 64 | edit | 8.4 | 10.1 | 10.1 |
+| rc_nolocks | 1 | 64 | hide | 3.6 | 5.2 | 5.2 |
+| rc_nolocks | 1 | 64 | reject | 11.9 | 13.4 | 13.4 |
+| rc_nolocks | 1 | 64 | revoke | 7.2 | 13.1 | 13.1 |
+| rc_nolocks | 1 | 64 | withdraw | 11.9 | 13.0 | 13.1 |
+| rc_nolocks | 2 | 1 | accept | 4.5 | 48.7 | 1036.8 |
+| rc_nolocks | 2 | 1 | cancel | 7.9 | 20.0 | 1009.6 |
+| rc_nolocks | 2 | 1 | cancel_after_revocation | 4.2 | 16.1 | 16.1 |
+| rc_nolocks | 2 | 1 | claim | 9.8 | 12.6 | 14.5 |
+| rc_nolocks | 2 | 1 | create | 7.1 | 8.8 | 9.3 |
+| rc_nolocks | 2 | 1 | done | 2.4 | 12.6 | 13.6 |
+| rc_nolocks | 2 | 1 | edit | 8.9 | 11.6 | 15.3 |
+| rc_nolocks | 2 | 1 | hide | 4.2 | 6.3 | 7.1 |
+| rc_nolocks | 2 | 1 | reject | 12.7 | 17.0 | 24.3 |
+| rc_nolocks | 2 | 1 | revoke | 7.6 | 12.6 | 13.6 |
+| rc_nolocks | 2 | 1 | withdraw | 12.4 | 17.4 | 26.5 |
+| rc_nolocks | 2 | 8 | accept | 7.5 | 41.0 | 92.3 |
+| rc_nolocks | 2 | 8 | cancel | 8.4 | 15.9 | 21.3 |
+| rc_nolocks | 2 | 8 | cancel_after_revocation | 4.2 | 5.4 | 5.4 |
+| rc_nolocks | 2 | 8 | claim | 10.6 | 13.2 | 14.9 |
+| rc_nolocks | 2 | 8 | create | 7.4 | 9.0 | 11.5 |
+| rc_nolocks | 2 | 8 | done | 10.2 | 13.1 | 15.2 |
+| rc_nolocks | 2 | 8 | edit | 9.5 | 12.0 | 15.9 |
+| rc_nolocks | 2 | 8 | hide | 4.1 | 6.7 | 7.2 |
+| rc_nolocks | 2 | 8 | reject | 13.5 | 16.2 | 20.4 |
+| rc_nolocks | 2 | 8 | revoke | 7.2 | 12.1 | 12.1 |
+| rc_nolocks | 2 | 8 | withdraw | 13.2 | 16.4 | 19.9 |
+| rc_nolocks | 2 | 64 | accept | 10.3 | 46.7 | 92.5 |
+| rc_nolocks | 2 | 64 | cancel | 10.3 | 17.1 | 20.1 |
+| rc_nolocks | 2 | 64 | cancel_after_revocation | 4.2 | 15.8 | 16.5 |
+| rc_nolocks | 2 | 64 | claim | 10.4 | 12.9 | 14.8 |
+| rc_nolocks | 2 | 64 | create | 7.0 | 9.0 | 10.4 |
+| rc_nolocks | 2 | 64 | done | 10.9 | 13.5 | 14.2 |
+| rc_nolocks | 2 | 64 | edit | 9.3 | 11.6 | 13.8 |
+| rc_nolocks | 2 | 64 | hide | 4.0 | 5.9 | 5.9 |
+| rc_nolocks | 2 | 64 | reject | 13.4 | 16.2 | 19.9 |
+| rc_nolocks | 2 | 64 | revoke | 9.6 | 15.2 | 15.2 |
+| rc_nolocks | 2 | 64 | withdraw | 13.4 | 15.9 | 19.4 |
+| rc_nolocks | 4 | 1 | accept | 8.0 | 1035.3 | 1054.7 |
+| rc_nolocks | 4 | 1 | cancel | 11.7 | 34.5 | 1016.1 |
+| rc_nolocks | 4 | 1 | cancel_after_revocation | 6.2 | 20.5 | 20.5 |
+| rc_nolocks | 4 | 1 | claim | 3.8 | 20.2 | 25.8 |
+| rc_nolocks | 4 | 1 | create | 11.0 | 15.6 | 20.4 |
+| rc_nolocks | 4 | 1 | done | 3.9 | 22.2 | 26.4 |
+| rc_nolocks | 4 | 1 | edit | 13.5 | 21.7 | 39.8 |
+| rc_nolocks | 4 | 1 | hide | 6.8 | 18.9 | 20.9 |
+| rc_nolocks | 4 | 1 | reject | 19.4 | 29.8 | 1020.1 |
+| rc_nolocks | 4 | 1 | revoke | 13.2 | 19.9 | 19.9 |
+| rc_nolocks | 4 | 1 | withdraw | 19.8 | 35.9 | 1019.1 |
+| rc_nolocks | 4 | 8 | accept | 12.4 | 64.5 | 1023.1 |
+| rc_nolocks | 4 | 8 | cancel | 14.7 | 29.1 | 34.0 |
+| rc_nolocks | 4 | 8 | cancel_after_revocation | 7.2 | 8.9 | 9.5 |
+| rc_nolocks | 4 | 8 | claim | 17.0 | 21.9 | 26.3 |
+| rc_nolocks | 4 | 8 | create | 11.4 | 14.8 | 18.3 |
+| rc_nolocks | 4 | 8 | done | 15.8 | 21.4 | 24.5 |
+| rc_nolocks | 4 | 8 | edit | 15.4 | 20.3 | 857.9 |
+| rc_nolocks | 4 | 8 | hide | 6.7 | 10.8 | 11.0 |
+| rc_nolocks | 4 | 8 | reject | 21.3 | 28.8 | 36.5 |
+| rc_nolocks | 4 | 8 | revoke | 11.6 | 18.4 | 19.0 |
+| rc_nolocks | 4 | 8 | withdraw | 21.1 | 30.0 | 1013.2 |
+| rc_nolocks | 4 | 64 | accept | 15.4 | 76.4 | 151.5 |
+| rc_nolocks | 4 | 64 | cancel | 14.6 | 28.8 | 33.9 |
+| rc_nolocks | 4 | 64 | cancel_after_revocation | 6.6 | 24.2 | 27.2 |
+| rc_nolocks | 4 | 64 | claim | 16.3 | 20.9 | 24.0 |
+| rc_nolocks | 4 | 64 | create | 10.9 | 14.7 | 17.9 |
+| rc_nolocks | 4 | 64 | done | 17.0 | 20.8 | 27.4 |
+| rc_nolocks | 4 | 64 | edit | 15.0 | 19.7 | 24.7 |
+| rc_nolocks | 4 | 64 | hide | 6.1 | 8.9 | 9.1 |
+| rc_nolocks | 4 | 64 | reject | 20.7 | 26.4 | 38.5 |
+| rc_nolocks | 4 | 64 | revoke | 14.3 | 23.2 | 24.6 |
+| rc_nolocks | 4 | 64 | withdraw | 21.5 | 27.0 | 49.3 |
+| rc_nolocks | 8 | 1 | accept | 18.2 | 1079.1 | 3131.8 |
+| rc_nolocks | 8 | 1 | cancel | 23.0 | 974.3 | 1024.0 |
+| rc_nolocks | 8 | 1 | cancel_after_revocation | 13.3 | 21.7 | 21.7 |
+| rc_nolocks | 8 | 1 | claim | 16.3 | 49.4 | 983.3 |
+| rc_nolocks | 8 | 1 | create | 20.8 | 34.5 | 39.5 |
+| rc_nolocks | 8 | 1 | done | 8.0 | 42.5 | 57.8 |
+| rc_nolocks | 8 | 1 | edit | 25.7 | 64.7 | 980.6 |
+| rc_nolocks | 8 | 1 | hide | 12.6 | 40.1 | 60.8 |
+| rc_nolocks | 8 | 1 | reject | 38.9 | 146.0 | 1063.5 |
+| rc_nolocks | 8 | 1 | revoke | 20.4 | 40.4 | 40.4 |
+| rc_nolocks | 8 | 1 | withdraw | 37.5 | 1997.4 | 2967.3 |
+| rc_nolocks | 8 | 8 | accept | 24.6 | 1031.1 | 2063.6 |
+| rc_nolocks | 8 | 8 | cancel | 28.4 | 79.5 | 1762.6 |
+| rc_nolocks | 8 | 8 | cancel_after_revocation | 8.7 | 19.2 | 19.2 |
+| rc_nolocks | 8 | 8 | claim | 25.0 | 53.4 | 883.9 |
+| rc_nolocks | 8 | 8 | create | 19.1 | 35.9 | 48.7 |
+| rc_nolocks | 8 | 8 | done | 19.8 | 54.0 | 66.3 |
+| rc_nolocks | 8 | 8 | edit | 26.3 | 50.2 | 861.4 |
+| rc_nolocks | 8 | 8 | hide | 10.9 | 656.1 | 656.1 |
+| rc_nolocks | 8 | 8 | reject | 40.5 | 76.2 | 1825.1 |
+| rc_nolocks | 8 | 8 | revoke | 21.1 | 35.4 | 35.4 |
+| rc_nolocks | 8 | 8 | withdraw | 42.7 | 878.3 | 1058.7 |
+| rc_nolocks | 8 | 64 | accept | 33.8 | 168.3 | 522.5 |
+| rc_nolocks | 8 | 64 | cancel | 29.5 | 62.8 | 77.0 |
+| rc_nolocks | 8 | 64 | cancel_after_revocation | 15.0 | 26.0 | 50.7 |
+| rc_nolocks | 8 | 64 | claim | 31.4 | 48.4 | 60.8 |
+| rc_nolocks | 8 | 64 | create | 20.3 | 31.3 | 37.5 |
+| rc_nolocks | 8 | 64 | done | 33.5 | 51.2 | 57.5 |
+| rc_nolocks | 8 | 64 | edit | 31.4 | 47.1 | 58.3 |
+| rc_nolocks | 8 | 64 | hide | 13.9 | 19.5 | 21.7 |
+| rc_nolocks | 8 | 64 | reject | 42.3 | 62.3 | 410.2 |
+| rc_nolocks | 8 | 64 | revoke | 26.0 | 50.1 | 51.9 |
+| rc_nolocks | 8 | 64 | withdraw | 42.7 | 67.1 | 694.1 |
+| rr_nolocks | 1 | 1 | accept | 4.3 | 35.4 | 42.3 |
+| rr_nolocks | 1 | 1 | cancel | 7.2 | 15.3 | 21.0 |
+| rr_nolocks | 1 | 1 | cancel_after_revocation | 3.8 | 4.0 | 4.0 |
+| rr_nolocks | 1 | 1 | claim | 8.8 | 11.1 | 11.8 |
+| rr_nolocks | 1 | 1 | create | 6.8 | 7.9 | 10.4 |
+| rr_nolocks | 1 | 1 | done | 2.2 | 11.3 | 12.8 |
+| rr_nolocks | 1 | 1 | edit | 8.4 | 10.3 | 11.7 |
+| rr_nolocks | 1 | 1 | hide | 3.7 | 5.2 | 5.2 |
+| rr_nolocks | 1 | 1 | reject | 3.7 | 13.6 | 14.4 |
+| rr_nolocks | 1 | 1 | revoke | 7.5 | 11.1 | 11.1 |
+| rr_nolocks | 1 | 1 | withdraw | 11.2 | 13.1 | 15.4 |
+| rr_nolocks | 1 | 8 | accept | 6.5 | 35.6 | 41.7 |
+| rr_nolocks | 1 | 8 | cancel | 6.7 | 11.9 | 13.5 |
+| rr_nolocks | 1 | 8 | cancel_after_revocation | 3.8 | 4.2 | 4.2 |
+| rr_nolocks | 1 | 8 | claim | 9.1 | 10.8 | 12.3 |
+| rr_nolocks | 1 | 8 | create | 6.3 | 7.5 | 9.2 |
+| rr_nolocks | 1 | 8 | done | 9.1 | 11.0 | 11.4 |
+| rr_nolocks | 1 | 8 | edit | 8.4 | 9.7 | 12.6 |
+| rr_nolocks | 1 | 8 | hide | 3.5 | 4.9 | 4.9 |
+| rr_nolocks | 1 | 8 | reject | 11.8 | 13.1 | 13.5 |
+| rr_nolocks | 1 | 8 | revoke | 6.8 | 9.2 | 9.2 |
+| rr_nolocks | 1 | 8 | withdraw | 11.7 | 12.9 | 14.4 |
+| rr_nolocks | 1 | 64 | accept | 32.8 | 42.1 | 81.3 |
+| rr_nolocks | 1 | 64 | cancel | 11.9 | 15.9 | 17.0 |
+| rr_nolocks | 1 | 64 | cancel_after_revocation | 3.9 | 4.8 | 4.8 |
+| rr_nolocks | 1 | 64 | claim | 9.7 | 10.8 | 12.4 |
+| rr_nolocks | 1 | 64 | create | 6.5 | 7.4 | 9.5 |
+| rr_nolocks | 1 | 64 | done | 10.0 | 11.4 | 11.9 |
+| rr_nolocks | 1 | 64 | edit | 8.6 | 9.6 | 11.1 |
+| rr_nolocks | 1 | 64 | hide | 3.8 | 5.0 | 5.0 |
+| rr_nolocks | 1 | 64 | reject | 12.0 | 13.9 | 15.3 |
+| rr_nolocks | 1 | 64 | revoke | 7.8 | 13.0 | 13.0 |
+| rr_nolocks | 1 | 64 | withdraw | 12.2 | 13.8 | 15.5 |
+| rr_nolocks | 2 | 1 | accept | 4.6 | 66.7 | 1037.7 |
+| rr_nolocks | 2 | 1 | cancel | 8.6 | 23.4 | 1032.5 |
+| rr_nolocks | 2 | 1 | cancel_after_revocation | 4.0 | 4.5 | 4.5 |
+| rr_nolocks | 2 | 1 | claim | 10.2 | 12.8 | 20.0 |
+| rr_nolocks | 2 | 1 | create | 7.2 | 9.0 | 9.7 |
+| rr_nolocks | 2 | 1 | done | 2.3 | 12.6 | 17.8 |
+| rr_nolocks | 2 | 1 | edit | 9.4 | 21.7 | 39.6 |
+| rr_nolocks | 2 | 1 | hide | 4.0 | 16.6 | 18.0 |
+| rr_nolocks | 2 | 1 | reject | 13.2 | 21.1 | 26.8 |
+| rr_nolocks | 2 | 1 | revoke | 8.1 | 11.9 | 12.5 |
+| rr_nolocks | 2 | 1 | withdraw | 13.0 | 21.4 | 23.3 |
+| rr_nolocks | 2 | 8 | accept | 7.5 | 41.4 | 88.0 |
+| rr_nolocks | 2 | 8 | cancel | 8.0 | 17.6 | 22.7 |
+| rr_nolocks | 2 | 8 | cancel_after_revocation | 4.1 | 5.8 | 5.8 |
+| rr_nolocks | 2 | 8 | claim | 10.2 | 13.1 | 15.8 |
+| rr_nolocks | 2 | 8 | create | 7.2 | 9.0 | 10.7 |
+| rr_nolocks | 2 | 8 | done | 2.9 | 13.5 | 15.2 |
+| rr_nolocks | 2 | 8 | edit | 9.4 | 12.9 | 21.6 |
+| rr_nolocks | 2 | 8 | hide | 4.1 | 5.2 | 6.4 |
+| rr_nolocks | 2 | 8 | reject | 13.0 | 24.0 | 27.2 |
+| rr_nolocks | 2 | 8 | revoke | 7.1 | 11.8 | 11.8 |
+| rr_nolocks | 2 | 8 | withdraw | 12.9 | 18.5 | 24.2 |
+| rr_nolocks | 2 | 64 | accept | 28.9 | 46.7 | 92.0 |
+| rr_nolocks | 2 | 64 | cancel | 8.9 | 16.4 | 19.9 |
+| rr_nolocks | 2 | 64 | cancel_after_revocation | 4.1 | 17.4 | 17.9 |
+| rr_nolocks | 2 | 64 | claim | 10.3 | 12.7 | 13.7 |
+| rr_nolocks | 2 | 64 | create | 7.0 | 8.7 | 9.8 |
+| rr_nolocks | 2 | 64 | done | 10.9 | 13.1 | 13.8 |
+| rr_nolocks | 2 | 64 | edit | 9.3 | 11.5 | 17.7 |
+| rr_nolocks | 2 | 64 | hide | 4.0 | 5.9 | 5.9 |
+| rr_nolocks | 2 | 64 | reject | 13.4 | 16.3 | 16.8 |
+| rr_nolocks | 2 | 64 | revoke | 9.4 | 16.0 | 17.3 |
+| rr_nolocks | 2 | 64 | withdraw | 13.3 | 16.0 | 17.5 |
+| rr_nolocks | 4 | 1 | accept | 11.2 | 1112.0 | 2121.5 |
+| rr_nolocks | 4 | 1 | cancel | 16.5 | 69.7 | 1019.6 |
+| rr_nolocks | 4 | 1 | cancel_after_revocation | 6.6 | 7.4 | 7.4 |
+| rr_nolocks | 4 | 1 | claim | 15.2 | 21.1 | 27.2 |
+| rr_nolocks | 4 | 1 | create | 11.4 | 15.7 | 17.7 |
+| rr_nolocks | 4 | 1 | done | 3.6 | 17.4 | 24.9 |
+| rr_nolocks | 4 | 1 | edit | 15.4 | 53.0 | 125.4 |
+| rr_nolocks | 4 | 1 | hide | 6.0 | 26.4 | 26.4 |
+| rr_nolocks | 4 | 1 | reject | 22.9 | 46.3 | 54.6 |
+| rr_nolocks | 4 | 1 | revoke | 11.4 | 16.9 | 16.9 |
+| rr_nolocks | 4 | 1 | withdraw | 20.9 | 36.0 | 1016.5 |
+| rr_nolocks | 4 | 8 | accept | 12.2 | 115.2 | 1056.9 |
+| rr_nolocks | 4 | 8 | cancel | 14.0 | 34.7 | 1017.0 |
+| rr_nolocks | 4 | 8 | cancel_after_revocation | 7.3 | 10.8 | 10.8 |
+| rr_nolocks | 4 | 8 | claim | 16.6 | 21.5 | 28.7 |
+| rr_nolocks | 4 | 8 | create | 11.4 | 15.5 | 17.9 |
+| rr_nolocks | 4 | 8 | done | 5.5 | 22.3 | 27.3 |
+| rr_nolocks | 4 | 8 | edit | 16.3 | 27.9 | 42.8 |
+| rr_nolocks | 4 | 8 | hide | 6.4 | 9.3 | 9.6 |
+| rr_nolocks | 4 | 8 | reject | 21.7 | 38.7 | 77.0 |
+| rr_nolocks | 4 | 8 | revoke | 11.6 | 17.2 | 18.3 |
+| rr_nolocks | 4 | 8 | withdraw | 21.3 | 35.0 | 1019.6 |
+| rr_nolocks | 4 | 64 | accept | 16.0 | 79.7 | 154.7 |
+| rr_nolocks | 4 | 64 | cancel | 14.5 | 30.0 | 33.5 |
+| rr_nolocks | 4 | 64 | cancel_after_revocation | 6.8 | 9.6 | 10.5 |
+| rr_nolocks | 4 | 64 | claim | 16.8 | 21.7 | 26.5 |
+| rr_nolocks | 4 | 64 | create | 11.3 | 14.6 | 16.8 |
+| rr_nolocks | 4 | 64 | done | 18.0 | 23.2 | 26.3 |
+| rr_nolocks | 4 | 64 | edit | 15.3 | 19.7 | 26.7 |
+| rr_nolocks | 4 | 64 | hide | 6.5 | 9.4 | 9.9 |
+| rr_nolocks | 4 | 64 | reject | 21.1 | 26.8 | 32.6 |
+| rr_nolocks | 4 | 64 | revoke | 16.2 | 26.9 | 26.9 |
+| rr_nolocks | 4 | 64 | withdraw | 21.6 | 28.8 | 35.4 |
+| rr_nolocks | 8 | 1 | accept | 32.5 | 6051.3 | 6101.8 |
+| rr_nolocks | 8 | 1 | cancel | 45.7 | 6226.7 | 6226.7 |
+| rr_nolocks | 8 | 1 | cancel_after_revocation | 70.6 | 70.6 | 70.6 |
+| rr_nolocks | 8 | 1 | claim | 26.5 | 50.0 | 50.6 |
+| rr_nolocks | 8 | 1 | create | 19.2 | 36.5 | 39.8 |
+| rr_nolocks | 8 | 1 | done | 7.5 | 16.6 | 35.0 |
+| rr_nolocks | 8 | 1 | edit | 31.0 | 146.8 | 1067.9 |
+| rr_nolocks | 8 | 1 | hide | 16.3 | 32.9 | 32.9 |
+| rr_nolocks | 8 | 1 | reject | 47.0 | 969.4 | 1022.6 |
+| rr_nolocks | 8 | 1 | revoke | 15.4 | 27.1 | 27.1 |
+| rr_nolocks | 8 | 1 | withdraw | 42.0 | 1043.9 | 3018.5 |
+| rr_nolocks | 8 | 8 | accept | 28.4 | 1193.9 | 2177.9 |
+| rr_nolocks | 8 | 8 | cancel | 28.0 | 75.7 | 922.4 |
+| rr_nolocks | 8 | 8 | cancel_after_revocation | 12.7 | 18.4 | 18.4 |
+| rr_nolocks | 8 | 8 | claim | 31.3 | 57.8 | 861.6 |
+| rr_nolocks | 8 | 8 | create | 23.6 | 34.7 | 42.7 |
+| rr_nolocks | 8 | 8 | done | 10.3 | 50.8 | 58.3 |
+| rr_nolocks | 8 | 8 | edit | 33.6 | 64.1 | 1039.8 |
+| rr_nolocks | 8 | 8 | hide | 12.2 | 28.4 | 28.4 |
+| rr_nolocks | 8 | 8 | reject | 47.0 | 73.7 | 909.3 |
+| rr_nolocks | 8 | 8 | revoke | 18.9 | 39.0 | 39.7 |
+| rr_nolocks | 8 | 8 | withdraw | 47.3 | 2025.3 | 2089.0 |
+| rr_nolocks | 8 | 64 | accept | 52.6 | 215.8 | 1144.6 |
+| rr_nolocks | 8 | 64 | cancel | 28.6 | 72.4 | 1035.7 |
+| rr_nolocks | 8 | 64 | cancel_after_revocation | 12.9 | 25.7 | 30.9 |
+| rr_nolocks | 8 | 64 | claim | 29.5 | 47.5 | 57.4 |
+| rr_nolocks | 8 | 64 | create | 20.9 | 32.8 | 38.0 |
+| rr_nolocks | 8 | 64 | done | 31.1 | 52.7 | 69.3 |
+| rr_nolocks | 8 | 64 | edit | 29.9 | 51.5 | 565.3 |
+| rr_nolocks | 8 | 64 | hide | 11.6 | 20.5 | 20.5 |
+| rr_nolocks | 8 | 64 | reject | 43.0 | 75.3 | 180.1 |
+| rr_nolocks | 8 | 64 | revoke | 24.7 | 43.0 | 47.4 |
+| rr_nolocks | 8 | 64 | withdraw | 38.3 | 73.8 | 684.1 |
+| ser_nolocks | 1 | 1 | accept | 4.0 | 37.5 | 85.2 |
+| ser_nolocks | 1 | 1 | cancel | 7.4 | 14.1 | 16.9 |
+| ser_nolocks | 1 | 1 | cancel_after_revocation | 3.8 | 4.1 | 4.1 |
+| ser_nolocks | 1 | 1 | claim | 9.1 | 11.1 | 11.7 |
+| ser_nolocks | 1 | 1 | create | 6.6 | 7.8 | 10.3 |
+| ser_nolocks | 1 | 1 | done | 2.1 | 11.1 | 13.7 |
+| ser_nolocks | 1 | 1 | edit | 8.3 | 9.8 | 10.7 |
+| ser_nolocks | 1 | 1 | hide | 3.8 | 5.4 | 5.4 |
+| ser_nolocks | 1 | 1 | reject | 4.2 | 13.9 | 14.4 |
+| ser_nolocks | 1 | 1 | revoke | 6.9 | 10.1 | 10.1 |
+| ser_nolocks | 1 | 1 | withdraw | 10.7 | 13.9 | 15.2 |
+| ser_nolocks | 1 | 8 | accept | 6.4 | 34.3 | 40.5 |
+| ser_nolocks | 1 | 8 | cancel | 7.1 | 11.8 | 13.5 |
+| ser_nolocks | 1 | 8 | cancel_after_revocation | 3.8 | 4.3 | 4.3 |
+| ser_nolocks | 1 | 8 | claim | 9.3 | 10.7 | 11.3 |
+| ser_nolocks | 1 | 8 | create | 6.6 | 7.6 | 8.9 |
+| ser_nolocks | 1 | 8 | done | 9.0 | 10.9 | 12.1 |
+| ser_nolocks | 1 | 8 | edit | 8.6 | 9.4 | 10.9 |
+| ser_nolocks | 1 | 8 | hide | 3.6 | 5.2 | 5.2 |
+| ser_nolocks | 1 | 8 | reject | 11.9 | 13.3 | 15.6 |
+| ser_nolocks | 1 | 8 | revoke | 4.1 | 8.9 | 8.9 |
+| ser_nolocks | 1 | 8 | withdraw | 11.8 | 13.1 | 13.8 |
+| ser_nolocks | 1 | 64 | accept | 32.5 | 42.8 | 80.0 |
+| ser_nolocks | 1 | 64 | cancel | 12.7 | 16.4 | 17.3 |
+| ser_nolocks | 1 | 64 | cancel_after_revocation | 3.8 | 4.9 | 4.9 |
+| ser_nolocks | 1 | 64 | claim | 9.4 | 10.7 | 13.7 |
+| ser_nolocks | 1 | 64 | create | 6.3 | 7.4 | 9.5 |
+| ser_nolocks | 1 | 64 | done | 9.8 | 11.1 | 11.8 |
+| ser_nolocks | 1 | 64 | edit | 8.4 | 9.4 | 12.6 |
+| ser_nolocks | 1 | 64 | hide | 3.5 | 5.0 | 5.0 |
+| ser_nolocks | 1 | 64 | reject | 12.2 | 13.7 | 14.9 |
+| ser_nolocks | 1 | 64 | revoke | 7.5 | 13.4 | 13.4 |
+| ser_nolocks | 1 | 64 | withdraw | 11.9 | 13.1 | 13.5 |
+| ser_nolocks | 2 | 1 | accept | 7.1 | 133.9 | 1122.0 |
+| ser_nolocks | 2 | 1 | cancel | 10.7 | 86.4 | 1044.5 |
+| ser_nolocks | 2 | 1 | cancel_after_revocation | 4.2 | 5.0 | 5.0 |
+| ser_nolocks | 2 | 1 | claim | 10.1 | 33.6 | 67.2 |
+| ser_nolocks | 2 | 1 | create | 7.4 | 13.4 | 25.1 |
+| ser_nolocks | 2 | 1 | done | 2.4 | 12.6 | 20.8 |
+| ser_nolocks | 2 | 1 | edit | 9.7 | 28.5 | 52.5 |
+| ser_nolocks | 2 | 1 | hide | 4.2 | 5.5 | 5.5 |
+| ser_nolocks | 2 | 1 | reject | 12.3 | 59.2 | 93.5 |
+| ser_nolocks | 2 | 1 | revoke | 8.2 | 12.0 | 12.0 |
+| ser_nolocks | 2 | 1 | withdraw | 12.9 | 50.3 | 153.6 |
+| ser_nolocks | 2 | 8 | accept | 7.4 | 134.2 | 429.3 |
+| ser_nolocks | 2 | 8 | cancel | 8.0 | 32.0 | 46.2 |
+| ser_nolocks | 2 | 8 | cancel_after_revocation | 4.2 | 5.2 | 5.2 |
+| ser_nolocks | 2 | 8 | claim | 10.1 | 24.6 | 77.8 |
+| ser_nolocks | 2 | 8 | create | 7.0 | 14.3 | 24.7 |
+| ser_nolocks | 2 | 8 | done | 3.1 | 25.3 | 45.4 |
+| ser_nolocks | 2 | 8 | edit | 9.0 | 11.7 | 50.5 |
+| ser_nolocks | 2 | 8 | hide | 3.9 | 6.1 | 6.1 |
+| ser_nolocks | 2 | 8 | reject | 13.2 | 58.3 | 109.1 |
+| ser_nolocks | 2 | 8 | revoke | 7.3 | 12.9 | 12.9 |
+| ser_nolocks | 2 | 8 | withdraw | 13.0 | 38.1 | 87.8 |
+| ser_nolocks | 2 | 64 | accept | 35.5 | 478.8 | 962.4 |
+| ser_nolocks | 2 | 64 | cancel | 11.6 | 36.4 | 54.9 |
+| ser_nolocks | 2 | 64 | cancel_after_revocation | 3.9 | 14.5 | 14.5 |
+| ser_nolocks | 2 | 64 | claim | 9.8 | 12.9 | 39.1 |
+| ser_nolocks | 2 | 64 | create | 6.6 | 8.9 | 22.5 |
+| ser_nolocks | 2 | 64 | done | 10.2 | 27.0 | 29.2 |
+| ser_nolocks | 2 | 64 | edit | 8.7 | 10.4 | 10.9 |
+| ser_nolocks | 2 | 64 | hide | 3.9 | 5.3 | 5.3 |
+| ser_nolocks | 2 | 64 | reject | 12.5 | 53.0 | 392.9 |
+| ser_nolocks | 2 | 64 | revoke | 7.5 | 12.2 | 12.2 |
+| ser_nolocks | 2 | 64 | withdraw | 12.5 | 30.2 | 59.1 |
+| ser_nolocks | 4 | 1 | accept | 10.2 | 220.4 | 2103.9 |
+| ser_nolocks | 4 | 1 | cancel | 22.3 | 308.7 | 1153.7 |
+| ser_nolocks | 4 | 1 | cancel_after_revocation | 5.6 | 6.8 | 6.8 |
+| ser_nolocks | 4 | 1 | claim | 11.9 | 69.1 | 147.0 |
+| ser_nolocks | 4 | 1 | create | 10.2 | 34.1 | 63.4 |
+| ser_nolocks | 4 | 1 | done | 3.1 | 19.2 | 41.6 |
+| ser_nolocks | 4 | 1 | edit | 12.2 | 49.1 | 129.7 |
+| ser_nolocks | 4 | 1 | hide | 5.4 | 12.1 | 15.0 |
+| ser_nolocks | 4 | 1 | reject | 20.5 | 114.3 | 172.6 |
+| ser_nolocks | 4 | 1 | revoke | 12.3 | 32.8 | 32.8 |
+| ser_nolocks | 4 | 1 | withdraw | 16.4 | 74.2 | 198.7 |
+| ser_nolocks | 4 | 8 | accept | 11.5 | 484.4 | 1560.8 |
+| ser_nolocks | 4 | 8 | cancel | 12.6 | 94.5 | 110.3 |
+| ser_nolocks | 4 | 8 | cancel_after_revocation | 4.8 | 7.2 | 7.2 |
+| ser_nolocks | 4 | 8 | claim | 12.6 | 69.8 | 206.2 |
+| ser_nolocks | 4 | 8 | create | 9.3 | 26.6 | 46.7 |
+| ser_nolocks | 4 | 8 | done | 3.1 | 28.4 | 47.1 |
+| ser_nolocks | 4 | 8 | edit | 11.6 | 34.8 | 41.3 |
+| ser_nolocks | 4 | 8 | hide | 5.0 | 7.6 | 7.6 |
+| ser_nolocks | 4 | 8 | reject | 19.8 | 137.1 | 202.4 |
+| ser_nolocks | 4 | 8 | revoke | 9.2 | 29.1 | 29.1 |
+| ser_nolocks | 4 | 8 | withdraw | 20.8 | 136.2 | 1020.8 |
+| ser_nolocks | 4 | 64 | accept | 38.1 | 802.3 | 1059.7 |
+| ser_nolocks | 4 | 64 | cancel | 13.9 | 32.7 | 52.1 |
+| ser_nolocks | 4 | 64 | cancel_after_revocation | 4.2 | 6.0 | 7.6 |
+| ser_nolocks | 4 | 64 | claim | 10.7 | 30.9 | 51.8 |
+| ser_nolocks | 4 | 64 | create | 7.3 | 18.1 | 27.9 |
+| ser_nolocks | 4 | 64 | done | 10.7 | 18.9 | 29.8 |
+| ser_nolocks | 4 | 64 | edit | 9.9 | 16.6 | 28.5 |
+| ser_nolocks | 4 | 64 | hide | 4.7 | 6.0 | 6.0 |
+| ser_nolocks | 4 | 64 | reject | 15.0 | 66.0 | 70.1 |
+| ser_nolocks | 4 | 64 | revoke | 9.6 | 14.9 | 14.9 |
+| ser_nolocks | 4 | 64 | withdraw | 15.1 | 72.8 | 356.5 |
+| ser_nolocks | 8 | 1 | accept | 21.5 | 1037.6 | 1226.9 |
+| ser_nolocks | 8 | 1 | cancel | 34.4 | 436.1 | 1272.0 |
+| ser_nolocks | 8 | 1 | cancel_after_revocation | 9.8 | 11.9 | 11.9 |
+| ser_nolocks | 8 | 1 | claim | 27.2 | 221.4 | 353.7 |
+| ser_nolocks | 8 | 1 | create | 20.2 | 80.4 | 131.3 |
+| ser_nolocks | 8 | 1 | done | 5.5 | 11.8 | 25.8 |
+| ser_nolocks | 8 | 1 | edit | 36.9 | 243.2 | 1136.7 |
+| ser_nolocks | 8 | 1 | hide | 10.6 | 34.7 | 36.0 |
+| ser_nolocks | 8 | 1 | reject | 53.7 | 342.6 | 504.1 |
+| ser_nolocks | 8 | 1 | revoke | 19.2 | 43.6 | 43.6 |
+| ser_nolocks | 8 | 1 | withdraw | 48.9 | 549.8 | 1206.0 |
+| ser_nolocks | 8 | 8 | accept | 23.3 | 1302.0 | 1724.9 |
+| ser_nolocks | 8 | 8 | cancel | 27.8 | 639.6 | 1001.1 |
+| ser_nolocks | 8 | 8 | cancel_after_revocation | 6.0 | 8.9 | 8.9 |
+| ser_nolocks | 8 | 8 | claim | 20.1 | 226.7 | 685.6 |
+| ser_nolocks | 8 | 8 | create | 13.6 | 27.9 | 41.1 |
+| ser_nolocks | 8 | 8 | done | 4.6 | 40.8 | 85.7 |
+| ser_nolocks | 8 | 8 | edit | 17.1 | 65.6 | 208.1 |
+| ser_nolocks | 8 | 8 | hide | 6.9 | 15.1 | 15.1 |
+| ser_nolocks | 8 | 8 | reject | 54.4 | 837.6 | 1144.5 |
+| ser_nolocks | 8 | 8 | revoke | 12.4 | 48.7 | 48.7 |
+| ser_nolocks | 8 | 8 | withdraw | 46.5 | 454.2 | 677.6 |
+| ser_nolocks | 8 | 64 | accept | 230.9 | 1097.0 | 1936.8 |
+| ser_nolocks | 8 | 64 | cancel | 22.5 | 324.8 | 398.4 |
+| ser_nolocks | 8 | 64 | cancel_after_revocation | 5.5 | 10.8 | 10.8 |
+| ser_nolocks | 8 | 64 | claim | 19.3 | 133.4 | 280.2 |
+| ser_nolocks | 8 | 64 | create | 12.1 | 43.2 | 67.3 |
+| ser_nolocks | 8 | 64 | done | 12.5 | 48.0 | 65.8 |
+| ser_nolocks | 8 | 64 | edit | 17.1 | 49.5 | 68.7 |
+| ser_nolocks | 8 | 64 | hide | 6.2 | 11.5 | 11.5 |
+| ser_nolocks | 8 | 64 | reject | 34.7 | 339.1 | 470.6 |
+| ser_nolocks | 8 | 64 | revoke | 12.9 | 47.1 | 47.1 |
+| ser_nolocks | 8 | 64 | withdraw | 32.0 | 365.0 | 814.6 |
+
+## GitHub runner, PostgreSQL 17: benchmarks (shared runner, one run, not production)
+
+### 1000 bounties, current
+Source: `runner_pg17/bench_1000.json`, commit `33bfdc3`.
+Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per path, except the sweep: one pass.
+
+| path | median ms | p95 ms | queries |
+|---|---|---|---|
+| check_password (pbkdf2_sha256, 1000000 iterations) | 195.7 | 196.9 | 0 |
+| board, newest | 19.9 | 20.6 | 6 |
+| board, deadline soon | 20.8 | 21.8 | 6 |
+| board, open tab | 20.5 | 21.9 | 6 |
+| board, search | 19.8 | 21.6 | 6 |
+| board, last page | 18.2 | 19.2 | 6 |
+| detail as poster, 2 claims | 20.1 | 22.1 | 12 |
+| detail as poster, 20 claims | 22.6 | 25.1 | 12 |
+| my page | 35.3 | 41.5 | 13 |
+| accept_claim, with its on-commit email | 33.5 | 36.7 | 36 |
+| sweep_expired, one pass closing 50 of 303 overdue | 214.4 | 214.4 | 301 |
+
+### 10000 bounties, current
+Source: `runner_pg17/bench_10000.json`, commit `33bfdc3`.
+Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per path, except the sweep: one pass.
+
+| path | median ms | p95 ms | queries |
+|---|---|---|---|
+| check_password (pbkdf2_sha256, 1000000 iterations) | 195.6 | 197.2 | 0 |
+| board, newest | 51.2 | 53.4 | 6 |
+| board, deadline soon | 58.4 | 59.9 | 6 |
+| board, open tab | 47.4 | 48.1 | 6 |
+| board, search | 52.8 | 71.9 | 6 |
+| board, last page | 52.8 | 55.2 | 6 |
+| detail as poster, 2 claims | 17.6 | 20.0 | 12 |
+| detail as poster, 20 claims | 21.0 | 22.6 | 12 |
+| my page | 128.7 | 258.2 | 13 |
+| accept_claim, with its on-commit email | 30.3 | 32.9 | 36 |
+| sweep_expired, one pass closing 50 of 2525 overdue | 194.9 | 194.9 | 301 |
+
+
 ## Operations
 
 Not generated yet.

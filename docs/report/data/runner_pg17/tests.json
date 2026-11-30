@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-11-30T17:29:06+00:00",
+  "git_sha": "33bfdc320333e1a76bd772f32b92aa81115800b3",
+  "git_dirty": false,
+  "tests": 809,
+  "seconds": 145.3,
+  "failures": 0,
+  "errors": 0,
+  "skipped": [],
+  "postgres_only_tests": 53,
+  "postgres_only_skipped": []
+}
