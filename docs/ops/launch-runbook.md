@@ -1,0 +1,160 @@
+# Launch runbook
+
+The steps that need a person: accounts, secrets, a domain, and anything that touches the deployed
+instance or its database. Each says what to do and how to tell it worked. Commands are for zsh on the
+operator's machine, run from the repository with the virtualenv active:
+
+```bash
+cd ~/bountyboard && git switch main && git pull && source .venv/bin/activate
+```
+
+Never paste a password, key or connection string into a chat, an issue or a commit. Files written under
+`docs/report/data/` hold timings and verdicts, not secrets; commit them through a pull request.
+
+Status on 1 Dec 2026: steps 1 to 3 are done.
+
+## 1. Production database version (done)
+
+PostgreSQL 17. CI and `compose.yaml` use it.
+
+*Confirm:* `select version();` in the Supabase SQL editor starts with `PostgreSQL 17`.
+
+## 2. Deploy (done)
+
+Render Blueprint from `render.yaml`, with every `sync: false` value set. **Supabase's Data API must stay
+off:** the application does not use it, and it can expose the tables.
+
+*Confirm:* `curl -si https://<host>/healthz` returns `200`; the response of `https://<host>/` has a
+`strict-transport-security` header.
+
+## 3. Scheduler (done)
+
+[tick-scheduler.sql](tick-scheduler.sql) run in Supabase; repository secrets `TICK_URL` and `TICK_SECRET`.
+
+*Confirm*, in the Supabase SQL editor: `status_code` is `200`, and a `pg_cron` row exists.
+
+```sql
+select status_code, created from net._http_response order by created desc limit 3;
+select source, count(*), max(started_at) from bounties_tickrun group by source;
+```
+
+## 4. Domain and email
+
+1. Buy the domain. Then follow [email-deliverability.md](email-deliverability.md): authenticate it in
+   Brevo, set `EMAIL_URL` and `DEFAULT_FROM_EMAIL` on Render, run mail-tester, send the test messages,
+   record where they landed.
+
+*Confirm:* Brevo shows the domain authenticated; `docs/report/data/ops/email.json` has sends with
+`"sent": true` and a placement for Gmail, Outlook and `lpu.co.in`.
+
+## 5. Proxy chain
+
+1. On Render, add the environment variable `LOG_PROXY_CHAIN=1` and wait for the redeploy.
+2. From your machine: `curl -s https://<host>/healthz`
+3. In the Render logs, search for `proxy chain`. Find the line from your own request (the platform's
+   health checks appear too).
+4. Replace your own public IP address with `<client>`, then send the line.
+5. **Delete `LOG_PROXY_CHAIN`.**
+
+*Confirm:* one line with `remote_addr=` and `x_forwarded_for=`. It decides `TRUSTED_PROXY_COUNT`, which
+then goes into `render.yaml` with a test of the observed shape.
+
+## 6. Measure the instance
+
+Do the cold measurement **after step 8**: it needs the scheduler paused.
+
+1. On the site, sign up a measurement account (an email you read). Do this **after step 4**: without
+   `EMAIL_URL` the confirmation link, which is enough to finish the signup with the password, is printed
+   into the Render logs, where anyone with access to them can read it. With the account, post one bounty
+   with a far deadline, so there is a detail page.
+2. On Render, add `SERVER_TIMING=1`.
+3. Warm:
+
+   ```bash
+   export MEASURE_USERNAME=<account>
+   read -rs "MEASURE_PASSWORD?Password: " && export MEASURE_PASSWORD
+   make measure URL=https://<host> LOCATION="<city>, India" NETWORK=broadband
+   ```
+
+4. Cold. Pause both schedulers:
+
+   ```sql
+   select cron.alter_job((select jobid from cron.job where jobname = 'bountyboard-tick'), active := false);
+   ```
+   ```bash
+   gh workflow disable tick.yml
+   ```
+
+   **From here on, step 5 below is owed whatever happens**: if you stop, or the measurement fails, still
+   resume both schedulers and delete `SERVER_TIMING`. Until you do, nothing expires and no email is
+   retried.
+
+   Wait at least 20 minutes without visiting the site, then:
+
+   ```bash
+   make measure URL=https://<host> LOCATION="<city>, India" NETWORK=broadband COLD=1
+   ```
+
+5. **Resume both** (always), and delete `SERVER_TIMING` on Render:
+
+   ```sql
+   select cron.alter_job((select jobid from cron.job where jobname = 'bountyboard-tick'), active := true);
+   ```
+   ```bash
+   gh workflow enable tick.yml
+   unset MEASURE_PASSWORD
+   ```
+
+*Confirm:* `docs/report/data/instance/<date>.json` has `warm` and `cold`, with `"was_cold": true`; a new
+`pg_cron` row appears within 10 minutes of resuming. If the login p50 is over 1 s, stop and ask: changing
+the password hasher is a decision to take, not a fix to apply.
+
+## 7. Backups and the restore drill
+
+1. Follow [backups.md](backups.md): private repository, token, `age` key pair (keep the private key
+   offline), the read-only role, four secrets.
+2. `gh workflow run backup.yml`, then `gh run watch`.
+3. Drill, with a throwaway PostgreSQL 17 of its own (production is 17):
+
+   ```bash
+   brew install postgresql@17 age
+   PG17=$(brew --prefix postgresql@17)/bin
+   work=$(mktemp -d)   # everything the drill creates goes in here, and nothing else is removed
+   $PG17/initdb -D $work/cluster && $PG17/pg_ctl -D $work/cluster -o "-p 5434" -l $work/server.log start
+   gh release download --repo <owner>/<backup-repo> --pattern '*.age' --dir $work/dump
+   PG_BIN=$PG17 RESTORE_SERVER_URL=postgres://localhost:5434/postgres \
+       scripts/restore_drill.sh $work/dump/*.age <path-to-private-key>
+   $PG17/pg_ctl -D $work/cluster stop
+   rm -r "$work"
+   ```
+
+   The last line removes the throwaway cluster and the downloaded copy of production data.
+
+*Confirm:* a release in the private repository; the drill prints `restore drill: ok` and writes
+`docs/report/data/ops/restore_drill.json`.
+
+## 8. Scheduler cadence
+
+After `pg_cron` has run for at least 72 hours (it started on 30 Nov 2026, Indian time, so from the
+morning of 3 Dec). This reads the production database and writes only a local file.
+
+```bash
+read -rs "DATABASE_URL?Session-pooler string: " && export DATABASE_URL
+python manage.py tick_cadence --days 3 --settings=config.settings.dev
+unset DATABASE_URL
+```
+
+*Confirm:* `docs/report/data/ops/tick_cadence.json` has a `pg_cron` entry with a count of runs close to
+six an hour.
+
+## 9. Demo instance
+
+Not built. The options and the free-tier limits are to be checked and a choice made first.
+
+## After any step that writes a data file
+
+```bash
+python scripts/report_numbers.py     # numbers.md picks the new file up
+git switch -c report-ops-<step> && git add docs/report/data && git commit -m "docs(report): <step> results"
+git push -u origin HEAD && gh pr create --fill
+```
