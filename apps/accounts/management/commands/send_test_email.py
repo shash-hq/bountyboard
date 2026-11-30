@@ -3,7 +3,8 @@
     EMAIL_URL=... DEFAULT_FROM_EMAIL=... SITE_URL=https://... \\
       python manage.py send_test_email --to you@gmail.com,you@outlook.com
 
-The links carry a token that opens nothing. Then record where each message landed:
+These test delivery only: the links carry a made-up token for a user that does not exist, so neither
+can confirm an account or reset a password. Then record where each message landed:
 
     python manage.py send_test_email --placement gmail.com=inbox --placement outlook.com=spam
 
@@ -18,31 +19,36 @@ from pathlib import Path
 import environ
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.core.management.base import BaseCommand, CommandError
+from django.core.validators import validate_email
 from django.template.loader import render_to_string
 from django.test.utils import override_settings
+from django.urls import resolve, reverse
 from django.utils.http import urlsafe_base64_encode
 
 from apps.accounts import services
-from apps.accounts.views import RateLimitedPasswordResetView
 from scripts.harness.common import git_state
 
 DEFAULT_OUT = Path("docs/report/data/ops/email.json")
 PLACEMENTS = ("inbox", "spam", "promotions", "missing")
 DUMMY_TOKEN = "this-is-a-delivery-test"
-NOT_DELIVERING = ("console", "dummy", "filebased")
+NOT_DELIVERING = ("console", "dummy", "filebased", "locmem")
 
 
 def send_password_reset(address):
     """The reset templates exactly as the view sends them, for a user that is never saved."""
+    # The view as configured in urls.py: its templates and context, so this cannot drift from it.
+    match = resolve(reverse("accounts:password_reset"))
+    view = match.func.view_class(**match.func.view_initkwargs)
     context = {
         "user": get_user_model()(username="delivery-test"), "email": address,
         "uid": urlsafe_base64_encode(b"0"), "token": DUMMY_TOKEN,
-        **RateLimitedPasswordResetView().extra_email_context,
+        **view.extra_email_context,
     }
-    subject = render_to_string("accounts/password_reset_subject.txt", context).strip()
-    body = render_to_string("accounts/password_reset_email.txt", context)
+    subject = "".join(render_to_string(view.subject_template_name, context).splitlines())
+    body = render_to_string(view.email_template_name, context)
     send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [address])
 
 
@@ -82,7 +88,14 @@ class Command(BaseCommand):
             report["mail_tester"] = {"score_out_of_10": mail_tester_score, "recorded_at": now}
         failed = 0
         if to:
-            failed = self.send([a.strip() for a in to.split(",") if a.strip()], report, now)
+            addresses = [a.strip() for a in to.split(",") if a.strip()]
+            for address in addresses:
+                try:
+                    validate_email(address)
+                except ValidationError:
+                    # Not echoed and not recorded: whatever was typed may be personal.
+                    raise CommandError("--to wants complete email addresses; one of them is not.")
+            failed = self.send(addresses, report, now)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(report, indent=2) + "\n")
         self.stdout.write(self.style.SUCCESS(f"Wrote {out}"))
@@ -97,7 +110,7 @@ class Command(BaseCommand):
             backend = settings.EMAIL_BACKEND
             if any(name in backend for name in NOT_DELIVERING):
                 raise CommandError(f"The email backend is {backend}: nothing would be delivered. Set EMAIL_URL.")
-            if "locmem" not in backend and not settings.SITE_URL.startswith("https://"):
+            if not settings.SITE_URL.startswith("https://"):
                 raise CommandError("Set SITE_URL to the deployed https:// address, so the links look as they will.")
             failed = 0
             for address in addresses:

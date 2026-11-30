@@ -1,5 +1,6 @@
 """send_test_email sends the real messages and records domains, never addresses."""
 import json
+import os
 import tempfile
 from io import StringIO
 from pathlib import Path
@@ -11,6 +12,7 @@ from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from apps.accounts.management.commands import send_test_email
 from apps.accounts.testing import create_verified_user, freeze_rate_limit_window
 
 
@@ -19,12 +21,23 @@ class SendTestEmailTests(TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.out = Path(tmp.name) / "email.json"
+        # Never the caller's EMAIL_URL: it is exported to use the command, and tests must not send mail.
+        environment = mock.patch.dict("os.environ")
+        environment.start()
+        self.addCleanup(environment.stop)
+        os.environ.pop("EMAIL_URL", None)
+        # The test backend delivers nothing, which the command refuses; here it stands in for SMTP.
+        allowed = mock.patch.object(send_test_email, "NOT_DELIVERING", ("console", "dummy", "filebased"))
+        allowed.start()
+        self.addCleanup(allowed.stop)
+        site = override_settings(SITE_URL="https://bounty.example")
+        site.enable()
+        self.addCleanup(site.disable)
 
     def run_command(self, *args):
         call_command("send_test_email", *args, "--out", str(self.out), stdout=StringIO(), stderr=StringIO())
         return json.loads(self.out.read_text())
 
-    @override_settings(SITE_URL="https://bounty.example")
     def test_both_messages_go_to_each_address_with_links_on_site_url(self):
         report = self.run_command("--to", "secret.name@gmail.com,other.name@outlook.com")
         self.assertEqual(len(mail.outbox), 4)
@@ -49,6 +62,29 @@ class SendTestEmailTests(TestCase):
                 self.run_command("--to", "a@gmail.com")
         sends = json.loads(self.out.read_text())["sends"]
         self.assertEqual([(s["kind"], s["sent"]) for s in sends], [("verification", False), ("password_reset", True)])
+
+    def test_a_real_run_refuses_the_in_memory_backend(self):
+        with mock.patch.object(send_test_email, "NOT_DELIVERING", ("console", "dummy", "filebased", "locmem")):
+            with self.assertRaisesMessage(CommandError, "nothing would be delivered"):
+                self.run_command("--to", "a@gmail.com")
+
+    def test_links_must_be_https(self):
+        with override_settings(SITE_URL="http://localhost:8000"):
+            with self.assertRaisesMessage(CommandError, "Set SITE_URL"):
+                self.run_command("--to", "a@gmail.com")
+        self.assertEqual(mail.outbox, [])
+
+    def test_email_url_chooses_the_backend(self):
+        os.environ["EMAIL_URL"] = "consolemail://"
+        with self.assertRaisesMessage(CommandError, "console.EmailBackend"):
+            self.run_command("--to", "a@gmail.com")
+
+    def test_something_that_is_not_an_address_is_neither_sent_nor_written(self):
+        with self.assertRaisesMessage(CommandError, "complete email addresses") as raised:
+            self.run_command("--to", "a@gmail.com,secretname")
+        self.assertNotIn("secretname", str(raised.exception))
+        self.assertEqual(mail.outbox, [])
+        self.assertFalse(self.out.exists())
 
     def test_placement_and_score_accumulate(self):
         self.run_command("--placement", "gmail.com=inbox")
