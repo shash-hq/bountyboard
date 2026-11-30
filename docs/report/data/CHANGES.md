@@ -40,6 +40,10 @@ the commit in `manifest.json`; the earlier second run is in the git history. Two
 the operation-log check now counts `done` with `cancel_after_revocation` (so the undercount above
 applies to `stress_first_run/` only), and the application's expiry sweep makes fewer queries per bounty.
 
+`runner_pg17/` is one run of the report-data workflow ([run 46473272918](https://github.com/shash-hq/bountyboard/actions/runs/46473272918)) on a GitHub runner with
+PostgreSQL 17, kept because workflow artifacts expire. Its commit is in its own `manifest.json`. Nothing
+about the experiments differs from the laptop run.
+
 ## Anomaly matrix
 
 - 2026-11-29: the `isolation` field recorded `read committed` for every configuration. It was read
