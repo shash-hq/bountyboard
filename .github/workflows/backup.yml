@@ -48,9 +48,9 @@ jobs:
         file="$RUNNER_TEMP/bountyboard-${tag#backup-}.dump.age"
         scripts/backup_dump.sh "$file"
         gh release create "$tag" "$file" --repo "$BACKUP_REPO" --title "$tag" --notes ""
-        gh release list --repo "$BACKUP_REPO" --limit 200 --json tagName --jq '.[].tagName' \
+        gh api --paginate "repos/$BACKUP_REPO/releases" --jq '.[].tag_name' \
           | python3 scripts/backup_prune.py \
           | while read -r old; do
-              [ -n "$old" ] && gh release delete "$old" --repo "$BACKUP_REPO" --yes --cleanup-tag
+              if [ -n "$old" ]; then gh release delete "$old" --repo "$BACKUP_REPO" --yes --cleanup-tag; fi
             done
         rm -f "$file"

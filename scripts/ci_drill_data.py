@@ -18,8 +18,9 @@ from django.utils import timezone  # noqa: E402
 from apps.accounts.testing import create_verified_user  # noqa: E402
 from apps.bounties import services  # noqa: E402
 
-if not (os.environ.get("CI") and settings.DEBUG):
-    sys.exit("only for the CI drill database")
+# CI is set in many places and DEBUG is always on in dev settings: neither says which database this is.
+if os.environ.get("BB_DRILL_DATA") != "1" or settings.DATABASES["default"]["HOST"] not in ("localhost", "127.0.0.1"):
+    sys.exit("only for the CI drill database: needs BB_DRILL_DATA=1 and a database on localhost")
 poster = create_verified_user("drill_poster", "drill_poster@example.org", campus=True)
 worker = create_verified_user("drill_worker", "drill_worker@example.org", campus=True)
 bounty = services.create_bounty(poster, title="Backup drill bounty", description="x" * 30, reward=100,

@@ -39,12 +39,13 @@ A backup that has never been restored is a guess. On your machine, with the newe
 
 ```bash
 PG_BIN=/opt/homebrew/opt/postgresql@17/bin \
-RESTORE_SERVER_URL=postgres://localhost:5434/postgres \
+RESTORE_SERVER_URL=postgres://localhost:5432/postgres \
 scripts/restore_drill.sh bountyboard-<time>.dump.age bountyboard-age.key
 ```
 
 `pg_restore` and the local server must be at least the version that made the dump (production is
-PostgreSQL 17), so this needs `brew install postgresql@17 age`. The script refuses any server that is
+PostgreSQL 17), so this needs `brew install postgresql@17 age`. Set the port in `RESTORE_SERVER_URL` to the one
+your PostgreSQL 17 listens on; if another version already uses 5432, it needs a different one. The script refuses any server that is
 not on this machine, restores into a throwaway database, runs `migrate --check` and
 `check_invariants`, writes `docs/report/data/ops/restore_drill.json` and drops the database. CI runs
 the same drill against its own data on every change.

@@ -136,16 +136,19 @@ jobs:
     - name: Data, and the read-only role
       run: |
         python manage.py migrate --noinput --settings=config.settings.dev
-        python scripts/ci_drill_data.py
+        BB_DRILL_DATA=1 python scripts/ci_drill_data.py
         sed "s/<choose-a-long-password>/drillpassword/" docs/ops/backup-role.sql \
           | /usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -v ON_ERROR_STOP=1
-    - name: The role cannot write
+    - name: The role can read every table and write none
       run: |
-        reader=postgres://backup_reader:drillpassword@localhost:5432/bountyboard
-        if /usr/lib/postgresql/17/bin/psql "$reader" -v ON_ERROR_STOP=1 \
-             -c "set default_transaction_read_only = off" -c "delete from bounties_notification"; then
-          echo "::error::the backup role was able to write"; exit 1
-        fi
+        problems=$(/usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+          select tablename || ': wrong privileges' from pg_tables where schemaname = 'public' and (
+            not has_table_privilege('backup_reader', format('public.%I', tablename), 'SELECT')
+            or has_table_privilege('backup_reader', format('public.%I', tablename), 'INSERT, UPDATE, DELETE, TRUNCATE'))
+          union all
+          select 'schema public: may create' where has_schema_privilege('backup_reader', 'public', 'CREATE')")
+        if [ -n "$problems" ]; then echo "::error::$problems"; exit 1; fi
+
     - name: Back up and restore
       env:
         BACKUP_DATABASE_URL: postgres://backup_reader:drillpassword@localhost:5432/bountyboard

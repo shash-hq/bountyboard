@@ -1,12 +1,13 @@
 """Read release tags on stdin, one per line; print the backup tags beyond the newest KEEP."""
+import re
 import sys
 
-PREFIX, KEEP = "backup-", 14
+TAG, KEEP = re.compile(r"backup-\d{8}T\d{6}Z"), 14
 
 
 def to_delete(tags, keep=KEEP):
     """Backup tags carry their UTC time, so name order is age order. Other tags are left alone."""
-    backups = sorted((t for t in tags if t.startswith(PREFIX)), reverse=True)
+    backups = sorted((t for t in tags if TAG.fullmatch(t)), reverse=True)
     return backups[keep:]
 
 

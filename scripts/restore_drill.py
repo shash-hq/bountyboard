@@ -29,7 +29,7 @@ LOCAL_HOSTS = (None, "localhost", "127.0.0.1", "::1")
 def require_local(url):
     parts = urlsplit(url)
     # libpq also takes the host from the query string, which would override the one before the path.
-    if parts.hostname not in LOCAL_HOSTS or {"host", "hostaddr", "service"} & set(parse_qs(parts.query)):
+    if parts.scheme not in ("postgres", "postgresql") or parts.hostname not in LOCAL_HOSTS or {"host", "hostaddr", "service"} & set(parse_qs(parts.query)):
         sys.exit("The restore target must be a PostgreSQL server on this machine.")
 
 
@@ -48,7 +48,10 @@ def restore(file, identity, target, pg_restore):
         load.stdin.close()
     except BrokenPipeError:
         pass  # pg_restore stopped; its exit code says so
-    if age.wait() or load.wait():
+    age.stdout.close()  # so age cannot block on a pipe nobody reads
+    load.wait()
+    age.wait()
+    if age.returncode or load.returncode:
         raise RuntimeError(f"restore failed (age exit {age.returncode}, pg_restore exit {load.returncode})")
     return size
 
