@@ -1,7 +1,7 @@
 """Decrypt a backup, restore it into a throwaway database on THIS machine, and check it.
 
 Called by restore_drill.sh. Never touches a remote server: the restore target must be local. Writes
-sizes, times and verdicts (no row data) to docs/report/data/ops/restore_drill.json.
+sizes, times, verdicts and how many users and bounties there are (no row data) to docs/report/data/ops/restore_drill.json.
 
 RESTORE_SERVER_URL (default postgres://localhost/postgres) is the local server; PG_BIN, if set, is the
 directory of a pg_restore at least as new as the pg_dump that made the file.
@@ -98,6 +98,9 @@ def main():
             if restored:
                 migrations = check(target, "migrate", "--check")
                 invariants = check(target, "check_invariants")
+                with psycopg.connect(target) as copy:  # counts only, never rows
+                    report["users"] = copy.execute("SELECT count(*) FROM accounts_user").fetchone()[0]
+                    report["bounties"] = copy.execute("SELECT count(*) FROM bounties_bounty").fetchone()[0]
             report.update(restored=restored, migrations_applied=migrations, invariants_hold=invariants,
                           result=verdict(restored, migrations, invariants))
         finally:

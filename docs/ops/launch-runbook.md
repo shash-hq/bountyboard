@@ -119,7 +119,7 @@ the password hasher is a decision to take, not a fix to apply.
    ```bash
    brew install postgresql@17 age
    PG17=$(brew --prefix postgresql@17)/bin
-   work=$(mktemp -d)   # everything the drill creates goes in here, and nothing else is removed
+   work=$(mktemp -d)   # the cluster, its log and the download go in here, and only this is removed
    $PG17/initdb -D $work/cluster && $PG17/pg_ctl -D $work/cluster -o "-p 5434" -l $work/server.log start
    gh release download --repo <owner>/<backup-repo> --pattern '*.age' --dir $work/dump
    PG_BIN=$PG17 RESTORE_SERVER_URL=postgres://localhost:5434/postgres \
@@ -155,6 +155,7 @@ Not built. The options and the free-tier limits are to be checked and a choice m
 
 ```bash
 python scripts/report_numbers.py     # numbers.md picks the new file up
-git switch -c report-ops-<step> && git add docs/report/data && git commit -m "docs(report): <step> results"
+python scripts/report_evidence.py    # EVIDENCE.md marks the row ready
+git switch -c report-ops-<step> && git add docs/report && git commit -m "docs(report): <step> results"
 git push -u origin HEAD && gh pr create --fill
 ```
