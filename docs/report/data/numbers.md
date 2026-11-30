@@ -1596,7 +1596,7 @@ Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 
 ## GitHub runner, PostgreSQL 17: this run
 
-Source: `manifest.json`, commit `33bfdc3`.
+Source: `runner_pg17/manifest.json`, commit `33bfdc3`.
 Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, 4 cores, 15.6 GiB, Linux 7.0.0-1020-azure x86_64, Python 3.12.16.
 Versions: django 5.2.19, psycopg 3.3.9, hypothesis 6.170.17, coverage 7.17.5, django-ratelimit 4.1.0.
 Power: unknown at start, unknown at end.
@@ -1614,7 +1614,7 @@ Power: unknown at start, unknown at end.
 
 ## GitHub runner, PostgreSQL 17: anomaly matrix
 
-Source: `anomaly_matrix.json`, commit `33bfdc3`.
+Source: `runner_pg17/anomaly_matrix.json`, commit `33bfdc3`.
 PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1). Cells differing from the predictions: 0.
 
 | scenario | paused first | rc_locks | rc_nolocks | rr_nolocks | ser_nolocks |
@@ -1632,7 +1632,7 @@ PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1). Cells differing from the predictions
 | revoke_vs_accept | accept | blocked_then_ok | anomaly (I9) | anomaly (I9) | aborted_then_retried_ok |
 | revoke_vs_accept | revoke | blocked_then_ok | anomaly (I9) | anomaly (I9) | aborted_then_retried_ok |
 
-## GitHub runner, PostgreSQL 17: stress harness
+## GitHub runner, PostgreSQL 17: stress harness (shared runner, one run, not production)
 
 Source: `runner_pg17/stress/meta.json`, commit `33bfdc3`.
 5 repetitions of 6 s per cell, 39.4 min in all, power unknown. PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1), deadlock_timeout 1s, shared_buffers 128MB, max_connections 100.
@@ -2286,10 +2286,10 @@ Latency per operation, median across repetitions:
 | ser_nolocks | 8 | 64 | revoke | 12.9 | 47.1 | 47.1 |
 | ser_nolocks | 8 | 64 | withdraw | 32.0 | 365.0 | 814.6 |
 
-## GitHub runner, PostgreSQL 17: benchmarks
+## GitHub runner, PostgreSQL 17: benchmarks (shared runner, one run, not production)
 
 ### 1000 bounties, current
-Source: `bench_1000.json`, commit `33bfdc3`.
+Source: `runner_pg17/bench_1000.json`, commit `33bfdc3`.
 Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per path, except the sweep: one pass.
 
 | path | median ms | p95 ms | queries |
@@ -2307,7 +2307,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
 | sweep_expired, one pass closing 50 of 303 overdue | 214.4 | 214.4 | 301 |
 
 ### 10000 bounties, current
-Source: `bench_10000.json`, commit `33bfdc3`.
+Source: `runner_pg17/bench_10000.json`, commit `33bfdc3`.
 Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per path, except the sweep: one pass.
 
 | path | median ms | p95 ms | queries |

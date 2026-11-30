@@ -30,9 +30,9 @@ def source(name, data):  # name: the file's path under docs/report/data/
     return f"Source: `{name}`, commit `{data.get('git_sha', 'unknown')[:7]}`{dirty}."
 
 
-def manifest(data, d):
+def manifest(data, d, name="manifest.json"):
     m = d["machine"]
-    yield source("manifest.json", d)
+    yield source(name, d)
     yield f"{m['cpu']}, {m['cores']} cores, {m['ram_gib']} GiB, {m['os']}, Python {m['python']}."
     yield "Versions: " + ", ".join(f"{k} {v}" for k, v in d["versions"].items()) + "."
     yield f"Power: {d['power_source_at_start']} at start, {d['power_source_at_end']} at end."
@@ -84,8 +84,8 @@ def stateful(data, d):
     )
 
 
-def matrix(data, d):
-    yield source("anomaly_matrix.json", d)
+def matrix(data, d, name="anomaly_matrix.json"):
+    yield source(name, d)
     yield f"PostgreSQL {d['server_version']}. Cells differing from the predictions: {len(d['differences'])}."
     yield ""
     configs = list(d["configs"])
@@ -212,12 +212,12 @@ def repro(data, d):
     )
 
 
-def bench(data, directory):
+def bench(data, directory, prefix=""):
     for path in sorted(data.glob("bench_*.json"), key=lambda p: (len(p.stem), p.stem)):
         d = load(path)
         label = "before the sweep change" if "before" in path.stem else "current"
         yield f"### {d['bounties']} bounties, {label}"
-        yield source(path.name, d)
+        yield source(prefix + path.name, d)
         major, minor = divmod(d["postgres_version_num"], 10000)
         yield (f"{d['machine']['cpu']}, PostgreSQL {major}.{minor}, {d['repeat']} runs per path, except the sweep: "
                "one pass.")
@@ -251,11 +251,15 @@ SECTIONS = (
     ("Audit, before", "repro_before.json", repro),
     ("Benchmarks (laptop, not the production instance)", ".", bench),
     # The same pipeline on other hardware and the production major version, from the report-data workflow.
-    ("GitHub runner, PostgreSQL 17: this run", "runner_pg17/manifest.json", manifest),
-    ("GitHub runner, PostgreSQL 17: anomaly matrix", "runner_pg17/anomaly_matrix.json", matrix),
-    ("GitHub runner, PostgreSQL 17: stress harness", "runner_pg17/stress/meta.json",
-     lambda data, d: stress_run(data, "runner_pg17/stress")),
-    ("GitHub runner, PostgreSQL 17: benchmarks", "runner_pg17", lambda data, d: bench(data / "runner_pg17", d)),
+    # A shared runner is not the production instance either, and these are one run.
+    ("GitHub runner, PostgreSQL 17: this run", "runner_pg17/manifest.json",
+     lambda data, d: manifest(data, d, "runner_pg17/manifest.json")),
+    ("GitHub runner, PostgreSQL 17: anomaly matrix", "runner_pg17/anomaly_matrix.json",
+     lambda data, d: matrix(data, d, "runner_pg17/anomaly_matrix.json")),
+    ("GitHub runner, PostgreSQL 17: stress harness (shared runner, one run, not production)",
+     "runner_pg17/stress/meta.json", lambda data, d: stress_run(data, "runner_pg17/stress")),
+    ("GitHub runner, PostgreSQL 17: benchmarks (shared runner, one run, not production)", "runner_pg17",
+     lambda data, d: bench(data / "runner_pg17", d, "runner_pg17/")),
     ("Operations", "ops", operations),
 )
 
