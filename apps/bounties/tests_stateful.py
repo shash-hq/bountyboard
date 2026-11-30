@@ -8,7 +8,13 @@ Actors are chosen at random too, so permission and transition refusals are exerc
 is covered by the race tests. I7 is checked as: each move a rule makes leaves exactly one
 notification row for it.
 """
+import functools
+import json
+import os
+import time
+from collections import Counter
 from datetime import timedelta
+from pathlib import Path
 
 from django.db import transaction
 from django.test import TestCase
@@ -44,12 +50,35 @@ picks = st.integers(0, 10**6)  # index into whatever rows exist at that step
 usually_the_owner = st.sampled_from([True, True, True, False])
 
 
+# CI's profile is the default. BB_HYPOTHESIS_PROFILE=report is the long run behind the report's numbers.
+PROFILES = {"ci": (100, 40), "report": (2000, 50)}  # (histories, maximum steps)
+
+
+def counted(rule_function):
+    """Count each call of a rule, so a report can say what the run really did."""
+
+    @functools.wraps(rule_function)
+    def wrapper(self, *args, **kwargs):
+        self.running = rule_function.__name__
+        self.stats["rules"][self.running] += 1
+        return rule_function(self, *args, **kwargs)
+
+    return wrapper
+
+
+def new_stats():
+    return {"histories": 0, "invariant_checks": 0, "rules": Counter(), "service_calls": Counter(), "refused": Counter()}
+
+
 class Lifecycle(RuleBasedStateMachine):
     moved: set = set()  # moves the rules made across all examples, so the test cannot pass by doing nothing
     edits: set = set()  # (had claims, was accepted) for every edit tried
+    stats: dict = new_stats()
+    running = ""
 
     def __init__(self):
         super().__init__()
+        self.stats["histories"] += 1
         self.atomic = transaction.atomic()
         self.atomic.__enter__()
         # Users 0-2 are campus-verified, user 3 is only email-verified.
@@ -83,9 +112,11 @@ class Lifecycle(RuleBasedStateMachine):
         self.atomic.__exit__(None, None, None)
 
     def attempt(self, fn, *args, **kwargs):
+        self.stats["service_calls"][self.running] += 1
         try:
             return fn(*args, **kwargs)
         except DomainError:
+            self.stats["refused"][self.running] += 1
             return None
 
     def pick(self, model, index, prefer=None):
@@ -97,6 +128,7 @@ class Lifecycle(RuleBasedStateMachine):
         return rows[index % len(rows)] if rows else None
 
     @rule(who=people)
+    @counted
     def post(self, who):
         user = self.users[who]
         created = self.attempt(
@@ -119,6 +151,7 @@ class Lifecycle(RuleBasedStateMachine):
         days=st.sampled_from([-1, 0, 1]),
         retitle=st.booleans(),
     )
+    @counted
     def edit(self, which, owner, who, reward, days, retitle):
         """An edit may never worsen the terms for people who have already pitched."""
         if not (bounty := self.pick(Bounty, which, BountyStatus.OPEN)):
@@ -144,11 +177,13 @@ class Lifecycle(RuleBasedStateMachine):
         self.edits.add((pitched, bool(done)))
 
     @rule(which=picks, who=people)
+    @counted
     def pitch(self, which, who):
         if bounty := self.pick(Bounty, which, BountyStatus.OPEN):
             self.attempt(services.create_claim, bounty.pk, self.users[who], "m" * 12)
 
     @rule(which=picks, owner=usually_the_owner, who=people)
+    @counted
     def accept(self, which, owner, who):
         if claim := self.pick(Claim, which, ClaimStatus.PENDING):
             actor = claim.bounty.poster if owner else self.users[who]
@@ -157,26 +192,31 @@ class Lifecycle(RuleBasedStateMachine):
                 assert is_campus_verified(claim.bounty.poster) and is_campus_verified(claim.claimant)
 
     @rule(which=picks, owner=usually_the_owner, who=people)
+    @counted
     def reject(self, which, owner, who):
         if claim := self.pick(Claim, which, ClaimStatus.PENDING):
             self.attempt(services.reject_claim, claim.pk, claim.bounty.poster if owner else self.users[who])
 
     @rule(which=picks, owner=usually_the_owner, who=people)
+    @counted
     def withdraw(self, which, owner, who):
         if claim := self.pick(Claim, which, ClaimStatus.PENDING):
             self.attempt(services.withdraw_claim, claim.pk, claim.claimant if owner else self.users[who])
 
     @rule(which=picks, owner=usually_the_owner, who=people)
+    @counted
     def cancel(self, which, owner, who):
         if bounty := self.pick(Bounty, which, BountyStatus.OPEN):
             self.attempt(services.cancel_bounty, bounty.pk, bounty.poster if owner else self.users[who])
 
     @rule(which=picks, owner=usually_the_owner, who=people)
+    @counted
     def done(self, which, owner, who):
         if bounty := self.pick(Bounty, which, BountyStatus.CLAIMED):
             self.attempt(services.mark_bounty_done, bounty.pk, bounty.poster if owner else self.users[who])
 
     @rule(who=people)
+    @counted
     def lapse_or_renew_verification(self, who):
         user = self.users[who]
         if is_campus_verified(user):
@@ -185,12 +225,14 @@ class Lifecycle(RuleBasedStateMachine):
             campus_verify(user)
 
     @rule(which=picks)
+    @counted
     def expire(self, which):
         if bounty := self.pick(Bounty, which, BountyStatus.OPEN):
             # A clock past every deadline in this test, instead of editing the row.
             self.attempt(services.expire_bounty, bounty.pk, timezone.now() + timedelta(days=3))
 
     @rule()
+    @counted
     def renew_lapsed_verifications(self):
         """Lapses and revocations pile up; without this, long runs have nobody left who can accept."""
         for user in self.users[:3]:
@@ -198,6 +240,7 @@ class Lifecycle(RuleBasedStateMachine):
                 campus_verify(user)
 
     @rule(which=picks, of_poster=st.booleans(), reason=st.sampled_from(moderation.MODERATOR_REASONS))
+    @counted
     def revoke_a_party(self, which, of_poster, reason):
         """Aimed at parties of claimed bounties: revoking at random starves acceptance entirely."""
         claimed = list(Bounty.objects.filter(status=BountyStatus.CLAIMED).order_by("pk"))
@@ -207,6 +250,7 @@ class Lifecycle(RuleBasedStateMachine):
             self.attempt(moderation.revoke_verification, self.moderator.pk, party.pk, reason)
 
     @rule(which=picks, of_poster=st.booleans(), reason=st.sampled_from(moderation.MODERATOR_REASONS))
+    @counted
     def revoke_then_counterparty_cancels(self, which, of_poster, reason):
         """The two steps in order. Left to chance they rarely line up, and the cancel path goes untested."""
         claimed = list(Bounty.objects.filter(status=BountyStatus.CLAIMED).order_by("pk"))
@@ -218,6 +262,7 @@ class Lifecycle(RuleBasedStateMachine):
             self.attempt(services.cancel_after_counterparty_revocation, bounty.pk, other)
 
     @rule(which=picks, by_poster=st.booleans())
+    @counted
     def cancel_after_revocation(self, which, by_poster):
         if bounty := self.pick(Bounty, which, BountyStatus.CLAIMED):
             claim = bounty.accepted_claim
@@ -228,6 +273,7 @@ class Lifecycle(RuleBasedStateMachine):
     def the_database_invariants_hold(self):
         """I1-I4, I6, I8, I9 and what the notification rows record for I5 and I7: the same checker that
         runs against a live database (apps/bounties/invariants.py)."""
+        self.stats["invariant_checks"] += 1
         violations = invariants.check(viewers=[*self.users, self.moderator])
         assert not violations, [str(v) for v in violations]
 
@@ -281,11 +327,15 @@ class LifecycleInvariantTests(TestCase):
     def test_invariants_hold_over_random_sequences(self):
         Lifecycle.moved = set()
         Lifecycle.edits = set()
+        Lifecycle.stats = new_stats()
+        profile = os.environ.get("BB_HYPOTHESIS_PROFILE", "ci")
+        histories, steps = PROFILES[profile]
+        started = time.monotonic()
         run_state_machine_as_test(
             Lifecycle,
             settings=settings(
-                max_examples=100,
-                stateful_step_count=40,
+                max_examples=histories,
+                stateful_step_count=steps,
                 deadline=None,
                 derandomize=True,  # same sequences every run, so CI cannot flake
                 database=None,
@@ -297,3 +347,19 @@ class LifecycleInvariantTests(TestCase):
         self.assertEqual(expected - Lifecycle.moved, set(), "some transitions were never exercised")
         both = {(pitched, accepted) for pitched in (False, True) for accepted in (False, True)}
         self.assertEqual(both - Lifecycle.edits, set(), "some kinds of edit were never exercised")
+        if path := os.environ.get("BB_STATEFUL_JSON"):
+            self.write_report(Path(path), profile, histories, steps, time.monotonic() - started)
+
+    def write_report(self, path, profile, histories, steps, seconds):
+        stats = Lifecycle.stats
+        path.write_text(json.dumps({
+            "profile": profile, "derandomized": True, "max_histories": histories, "max_steps": steps,
+            "histories_run": stats["histories"], "steps_run": sum(stats["rules"].values()),
+            "invariant_checks": stats["invariant_checks"], "seconds": round(seconds, 1),
+            "rules": {
+                name: {"calls": calls, "service_calls": stats["service_calls"][name], "refused": stats["refused"][name]}
+                for name, calls in sorted(stats["rules"].items())
+            },
+            "transitions_covered": sorted(f"{model} {a} -> {b}" for model, a, b in Lifecycle.moved),
+            "edit_cases_covered": sorted(f"had_claims={had} accepted={ok}" for had, ok in Lifecycle.edits),
+        }, indent=2) + "\n")

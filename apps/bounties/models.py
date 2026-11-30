@@ -127,11 +127,14 @@ class Bounty(models.Model):
         if self.deadline and self.pk is None and self.status == BountyStatus.OPEN and self.deadline <= timezone.now():
             raise ValidationError({"deadline": "Deadline must be in the future."})
 
-    def save(self, *args, **kwargs):
+    def save(self, *args, validate=True, **kwargs):
+        """``validate=False`` skips full_clean(), whose checks are queries. Only for a write that
+        changes no user input on a row just read under its lock; database constraints still apply."""
         if not self.slug:
             base_slug = slugify(self.title)[:80] or "bounty"
             self.slug = base_slug
-        self.full_clean()
+        if validate:
+            self.full_clean()
         super().save(*args, **kwargs)
 
     def get_absolute_url(self) -> str:

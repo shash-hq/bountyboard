@@ -169,6 +169,13 @@ run, `ALLOW_SQLITE=1 make test` skips the PostgreSQL-only tests (`make mutation`
 need PostgreSQL). Coverage is branch coverage of `apps/` and `config/`, without tests and their
 helpers, migrations, the settings modules and the WSGI/ASGI entry points.
 
+`make report-data` regenerates the test, experiment and benchmark figures (not the operational ones,
+which come from the deployed instance) into `docs/report/data/` and writes
+`numbers.md` there (`QUICK=1` is a smoke run that writes to `.report-data-quick/` and leaves the committed figures
+alone). The
+[report-data workflow](https://github.com/shash-hq/bountyboard/actions/workflows/report-data.yml) does
+the same on a GitHub runner.
+
 [CI](https://github.com/shash-hq/bountyboard/actions/workflows/ci.yml) runs the suite, the coverage gate and the mutation check.
 
 ---

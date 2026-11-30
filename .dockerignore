@@ -1,4 +1,5 @@
-.git
+.report-data-quick
+.git/config
 .venv
 venv
 **/__pycache__

@@ -2,7 +2,7 @@
 PYTHON ?= python
 SETTINGS = --settings=config.settings.test
 
-.PHONY: install lock test coverage stress mutation bench anomaly-matrix repro-before require-postgres up down
+.PHONY: install lock test coverage stress mutation bench anomaly-matrix repro-before report-data require-postgres up down
 
 install:
 	$(PYTHON) -m pip install --require-hashes -r requirements-dev.lock
@@ -45,6 +45,10 @@ anomaly-matrix: require-postgres
 # The audit's findings, reproduced on the commit it audited. Installs into a temporary virtualenv.
 repro-before: require-postgres
 	$(PYTHON) scripts/repro_before.py
+
+# Regenerate every number the report uses (about an hour). QUICK=1 is a smoke run that writes elsewhere.
+report-data: require-postgres
+	$(PYTHON) scripts/report_data.py $(if $(filter 1,$(QUICK)),--quick)
 
 # The app and its PostgreSQL in containers. Tests: docker compose run --rm app make test
 up:
