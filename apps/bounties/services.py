@@ -439,8 +439,7 @@ def expire_bounty(bounty_id: int, now=None) -> bool:
         if bounty.status != BountyStatus.OPEN or bounty.deadline > now:
             return False
         pending = list(
-            Claim.objects.select_for_update(of=("self",))
-            .filter(bounty=bounty, status=ClaimStatus.PENDING).order_by("id")
+            Claim.objects.select_for_update().filter(bounty=bounty, status=ClaimStatus.PENDING).order_by("id")
         )
         bounty.status = BountyStatus.EXPIRED
         # Status only, on the row just locked and re-read: the check constraint is what guards it.

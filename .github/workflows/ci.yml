@@ -103,6 +103,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0 # the image carries the history: repro-before and the audit line check need it
 
     - name: Test suite in the container
       run: docker compose run --rm app make test
