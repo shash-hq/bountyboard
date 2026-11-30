@@ -56,10 +56,20 @@ class MeasureAgainstALiveServerTests(LiveServerTestCase):
                 self.assertEqual(numbers["requests"], 2)
                 self.assertEqual(set(numbers), {"requests", "ttfb_ms", "total_ms", "server_ms"})
 
-    def test_a_cold_run_says_whether_the_process_was_really_new(self):
-        report = json.loads(self.run_script("--expect-cold"))["cold"]
-        self.assertIn(report["was_cold"], (True, False))
+    def test_a_cold_run_on_a_new_process_is_written(self):
+        with mock.patch.object(measure_instance, "COLD_UPTIME_SECONDS", 10**9):
+            report = json.loads(self.run_script("--expect-cold"))["cold"]
+        self.assertIs(report["was_cold"], True)
         self.assertIn("ttfb_ms", report)
+
+    def test_a_run_on_a_warm_process_writes_nothing(self):
+        with mock.patch.object(measure_instance, "COLD_UPTIME_SECONDS", 0), self.assertRaisesRegex(SystemExit, "nothing written"):
+            self.run_script("--expect-cold")
+
+    def test_nonsense_arguments_are_refused(self):
+        for bad in (["--requests", "0"], ["--logins", "0"], ["--pause", "-1"], ["--location", " "]):
+            with self.subTest(args=bad), mock.patch("sys.stderr"), self.assertRaises(SystemExit):
+                self.run_script(*bad)
 
     def test_a_wrong_password_stops_the_run(self):
         create_verified_user("meter", "meter@example.org", "a different password 123")

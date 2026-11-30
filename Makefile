@@ -52,6 +52,7 @@ report-data: require-postgres
 
 # Time a deployed instance. COLD=1 times only the first request after it slept.
 measure:
+	$(if $(filter-out 0 1,$(COLD)),$(error COLD must be 0 or 1))
 	$(PYTHON) scripts/measure_instance.py --url "$(URL)" --location "$(LOCATION)" --network "$(NETWORK)" \
 	  $(if $(filter 1,$(COLD)),--expect-cold)
 

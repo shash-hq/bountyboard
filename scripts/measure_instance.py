@@ -9,7 +9,7 @@ SERVER_TIMING=1, "server" is the time it reports having spent, which separates i
 
 Credentials come from the environment and are never written. Output: docs/report/data/instance/<date>.json
 (a cold measurement and a warm one on the same day share the file). Nothing here changes data except
-logging the measurement account in.
+logging the measurement account in. Unset SERVER_TIMING when done: it shows timings and uptime to anyone.
 """
 import argparse
 import json
@@ -151,6 +151,10 @@ def main():
     parser.add_argument("--pause", type=float, default=2.0, help="seconds between logins")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if not args.location.strip():
+        parser.error("--location must say where this runs")
+    if args.requests < 1 or args.logins < 1 or args.pause < 0:
+        parser.error("--requests and --logins must be at least 1, --pause not negative")
     if not args.url.startswith("https://") and urllib.parse.urlsplit(args.url).hostname not in ("localhost", "127.0.0.1"):
         sys.exit("The URL must be https: a password is sent to it.")
     session = Session(args.url)
@@ -162,9 +166,11 @@ def main():
         "client_location": args.location, "client_network": args.network,
     }
     if args.expect_cold:
-        report["cold"] = {**context, **cold(session)}
-        if report["cold"]["was_cold"] is False:
-            print("WARNING: the process had been up for a while, so this was not a cold start.")
+        result = cold(session)
+        if result["was_cold"] is False:
+            # Writing it would replace a real cold measurement made earlier the same day.
+            sys.exit("The process had been up for a while: not a cold start, nothing written. Wait longer.")
+        report["cold"] = {**context, **result}
     else:
         username, password = os.environ.get("MEASURE_USERNAME"), os.environ.get("MEASURE_PASSWORD")
         if not (username and password):
