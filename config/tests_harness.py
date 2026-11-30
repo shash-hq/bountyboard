@@ -5,8 +5,10 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
-from django.test import SimpleTestCase
+from django.db import connection
+from django.test import SimpleTestCase, TestCase
 
+from apps.accounts.testing import requires_postgres
 from scripts import stress
 from scripts.anomaly_matrix import EXPECTED, parse_expected
 from scripts.harness import common, matrix_child, stress_run
@@ -149,3 +151,17 @@ class StressSummaryTests(SimpleTestCase):
             seeds.setdefault((run["processes"], run["hot_bounties"], run["repetition"]), set()).add(run["seed"])
         self.assertTrue(all(len(seen) == 1 for seen in seeds.values()))
         self.assertGreaterEqual(grid["repetitions"], 5)
+
+
+@requires_postgres("reads a PostgreSQL setting")
+class AtLevelTests(TestCase):
+    def default_level(self):
+        with connection.cursor() as cursor:
+            cursor.execute("SHOW default_transaction_isolation")
+            return cursor.fetchone()[0]
+
+    def test_application_calls_get_the_level_and_the_harness_gets_read_committed_back(self):
+        with self.assertRaises(RuntimeError), stress_run.at_level("serializable"):
+            self.assertEqual(self.default_level(), "serializable")
+            raise RuntimeError("a failing call must not leave the level raised")
+        self.assertEqual(self.default_level(), "read committed")

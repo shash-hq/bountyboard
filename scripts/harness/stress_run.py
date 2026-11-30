@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from datetime import timedelta
 from pathlib import Path
 
@@ -28,6 +29,35 @@ def setup_django():
     import django
 
     django.setup()
+
+
+@contextmanager
+def at_level(level):
+    """Run the application's code with ``level`` for every statement, inside a transaction or not.
+
+    Django's isolation_level option covers only transactions, and some services write in autocommit
+    (hide_bounty); under SERIALIZABLE one such write at READ COMMITTED voids the guarantee (see
+    docs/report/data/ssi_autocommit.json). The session default is raised only around application
+    calls: the harness's own queries for choosing a target stay at READ COMMITTED, so they add no
+    conflicts of their own.
+    """
+    from django.db import connection
+
+    def default(value):
+        with connection.cursor() as cursor:
+            cursor.execute(f"SET default_transaction_isolation = '{value}'")
+
+    default(level)
+    try:
+        yield
+    finally:
+        default("read committed")
+
+
+def level_of(config):
+    from scripts.harness import common
+
+    return common.CONFIGS[config][0].replace("_", " ").lower()
 
 
 # --- seeding ------------------------------------------------------------------------------------------
@@ -226,6 +256,11 @@ def work(index, params, barrier, path):
     worker = Worker(params, rng)
     connection.ensure_connection()
     retry = common.CONFIGS[params["config"]][2]
+    level = level_of(params["config"])
+    with at_level(level), connection.cursor() as cursor:
+        cursor.execute("SHOW transaction_isolation")  # an autocommit statement, as hide_bounty's save is
+        if (seen := cursor.fetchone()[0]) != level:
+            sys.exit(f"autocommit statements run at {seen}, not {level}")
     records, skipped = [], 0
     barrier.wait(START_TIMEOUT)
     start = time.monotonic()
@@ -239,9 +274,10 @@ def work(index, params, barrier, path):
             skipped += 1
             continue
         name, bounty, claim, call = operation
-        began = time.monotonic()
-        outcome, attempts, detail = attempt(name, call, retry)
-        latency = round((time.monotonic() - began) * 1000, 2)
+        with at_level(level):
+            began = time.monotonic()
+            outcome, attempts, detail = attempt(name, call, retry)
+            latency = round((time.monotonic() - began) * 1000, 2)
         records.append((round((began - start) * 1000), index, name, outcome, attempts, latency, bounty, claim, detail))
     connections.close_all()
     Path(path).write_text(json.dumps({"records": records, "skipped": skipped}))
@@ -271,10 +307,12 @@ def sweep(index, params, barrier, path):
     services.logger.propagate = False
     connection.ensure_connection()
     records = []
+    level = level_of(params["config"])
     barrier.wait(START_TIMEOUT)
     start = time.monotonic()
     while (now := time.monotonic()) - start < params["duration_seconds"]:
-        closed = services.sweep_expired()
+        with at_level(level):  # its listing query runs outside a transaction too
+            closed = services.sweep_expired()
         latency = round((time.monotonic() - now) * 1000, 2)
         if closed:
             records.append((round((now - start) * 1000), index, "sweep", "ok", 1, latency, None, None, str(closed)))
@@ -323,7 +361,7 @@ def main():
     with transaction.atomic(), connection.cursor() as cursor:
         cursor.execute("SHOW transaction_isolation")
         isolation = cursor.fetchone()[0]
-    wanted = common.CONFIGS[params["config"]][0].replace("_", " ").lower()
+    wanted = level_of(params["config"])
     if isolation != wanted:
         sys.exit(f"{params['config']} should run at {wanted}, but transactions are {isolation}")
     seed(params)
