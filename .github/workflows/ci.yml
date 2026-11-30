@@ -141,12 +141,7 @@ jobs:
           | /usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -v ON_ERROR_STOP=1
     - name: The role can read every table and write none
       run: |
-        problems=$(/usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
-          select tablename || ': wrong privileges' from pg_tables where schemaname = 'public' and (
-            not has_table_privilege('backup_reader', format('public.%I', tablename), 'SELECT')
-            or has_table_privilege('backup_reader', format('public.%I', tablename), 'INSERT, UPDATE, DELETE, TRUNCATE'))
-          union all
-          select 'schema public: may create' where has_schema_privilege('backup_reader', 'public', 'CREATE')")
+        problems=$(/usr/lib/postgresql/17/bin/psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -Atf scripts/backup_role_check.sql)
         if [ -n "$problems" ]; then echo "::error::$problems"; exit 1; fi
 
     - name: Back up and restore
