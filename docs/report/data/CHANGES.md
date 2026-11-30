@@ -35,6 +35,11 @@ Found in review after both complete runs, with no change to any run:
   therefore visits states that take an extra step in production. The anomaly matrix is
 not affected: none of its scenarios writes outside a transaction.
 
+`make report-data` later regenerated `stress/` with the same grid, seeds and harness behaviour, at
+the commit in `manifest.json`; the earlier second run is in the git history. Two things differ from it:
+the operation-log check now counts `done` with `cancel_after_revocation` (so the undercount above
+applies to `stress_first_run/` only), and the application's expiry sweep makes fewer queries per bounty.
+
 ## Anomaly matrix
 
 - 2026-11-29: the `isolation` field recorded `read committed` for every configuration. It was read

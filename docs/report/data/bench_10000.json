@@ -1,0 +1,86 @@
+{
+  "generated_at": "2026-11-30T15:59:43+00:00",
+  "git_sha": "7d494df6ab209a99ce057c02c762b0ea6576aad8",
+  "git_dirty": false,
+  "machine": {
+    "cpu": "Apple M1",
+    "cores": 8,
+    "ram_gib": 8.0,
+    "os": "Darwin 25.5.0 arm64",
+    "python": "3.13.9"
+  },
+  "postgres_version_num": 160016,
+  "bounties": 10000,
+  "repeat": 20,
+  "results": [
+    {
+      "path": "check_password (pbkdf2_sha256, 1000000 iterations)",
+      "median_ms": 120.0,
+      "p95_ms": 124.7,
+      "queries": 0
+    },
+    {
+      "path": "board, newest",
+      "median_ms": 33.9,
+      "p95_ms": 53.7,
+      "queries": 6
+    },
+    {
+      "path": "board, deadline soon",
+      "median_ms": 36.2,
+      "p95_ms": 37.3,
+      "queries": 6
+    },
+    {
+      "path": "board, open tab",
+      "median_ms": 30.1,
+      "p95_ms": 32.6,
+      "queries": 6
+    },
+    {
+      "path": "board, search",
+      "median_ms": 26.2,
+      "p95_ms": 27.6,
+      "queries": 6
+    },
+    {
+      "path": "board, last page",
+      "median_ms": 29.6,
+      "p95_ms": 35.5,
+      "queries": 6
+    },
+    {
+      "path": "detail as poster, 2 claims",
+      "median_ms": 5.5,
+      "p95_ms": 6.0,
+      "queries": 12
+    },
+    {
+      "path": "detail as poster, 20 claims",
+      "median_ms": 7.0,
+      "p95_ms": 7.4,
+      "queries": 12
+    },
+    {
+      "path": "my page",
+      "median_ms": 50.5,
+      "p95_ms": 53.0,
+      "queries": 13
+    },
+    {
+      "path": "accept_claim, with its on-commit email",
+      "median_ms": 10.9,
+      "p95_ms": 12.9,
+      "queries": 36
+    },
+    {
+      "path": "sweep_expired, one pass closing 50 of 2525 overdue",
+      "median_ms": 69.9,
+      "p95_ms": 69.9,
+      "queries": 301,
+      "key": "sweep_expired",
+      "closed": 50,
+      "overdue": 2525
+    }
+  ]
+}
