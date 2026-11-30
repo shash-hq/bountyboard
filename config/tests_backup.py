@@ -15,7 +15,8 @@ class PruneTests(SimpleTestCase):
         self.assertEqual(sorted(to_delete(self.tags(16))), self.tags(2))
 
     def test_other_releases_are_left_alone(self):
-        self.assertEqual(to_delete(["v1.0", *self.tags(15)]), self.tags(1))
+        # A hand-made tag neither takes a retention slot nor gets deleted.
+        self.assertEqual(to_delete(["v1.0", "backup-manual", "backup-zzz", *self.tags(15)]), self.tags(1))
 
 
 class RestoreTargetTests(SimpleTestCase):
@@ -27,6 +28,8 @@ class RestoreTargetTests(SimpleTestCase):
             "postgres://u:p@aws-0-x.pooler.supabase.com:5432/postgres",
             "postgres://localhost/postgres?host=db.example.com",
             "postgres://localhost/postgres?hostaddr=203.0.113.5",
+            "host=db.example.com dbname=postgres",
+            "dbname=postgres",
         ):
             with self.subTest(url=url), self.assertRaises(SystemExit):
                 require_local(url)
