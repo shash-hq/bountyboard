@@ -25,3 +25,7 @@ class NumbersTests(SimpleTestCase):
             part.split("\n")[0] for part in report_numbers.render().split("\n## ")[1:] if "Not generated yet." in part
         ]
         self.assertLessEqual(set(missing), {"Operations"})
+        # Benchmarks are a set of files, so their absence leaves an empty section, not the placeholder.
+        text = report_numbers.render()
+        for size in ("1000", "10000"):
+            self.assertRegex(text, rf"### {size} bounties, current\nSource: `bench_{size}\.json`")
