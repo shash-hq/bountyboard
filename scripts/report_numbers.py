@@ -228,7 +228,11 @@ def bench(data, directory, prefix=""):
 
 
 def operations(data, directory):
-    for path in sorted((data / "ops").rglob("*.json")):
+    # ops/: scheduler, backups, email. instance/: timings of the deployed instance.
+    found = sorted([*(data / "ops").rglob("*.json"), *(data / "instance").glob("*.json")])
+    if not found:
+        yield "Not generated yet."
+    for path in found:
         name = path.relative_to(data)
         yield f"### {name}"
         yield "```json"
@@ -260,7 +264,7 @@ SECTIONS = (
      "runner_pg17/stress/meta.json", lambda data, d: stress_run(data, "runner_pg17/stress")),
     ("GitHub runner, PostgreSQL 17: benchmarks (shared runner, one run, not production)", "runner_pg17",
      lambda data, d: bench(data / "runner_pg17", d, "runner_pg17/")),
-    ("Operations", "ops", operations),
+    ("Operations", ".", operations),
 )
 
 

@@ -116,6 +116,10 @@ MIDDLEWARE = [
     "django_ratelimit.middleware.RatelimitMiddleware",
 ]
 
+# Off unless a deployment is being measured: adds a Server-Timing header (config/middleware.py).
+if env.bool("SERVER_TIMING", default=False):
+    MIDDLEWARE.insert(0, "config.middleware.ServerTimingMiddleware")
+
 ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
