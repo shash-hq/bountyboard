@@ -16,7 +16,7 @@ CONFIG_ORDER = ["rc_locks", "rc_nolocks", "rr_nolocks", "ser_nolocks"]
 
 
 def load(path):
-    return json.loads(path.read_text()) if path.exists() else None
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
 def table(headers, rows):
@@ -218,7 +218,9 @@ def bench(data, directory):
         label = "before the sweep change" if "before" in path.stem else "current"
         yield f"### {d['bounties']} bounties, {label}"
         yield source(path.name, d)
-        yield f"{d['machine']['cpu']}, PostgreSQL {d['postgres_version_num']}, {d['repeat']} runs per path."
+        major, minor = divmod(d["postgres_version_num"], 10000)
+        yield (f"{d['machine']['cpu']}, PostgreSQL {major}.{minor}, {d['repeat']} runs per path, except the sweep: "
+               "one pass.")
         yield ""
         yield from table(["path", "median ms", "p95 ms", "queries"],
                          [[r["path"], r["median_ms"], r["p95_ms"], r["queries"]] for r in d["results"]])
@@ -272,5 +274,5 @@ def render(data=DATA):
 
 if __name__ == "__main__":
     directory = Path(sys.argv[1]) if len(sys.argv) > 1 else DATA
-    (directory / "numbers.md").write_text(render(directory))
+    (directory / "numbers.md").write_text(render(directory), encoding="utf-8")
     print(f"Wrote {directory / 'numbers.md'}")

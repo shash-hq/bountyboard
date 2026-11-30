@@ -48,7 +48,7 @@ repro-before: require-postgres
 
 # Regenerate every number the report uses (about an hour). QUICK=1 is a smoke run that writes elsewhere.
 report-data: require-postgres
-	$(PYTHON) scripts/report_data.py $(if $(QUICK),--quick)
+	$(PYTHON) scripts/report_data.py $(if $(filter 1,$(QUICK)),--quick)
 
 # The app and its PostgreSQL in containers. Tests: docker compose run --rm app make test
 up:

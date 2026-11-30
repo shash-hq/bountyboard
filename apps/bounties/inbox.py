@@ -47,6 +47,7 @@ def notify_all(rows, now=None):
     if not transaction.get_connection().in_atomic_block:
         raise RuntimeError("notify_all() must be called inside transaction.atomic()")
     now = now or timezone.now()
+    rows = list(rows)  # read twice below
     for row in rows:
         row.created_at = now
     Notification.objects.bulk_create(rows, ignore_conflicts=True)
