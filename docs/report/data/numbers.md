@@ -1523,7 +1523,7 @@ Audited commit `a514467`.
 
 ### 1000 bounties, current
 Source: `bench_1000.json`, commit `7d494df`.
-Apple M1, PostgreSQL 160016, 20 runs per path.
+Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 
 | path | median ms | p95 ms | queries |
 |---|---|---|---|
@@ -1541,7 +1541,7 @@ Apple M1, PostgreSQL 160016, 20 runs per path.
 
 ### 10000 bounties, current
 Source: `bench_10000.json`, commit `7d494df`.
-Apple M1, PostgreSQL 160016, 20 runs per path.
+Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 
 | path | median ms | p95 ms | queries |
 |---|---|---|---|
@@ -1559,7 +1559,7 @@ Apple M1, PostgreSQL 160016, 20 runs per path.
 
 ### 1000 bounties, before the sweep change
 Source: `bench_before_sweep_change_1000.json`, commit `e94ca76`.
-Apple M1, PostgreSQL 160016, 20 runs per path.
+Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 
 | path | median ms | p95 ms | queries |
 |---|---|---|---|
@@ -1577,7 +1577,7 @@ Apple M1, PostgreSQL 160016, 20 runs per path.
 
 ### 10000 bounties, before the sweep change
 Source: `bench_before_sweep_change_10000.json`, commit `e94ca76`.
-Apple M1, PostgreSQL 160016, 20 runs per path.
+Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 
 | path | median ms | p95 ms | queries |
 |---|---|---|---|

@@ -30,7 +30,7 @@ BENCH_SIZES = {False: (1000, 10000), True: (200,)}
 QUICK_MUTATIONS = ["bounty row lock", "I1 unique index", "contact only between the two parties", "login failure limit"]
 COVERAGE_SCOPE = (
     "Branch coverage of apps/ and config/, without tests and their helpers, migrations, the settings modules "
-    "and the WSGI/ASGI entry points (.coveragerc)."
+    "and the WSGI/ASGI entry points (.coveragerc). Per-file figures are lines and branches together."
 )
 
 
@@ -118,6 +118,13 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def postgres_version():
+    import psycopg
+
+    with psycopg.connect(os.environ["DATABASE_URL"]) as connection:
+        return connection.execute("SHOW server_version").fetchone()[0]
+
+
 def versions():
     names = ("django", "psycopg", "hypothesis", "coverage", "django-ratelimit")
     return {name: metadata.version(name) for name in names}
@@ -137,10 +144,9 @@ def main():
 
     manifest = {
         "started_at": now(), **state, "quick": args.quick, "machine": common.machine(), "versions": versions(),
+        "postgres": postgres_version(),
         "power_source_at_start": stress_module_power(), "steps": {},
     }
-    # The tests include "numbers.md is what the data generates": start from a consistent pair.
-    (out / "numbers.md").write_text(report_numbers.render(out))
     with tempfile.TemporaryDirectory() as work:
         for step in STEPS:
             if args.only and step.__name__ not in args.only:
@@ -152,7 +158,7 @@ def main():
     manifest["finished_at"] = now()
     manifest["power_source_at_end"] = stress_module_power()
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    (out / "numbers.md").write_text(report_numbers.render(out))
+    (out / "numbers.md").write_text(report_numbers.render(out), encoding="utf-8")
 
     failed = [name for name, step in manifest["steps"].items() if step["exit_code"]]
     print(f"\nWrote {out}")
