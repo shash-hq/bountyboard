@@ -10,6 +10,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts.testing import freeze_rate_limit_window
 from .services import InvalidToken, confirm_email, peek_confirmation, send_verification_email
 from .tests_ratelimits import limits
 
@@ -134,6 +135,7 @@ class ConfirmPageTests(TestCase):
     password, then the victim receives the unsolicited link."""
 
     def setUp(self):
+        freeze_rate_limit_window(self)
         cache.clear()
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(reverse("accounts:signup"), {
