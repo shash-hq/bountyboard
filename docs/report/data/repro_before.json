@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-30T10:21:56+00:00",
-  "git_sha": "88a73fbadcd6fcdc62d9da059c8f313067eafb6f",
+  "generated_at": "2026-11-30T10:32:29+00:00",
+  "git_sha": "85f635b185d1a890b36979c4149bf74ea63924b0",
   "git_dirty": false,
   "audited_commit": "a5144676a721f02fb5e576ed24bedd548c7e6289",
   "machine": {
@@ -62,7 +62,8 @@
       "locks_removed": 2,
       "passed_with_them_removed": true,
       "teardown_could_not_drop_database": true,
-      "exit_code_unmodified": 1
+      "exit_code_unmodified": 1,
+      "exit_code_with_them_removed": 1
     }
   },
   "deploy_check_without_secret_key": {
@@ -83,12 +84,12 @@
   "coverage_omit_for_app_only": "*/tests*.py,*/migrations/*,manage.py,config/*",
   "suite_default_hasher": {
     "tests": 51,
-    "seconds": 16.217,
+    "seconds": 16.065,
     "passed": true
   },
   "suite_md5_hasher": {
     "tests": 51,
-    "seconds": 1.686,
+    "seconds": 1.696,
     "passed": true
   },
   "same_mutations_on_current_tree": {
