@@ -38,7 +38,7 @@ The workflow fails until all four are set, and refuses a repository that is not 
 A backup that has never been restored is a guess. On your machine, with the newest asset downloaded:
 
 ```bash
-PG_BIN=/opt/homebrew/opt/postgresql@17/bin \
+PG_BIN=$(brew --prefix postgresql@17)/bin \
 RESTORE_SERVER_URL=postgres://localhost:5432/postgres \
 scripts/restore_drill.sh bountyboard-<time>.dump.age bountyboard-age.key
 ```
