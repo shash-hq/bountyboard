@@ -35,4 +35,5 @@ htmlcov/
 # Debug toolbar / logs
 *.log
 CLAUDE.local.md
+.report-data-quick/
 .claude/settings.local.json

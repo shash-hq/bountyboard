@@ -107,6 +107,9 @@ jobs:
     - name: Test suite in the container
       run: docker compose run --rm app make test
 
+    - name: Report data, quick smoke run
+      run: docker compose run --rm app make report-data QUICK=1
+
     - name: The app starts and answers
       run: |
         make up

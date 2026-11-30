@@ -15,7 +15,7 @@ from apps.accounts.testing import requires_postgres
 from scripts.require_postgres import check
 
 ROOT = Path(__file__).resolve().parent.parent
-GUARDED_TARGETS = ("test", "coverage", "mutation", "stress", "bench", "anomaly-matrix", "repro-before")
+GUARDED_TARGETS = ("test", "coverage", "mutation", "stress", "bench", "anomaly-matrix", "repro-before", "report-data")
 
 
 class RequirePostgresScriptTests(SimpleTestCase):
