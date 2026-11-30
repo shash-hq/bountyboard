@@ -4,6 +4,8 @@ How Bounty Board keeps a small marketplace consistent when requests run concurre
 mutation names and the transition tables in this file are checked against the code by
 `config.tests_design_doc`.
 
+The reasons behind the main choices are in [docs/adr/](adr/).
+
 ## System model
 
 Students post small paid tasks (**bounties**) and other students ask to do them (**claims**). The
