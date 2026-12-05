@@ -71,8 +71,9 @@ python manage.py tick_cadence --days 3
 ## Limits and things to verify
 
 - The SQL was run against the deployed project on 30 Nov 2026, and the first `pg_cron` calls were
-  answered with `200` and recorded as `TickRun` rows. How regular it is over days has not been
-  measured yet (`tick_cadence`).
+  answered with `200` and recorded as `TickRun` rows. Over the 72 hours to 5 Dec 2026 there
+  were 432 `pg_cron` runs, none with errors, at most 600.5 s apart
+  (`docs/report/data/ops/tick_cadence.json`). One window says nothing about the longer term.
 - Free projects pause after a week of inactivity, and Supabase does not define "inactivity" or say
   whether a `pg_cron` job counts. The tick makes the app query the database from outside, which is
   the safer assumption, but check the dashboard in week two.
