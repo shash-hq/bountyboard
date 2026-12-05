@@ -20,7 +20,8 @@ so nothing depends on the sweep having run. An external scheduler calls the tick
 - A missed or late tick cannot keep an overdue bounty claimable or let a lapsed verification count.
 - The status lags the deadline until a tick runs, and notifications are late by the same amount.
 - The sweep is one transaction and one lock per bounty, so its query count grows with the number swept.
-- How regularly the scheduler runs on the deployed instance has not been measured yet.
+- The scheduler's regularity on the deployed instance was measured over one 72-hour window only
+  (`docs/report/data/ops/tick_cadence.json`, 5 Dec 2026).
 
 ## Evidence
 
