@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Open redirects, contact leaked before acceptance, races in claim acceptance and bounty creation, and admin actions that bypassed the state rules.
 - Production refuses to start with missing or unsafe settings.
+- Per-address rate limits on Render use the client's address, not the proxy's.
 
 ---
 

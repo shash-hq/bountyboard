@@ -137,8 +137,9 @@ Target: a free Render web service in Singapore with a free Supabase Postgres (al
    value is missing or unsafe (see the environment table above).
 3. Build runs `collectstatic` and `migrate`, so a failing migration fails the deploy and the
    previous version keeps serving. Gunicorn runs with 1 worker and 4 threads.
-4. `TRUSTED_PROXY_COUNT` is left unset on purpose; check the real `X-Forwarded-For` chain on the
-   live instance before setting it (rate limits see the proxy address until then).
+4. `render.yaml` sets `TRUSTED_PROXY_COUNT=3`, the `X-Forwarded-For` chain read off the live
+   Render instance. Measure again before reusing it elsewhere or putting another proxy in front
+   (launch runbook, step 5).
 
 Tests check `render.yaml` against `prod.py`; they cannot run a deploy, so verify and measure each
 new deployment by hand.
