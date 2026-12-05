@@ -11,7 +11,8 @@ cd ~/bountyboard && git switch main && git pull && source .venv/bin/activate
 Never paste a password, key or connection string into a chat, an issue or a commit. Files written under
 `docs/report/data/` hold timings and verdicts, not secrets; commit them through a pull request.
 
-Status on 5 Dec 2026: steps 1 to 3, 5 and 8 are done.
+Status on 5 Dec 2026: steps 1 to 3 and 8 are done. Step 5 is measured on the `onrender.com` address;
+its checks after the deploy, and after a domain is added, are still owed.
 
 ## 1. Production database version (done)
 
@@ -47,7 +48,7 @@ select source, count(*), max(started_at) from bounties_tickrun group by source;
 *Confirm:* Brevo shows the domain authenticated; `docs/report/data/ops/email.json` has sends with
 `"sent": true` and a placement for Gmail, Outlook and `lpu.co.in`.
 
-## 5. Proxy chain (done)
+## 5. Proxy chain
 
 1. On Render, add the environment variable `LOG_PROXY_CHAIN=1` and wait for the redeploy.
 2. From your machine: `curl -s https://<host>/healthz`
@@ -58,6 +59,10 @@ select source, count(*), max(started_at) from bounties_tickrun group by source;
 
 *Confirm:* one line with `remote_addr=` and `x_forwarded_for=`. It decides `TRUSTED_PROXY_COUNT`, which
 then goes into `render.yaml` with a test of the observed shape.
+
+After that is deployed, check that Render's environment shows `TRUSTED_PROXY_COUNT` with the value in
+`render.yaml`. Do this step again once the custom domain from step 4 serves the site: if the chain has
+a different length, the count is wrong.
 
 ## 6. Measure the instance
 
