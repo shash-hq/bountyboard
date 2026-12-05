@@ -2327,4 +2327,68 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
 
 ## Operations
 
-Not generated yet.
+### ops/tick_cadence.json
+```json
+{
+  "generated_at": "2026-12-05T16:55:06+00:00",
+  "git_sha": "9540d48b156640b76ffec80a753266fe12a35ad2",
+  "git_dirty": false,
+  "deployed_commits": [
+    "9540d48b156640b76ffec80a753266fe12a35ad2"
+  ],
+  "window_days": 3,
+  "all_sources": {
+    "runs": 438,
+    "runs_with_errors": 0,
+    "first": "2026-12-02T17:00:00.194261+00:00",
+    "last": "2026-12-05T16:50:00.207362+00:00",
+    "hours_covered": 71.83,
+    "gap_seconds": {
+      "p50": 600.0,
+      "p95": 600.3,
+      "max": 600.5
+    },
+    "duration_ms": {
+      "p50": 83,
+      "p95": 140,
+      "max": 593
+    }
+  },
+  "by_source": {
+    "github-actions": {
+      "runs": 6,
+      "runs_with_errors": 0,
+      "first": "2026-12-03T11:29:10.804496+00:00",
+      "last": "2026-12-05T13:52:48.572559+00:00",
+      "hours_covered": 50.39,
+      "gap_seconds": {
+        "p50": 32216.7,
+        "p95": 71644.5,
+        "max": 71644.5
+      },
+      "duration_ms": {
+        "p50": 62,
+        "p95": 81,
+        "max": 81
+      }
+    },
+    "pg_cron": {
+      "runs": 432,
+      "runs_with_errors": 0,
+      "first": "2026-12-02T17:00:00.194261+00:00",
+      "last": "2026-12-05T16:50:00.207362+00:00",
+      "hours_covered": 71.83,
+      "gap_seconds": {
+        "p50": 600.0,
+        "p95": 600.3,
+        "max": 600.5
+      },
+      "duration_ms": {
+        "p50": 84,
+        "p95": 140,
+        "max": 593
+      }
+    }
+  }
+}
+```
