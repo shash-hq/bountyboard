@@ -11,7 +11,8 @@ cd ~/bountyboard && git switch main && git pull && source .venv/bin/activate
 Never paste a password, key or connection string into a chat, an issue or a commit. Files written under
 `docs/report/data/` hold timings and verdicts, not secrets; commit them through a pull request.
 
-Status on 1 Dec 2026: steps 1 to 3 are done.
+Status on 5 Dec 2026: steps 1 to 3 and 8 are done. Step 5 is measured on the `onrender.com` address;
+its checks after the deploy, and after a domain is added, are still owed.
 
 ## 1. Production database version (done)
 
@@ -58,6 +59,11 @@ select source, count(*), max(started_at) from bounties_tickrun group by source;
 
 *Confirm:* one line with `remote_addr=` and `x_forwarded_for=`. It decides `TRUSTED_PROXY_COUNT`, which
 then goes into `render.yaml` with a test of the observed shape.
+
+After that is deployed, check that Render's environment shows `TRUSTED_PROXY_COUNT` with the value in
+`render.yaml`. Do this step again once the custom domain from step 4 serves the site: count the
+entries from your own address to the right end, inclusive: that number is the count. Entries left of
+your address are client-supplied and must not be counted.
 
 ## 6. Measure the instance
 
@@ -133,7 +139,7 @@ the password hasher is a decision to take, not a fix to apply.
 *Confirm:* a release in the private repository; the drill prints `restore drill: ok` and writes
 `docs/report/data/ops/restore_drill.json`.
 
-## 8. Scheduler cadence
+## 8. Scheduler cadence (done)
 
 After `pg_cron` has run for at least 72 hours (it started on 30 Nov 2026, Indian time, so from the
 morning of 3 Dec). This reads the production database and writes only a local file.
