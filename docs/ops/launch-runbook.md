@@ -11,7 +11,7 @@ cd ~/bountyboard && git switch main && git pull && source .venv/bin/activate
 Never paste a password, key or connection string into a chat, an issue or a commit. Files written under
 `docs/report/data/` hold timings and verdicts, not secrets; commit them through a pull request.
 
-Status on 1 Dec 2026: steps 1 to 3 are done.
+Status on 5 Dec 2026: steps 1 to 3, 5 and 8 are done.
 
 ## 1. Production database version (done)
 
@@ -47,7 +47,7 @@ select source, count(*), max(started_at) from bounties_tickrun group by source;
 *Confirm:* Brevo shows the domain authenticated; `docs/report/data/ops/email.json` has sends with
 `"sent": true` and a placement for Gmail, Outlook and `lpu.co.in`.
 
-## 5. Proxy chain
+## 5. Proxy chain (done)
 
 1. On Render, add the environment variable `LOG_PROXY_CHAIN=1` and wait for the redeploy.
 2. From your machine: `curl -s https://<host>/healthz`
@@ -133,7 +133,7 @@ the password hasher is a decision to take, not a fix to apply.
 *Confirm:* a release in the private repository; the drill prints `restore drill: ok` and writes
 `docs/report/data/ops/restore_drill.json`.
 
-## 8. Scheduler cadence
+## 8. Scheduler cadence (done)
 
 After `pg_cron` has run for at least 72 hours (it started on 30 Nov 2026, Indian time, so from the
 morning of 3 Dec). This reads the production database and writes only a local file.

@@ -185,6 +185,13 @@ class ClientIpTests(SimpleTestCase):
         self.assertEqual(self.ip("1.2.3.4"), "10.9.9.9")
         self.assertEqual(self.ip(None), "10.9.9.9")
 
+    @override_settings(TRUSTED_PROXY_COUNT=3)
+    def test_the_deployed_chain_yields_the_client(self):
+        # The shape read off the live instance; documentation addresses stand in for the client.
+        chain = "203.0.113.7, 172.71.124.113, 10.30.28.137"
+        self.assertEqual(self.ip(chain, remote="127.0.0.1"), "203.0.113.7")
+        self.assertEqual(self.ip(f"198.51.100.9, {chain}", remote="127.0.0.1"), "203.0.113.7")
+
     @override_settings(TRUSTED_PROXY_COUNT=1)
     def test_garbage_entry_falls_back_to_remote_addr(self):
         self.assertEqual(self.ip("not-an-ip"), "10.9.9.9")
@@ -203,6 +210,15 @@ class ProxyBucketTests(RateLimitTestBase):
             return self.login("alice", "x", ip="10.0.8.1", HTTP_X_FORWARDED_FOR=client_addr).status_code
         self.assertIn(429, [attempt("1.1.1.1") for _ in range(5)])
         self.assertNotEqual(attempt("2.2.2.2"), 429)  # a different student behind the same proxy
+
+    @limits(login_per_ip="2/h")
+    @override_settings(TRUSTED_PROXY_COUNT=3)
+    def test_the_deployed_chain_buckets_by_client_not_by_edge_or_spoofed_entry(self):
+        def attempt(client_addr, spoofed="198.51.100.1"):
+            chain = f"{spoofed}, {client_addr}, 172.71.124.113, 10.30.28.137"
+            return self.login("alice", "x", ip="127.0.0.1", HTTP_X_FORWARDED_FOR=chain).status_code
+        self.assertIn(429, [attempt("203.0.113.7", spoofed=f"198.51.100.{i}") for i in range(5)])
+        self.assertNotEqual(attempt("203.0.113.8"), 429)  # same edge, another client
 
     @limits(login_per_ip="2/h")
     @override_settings(TRUSTED_PROXY_COUNT=0)

@@ -42,7 +42,7 @@ the data was produced at. "Part C step N" is step N of [the launch runbook](../o
 | Correctness does not depend on the tick running on time | `tests.json: tests` | `make test` | `apps.bounties.tests_expiry`<br>`apps.accounts.tests_expiry` | 7d494df | ready |
 | The expiry sweep makes fewer queries with the same per-bounty locking | `bench_before_sweep_change_1000.json: results`<br>`bench_1000.json: results` | `make bench` | `apps.bounties.tests_expire_sweep`<br>`mutation: bounty row lock` | 7d494df, e94ca76 | ready |
 | How regularly the external scheduler really calls the tick | `ops/tick_cadence.json: by_source` | `python manage.py tick_cadence --days 3` | `apps.bounties.tests_tick_runs` | 9540d48 | ready |
-| Rate limits see the client's address behind the platform's proxy | `repo:render.yaml: key: TRUSTED_PROXY_COUNT` | `see launch step 5` | `apps.accounts.tests_ratelimits.ProxyBucketTests` |  | waiting on Part C step 5 |
+| Rate limits see the client's address behind the platform's proxy | `repo:render.yaml: key: TRUSTED_PROXY_COUNT` | `see launch step 5` | `apps.accounts.tests_ratelimits.ProxyBucketTests` | 7d494df | ready |
 
 ## 4. Evaluation
 
