@@ -51,5 +51,8 @@ services:
         sync: false
       - key: DEFAULT_FROM_EMAIL # a domain with SPF/DKIM/DMARC
         sync: false
-      # TRUSTED_PROXY_COUNT is intentionally NOT set (0): measure the real X-Forwarded-For chain on
-      # the live instance before trusting it. README explains.
+      # Read off the live instance on 5 Dec 2026 (launch runbook step 5): remote_addr=127.0.0.1 and
+      # X-Forwarded-For "<client>, <Cloudflare edge>, <Render internal>", so the client is third from
+      # the right. Measure again if anything is put in front of the service (e.g. proxying DNS).
+      - key: TRUSTED_PROXY_COUNT
+        value: "3"

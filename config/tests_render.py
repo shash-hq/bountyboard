@@ -49,8 +49,9 @@ class RenderBlueprintTests(SimpleTestCase):
         self.assertRegex(BLUEPRINT, r"(?m)^\s+healthCheckPath: /healthz")
         self.assertNotIn("databases:", CODE)  # the database is Supabase, not Render
 
-    def test_trusted_proxy_count_is_not_guessed(self):
-        self.assertNotIn("TRUSTED_PROXY_COUNT", env_blocks())
+    def test_trusted_proxy_count_is_the_measured_chain(self):
+        # Client, Cloudflare edge, Render internal. Change it only with a new measurement.
+        self.assertRegex(env_blocks()["TRUSTED_PROXY_COUNT"], r'value:\s*"3"')
 
     def test_migrations_run_at_build_time_not_on_boot(self):
         self.assertRegex(BLUEPRINT, r"(?m)^\s+buildCommand: .*manage\.py migrate --noinput")
