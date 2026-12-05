@@ -61,8 +61,9 @@ select source, count(*), max(started_at) from bounties_tickrun group by source;
 then goes into `render.yaml` with a test of the observed shape.
 
 After that is deployed, check that Render's environment shows `TRUSTED_PROXY_COUNT` with the value in
-`render.yaml`. Do this step again once the custom domain from step 4 serves the site: if the chain has
-a different length, the count is wrong.
+`render.yaml`. Do this step again once the custom domain from step 4 serves the site: count the
+entries from your own address to the right end, inclusive: that number is the count. Entries left of
+your address are client-supplied and must not be counted.
 
 ## 6. Measure the instance
 
