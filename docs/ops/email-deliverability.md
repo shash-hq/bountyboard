@@ -24,10 +24,28 @@ after the reports look clean.
 
 DNS changes can take up to two days. Wait until Brevo shows the domain as authenticated.
 
+## As set up
+
+On 6 Dec 2026, at the registrar (GoDaddy, which also hosts the DNS). Values that are secret or private
+are not written here.
+
+| Type | Name | Points to | Why |
+|---|---|---|---|
+| A | `@` | Render's load balancer | the site; replaced the registrar's parking record |
+| CNAME | `www` | the `onrender.com` host | the site |
+| TXT | `@` | Brevo's ownership code | proves the domain is ours to Brevo |
+| CNAME | `brevo1._domainkey`, `brevo2._domainkey` | Brevo's DKIM hosts | DKIM signing |
+| TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:` an address the operator reads | observe only |
+
+There is no SPF record: Brevo did not ask for one. DMARC passes when DKIM passes and is aligned with the
+From domain, so for this domain DKIM is the check that matters. The registrar's default `_dmarc` record
+(a quarantine policy reporting to the registrar) was replaced. Brevo's branded link subdomain was
+skipped: the emails link straight to `SITE_URL`.
+
 ## Settings
 
 On Render set `EMAIL_URL` (`smtp+tls://<brevo-login>:<smtp-key>@smtp-relay.brevo.com:2525`, with `@`
-in the login written `%40`) and `DEFAULT_FROM_EMAIL` (`Bounty Board <no-reply@yourdomain>`). Port 2525,
+in the login written `%40`) and `DEFAULT_FROM_EMAIL` (`Bounty Board <no-reply@bountys.in>`). Port 2525,
 because Render's free tier blocks 25, 465 and 587.
 
 ## Checks
@@ -38,8 +56,8 @@ Run these on your own machine, with the same two values and the deployed address
 
 ```bash
 export EMAIL_URL='smtp+tls://...:...@smtp-relay.brevo.com:2525'
-export DEFAULT_FROM_EMAIL='Bounty Board <no-reply@yourdomain>'
-export SITE_URL='https://<your-host>'
+export DEFAULT_FROM_EMAIL='Bounty Board <no-reply@bountys.in>'
+export SITE_URL='https://bountys.in'
 ```
 
 1. **mail-tester.** Open <https://www.mail-tester.com>, copy the address it shows, then
@@ -57,6 +75,10 @@ export SITE_URL='https://<your-host>'
 Only recipients' domains are written to the file, never addresses. Brevo's own log (Transactional →
 Logs) shows whether each message was delivered, deferred or bounced.
 
+Also open one received message in Gmail (More, then "Show original") and read the line
+`Authentication-Results`: it should say `dkim=pass` and `dmarc=pass` with `header.from=bountys.in`. That
+single message tells you more than the score does.
+
 Then fill in the table below and commit it (the same answers as recorded above):
 
 | Mailbox | Where it landed (inbox, spam, promotions, missing) | Date checked |
@@ -64,3 +86,26 @@ Then fill in the table below and commit it (the same answers as recorded above):
 | Gmail |  |  |
 | Outlook |  |  |
 | @lpu.co.in |  |  |
+
+## Tightening DMARC
+
+`p=none` only observes. Move to `p=quarantine` once receivers' reports show that everything they saw
+claiming to be `bountys.in` was ours and passed. Reports are aggregate XML files, one per receiver per
+day, sent to the `rua` address; they only exist once mail has been sent, and a receiver sends one only
+for mail it received. A free report reader is easier than the raw files (for example Postmark's free
+DMARC digests; check their current terms).
+
+**Clean means**, over at least 14 days that include real sending:
+
+1. Every source with volume is Brevo, and DMARC passes for 100% of its messages.
+2. No other source sends as `bountys.in`. A source you do not recognise is a spoofer or a forgotten
+   system; find out which before tightening.
+3. Failures are only forwarded mail (a student forwarding `@lpu.co.in` to Gmail), and they are a small
+   share. Forwarding breaks SPF, not DKIM, so a failure here that is not forwarding is a real problem.
+4. Gmail and Outlook are both in the reports. A pilot sends little, so a few messages a day is a thin
+   sample: if the reports hold under about 100 messages in total, wait longer instead of tightening.
+
+**When:** the first check is about two weeks after the first real emails, not before. **How:** raise it in
+steps, `p=quarantine; pct=25`, then 100 a week apart, and only then think about `p=reject`. Watch the
+Brevo logs and ask a few students whether their mail arrived. To undo, put `p=none` back; DNS changes
+can take hours to reach receivers.

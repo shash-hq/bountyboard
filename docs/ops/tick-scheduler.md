@@ -53,6 +53,55 @@ To rotate the secret, update all three places, in this order:
 
 Ticks answer `403` between the first step and the others; the next one catches up.
 
+## Which host the tick calls
+
+Both addresses reach the same service. The tick was first set up on the `onrender.com` address; on
+6 Dec 2026 the owner moved it to the custom domain (`https://bountys.in/internal/tick/`). They fail
+differently:
+
+| | `onrender.com` host | custom domain |
+|---|---|---|
+| Depends on | Render alone | Render, the registrar's DNS and the domain staying renewed |
+| If the domain lapses or its DNS breaks | the tick keeps running | the calls fail: `net._http_response.error_msg` shows it and the GitHub workflow run fails, but expiry, retries and the keep-warm stop |
+| Cost of the failure | nothing | nothing expires and no email retries until someone reads those signals |
+
+**A lapsed domain can also leak the tick secret.** Once it expires, whoever registers it or parks it
+may answer the requests, even with `200`. Both schedulers would then report success while sending
+`X-Tick-Secret` to a stranger, and nothing would fail. So:
+
+- Renew the domain, and turn on auto-renew at the registrar.
+- If it ever lapses, treat `TICK_SECRET` as exposed: rotate it (see above) and point the tick back at the
+  `onrender.com` host before doing anything else.
+
+Because that fallback must always work, keep the `onrender.com` host in `ALLOWED_HOSTS` and
+`CSRF_TRUSTED_ORIGINS`, and do not rename the service.
+
+**To move the tick** (to the custom domain, or back), nothing is lost whatever the order, because both
+hosts keep answering; the order is for the checks:
+
+1. `curl -s -o /dev/null -w '%{http_code}\n' https://<new host>/healthz` returns `200`.
+2. In the SQL editor (the secret is the URL, and `update_secret` takes the secret's id). Like the
+   setup script, it refuses anything but `https://`, because the tick secret travels in a header:
+
+   ```sql
+   do $$
+   declare
+       tick_url text := 'https://<new host>/internal/tick/';
+   begin
+       if tick_url not like 'https://%' then
+           raise exception 'The tick URL must start with https://';
+       end if;
+       perform vault.update_secret(
+           (select id from vault.secrets where name = 'bountyboard_tick_url'),
+           tick_url
+       );
+   end $$;
+   ```
+3. The GitHub repository secret `TICK_URL`, to the same string, for example
+   `gh secret set TICK_URL --body 'https://<new host>/internal/tick/'`.
+4. After 10 to 20 minutes, run the two queries under "Set up" step 3: expect `200`. Then start the GitHub
+   Actions tick by hand, to test `TICK_URL`: `gh workflow run tick.yml`.
+
 ## How often it really runs
 
 Each authenticated call is recorded, best effort (`TickRun`, read-only in the admin, kept for 30

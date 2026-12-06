@@ -11,8 +11,14 @@ cd ~/bountyboard && git switch main && git pull && source .venv/bin/activate
 Never paste a password, key or connection string into a chat, an issue or a commit. Files written under
 `docs/report/data/` hold timings and verdicts, not secrets; commit them through a pull request.
 
-Status on 5 Dec 2026: steps 1 to 3 and 8 are done. Step 5 is measured on the `onrender.com` address;
-its checks after the deploy, and after a domain is added, are still owed.
+Production is served at `https://bountys.in` and at its `onrender.com` address. Where a step says
+`<host>`, use `bountys.in` unless the step names the other address. Status on 6 Dec 2026:
+
+- Steps 1 to 3 and 8 are done.
+- Step 4 is half done: the domain, its DNS and Brevo's authentication are in place; no mail has been
+  sent, so the mail-tester score and the placement table are owed.
+- Step 5 was measured on both addresses (5 and 6 Dec), and `TRUSTED_PROXY_COUNT=3` is in `render.yaml`.
+  Still owed: confirm the value in Render's environment settings.
 
 ## 1. Production database version (done)
 
@@ -44,6 +50,11 @@ select source, count(*), max(started_at) from bounties_tickrun group by source;
 1. Buy the domain. Then follow [email-deliverability.md](email-deliverability.md): authenticate it in
    Brevo, set `EMAIL_URL` and `DEFAULT_FROM_EMAIL` on Render, run mail-tester, send the test messages,
    record where they landed.
+
+Done on 6 Dec 2026: `bountys.in` bought and pointed at Render, both hosts serving over HTTPS; Render's
+`ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `SITE_URL` updated; the domain authenticated in Brevo;
+`EMAIL_URL` and `DEFAULT_FROM_EMAIL` set. Not done: the mail tests below. The records are listed in
+[email-deliverability.md](email-deliverability.md#as-set-up).
 
 *Confirm:* Brevo shows the domain authenticated; `docs/report/data/ops/email.json` has sends with
 `"sent": true` and a placement for Gmail, Outlook and `lpu.co.in`.
