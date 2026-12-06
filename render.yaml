@@ -26,11 +26,12 @@ services:
       # e.g. `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`
       - key: SECRET_KEY
         sync: false
-      - key: ALLOWED_HOSTS # e.g. bountyboard.onrender.com (comma-separated, no *)
+      - key: ALLOWED_HOSTS # e.g. bountys.in,www.bountys.in,<service>.onrender.com (comma-separated, no *)
+      # Keep the onrender.com host in both lists: the scheduler calls it (docs/ops/tick-scheduler.md).
         sync: false
-      - key: CSRF_TRUSTED_ORIGINS # e.g. https://bountyboard.onrender.com (explicit https origins)
+      - key: CSRF_TRUSTED_ORIGINS # e.g. https://bountys.in,https://www.bountys.in (explicit https origins)
         sync: false
-      - key: SITE_URL # e.g. https://bountyboard.onrender.com
+      - key: SITE_URL # e.g. https://bountys.in (the public address; every link in an email comes from it)
         sync: false
       # Campus verification. Set these once by hand in the dashboard; never commit or back them up.
       - key: REG_NO_HMAC_KEY # >= 32 random chars, distinct from SECRET_KEY: `openssl rand -hex 32`
@@ -49,7 +50,7 @@ services:
       # Port 2525: Render's free tier blocks 25, 465 and 587. Without this, emails are only printed to the logs.
       - key: EMAIL_URL
         sync: false
-      - key: DEFAULT_FROM_EMAIL # a domain with SPF/DKIM/DMARC
+      - key: DEFAULT_FROM_EMAIL # e.g. Bounty Board <no-reply@bountys.in>; the domain must be authenticated in Brevo
         sync: false
       # Read off the live instance on 5 Dec 2026 (launch runbook step 5): remote_addr=127.0.0.1 and
       # X-Forwarded-For "<client>, <Cloudflare edge>, <Render internal>", so the client is third from
