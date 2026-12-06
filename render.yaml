@@ -27,7 +27,7 @@ services:
       - key: SECRET_KEY
         sync: false
       - key: ALLOWED_HOSTS # e.g. bountys.in,www.bountys.in,<service>.onrender.com (comma-separated, no *)
-      # Keep the onrender.com host in both lists: the scheduler calls it (docs/ops/tick-scheduler.md).
+      # Keep the onrender.com host in both lists: the tick must be able to point back at it (docs/ops/tick-scheduler.md).
         sync: false
       - key: CSRF_TRUSTED_ORIGINS # e.g. https://bountys.in,https://www.bountys.in (explicit https origins)
         sync: false
