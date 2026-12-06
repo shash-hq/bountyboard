@@ -61,28 +61,34 @@ service, so moving gains nothing a student can see, and each has a different way
 | | `onrender.com` host | custom domain |
 |---|---|---|
 | Depends on | Render alone | Render, the registrar's DNS and the domain staying renewed |
-| If the domain lapses or its DNS breaks | the tick keeps running | the tick stops without an error, and with it expiry, retries and the keep-warm |
-| Cost of the failure | nothing | nothing expires and no email retries until someone looks |
+| If the domain lapses or its DNS breaks | the tick keeps running | the calls fail: `net._http_response.error_msg` shows it and the GitHub workflow run fails, but expiry, retries and the keep-warm stop |
+| Cost of the failure | nothing | nothing expires and no email retries until someone reads those signals |
 
 A lapsed domain also takes the site down for students, so the tick would not be the first thing to
-notice, but nothing in the scheduler would say so either. The price of staying: both hosts must stay in
+notice, and neither signal reaches anyone unless they look. The price of staying: both hosts must stay in
 `ALLOWED_HOSTS` (and `CSRF_TRUSTED_ORIGINS`), and the service's `onrender.com` name must stay the same.
 
 **To move it anyway**, nothing is lost whatever the order, because both hosts keep answering; the
 order is for the checks:
 
 1. `curl -s -o /dev/null -w '%{http_code}\n' https://bountys.in/healthz` returns `200`.
-2. In the SQL editor (the secret is the URL, and `update_secret` takes the secret's id):
+2. In the SQL editor (the secret is the URL, and `update_secret` takes the secret's id). Like the
+   setup script, it refuses anything but `https://`, because the tick secret travels in a header:
 
    ```sql
-   select vault.update_secret(
-       (select id from vault.secrets where name = 'bountyboard_tick_url'),
-       'https://bountys.in/internal/tick/'
-   );
+   do $$
+   declare
+       tick_url text := 'https://bountys.in/internal/tick/';
+   begin
+       if tick_url not like 'https://%' then
+           raise exception 'The tick URL must start with https://';
+       end if;
+       perform vault.update_secret(
+           (select id from vault.secrets where name = 'bountyboard_tick_url'),
+           tick_url
+       );
+   end $$;
    ```
-
-   Type `https://` yourself: unlike the setup script, this does not refuse other schemes, and the
-   secret travels in a header.
 3. The GitHub repository secret `TICK_URL`, to the same value.
 4. After 10 to 20 minutes, run the two queries under "Set up" step 3: expect `200`.
 
