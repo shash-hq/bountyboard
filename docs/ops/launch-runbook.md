@@ -11,8 +11,8 @@ cd ~/bountyboard && git switch main && git pull && source .venv/bin/activate
 Never paste a password, key or connection string into a chat, an issue or a commit. Files written under
 `docs/report/data/` hold timings and verdicts, not secrets; commit them through a pull request.
 
-Production is served at `https://bountys.in`; wherever a step says `<host>`, use that. Status on 6 Dec
-2026:
+Production is served at `https://bountys.in` and at its `onrender.com` address. Where a step says
+`<host>`, use `bountys.in` unless the step names the other address. Status on 6 Dec 2026:
 
 - Steps 1 to 3 and 8 are done.
 - Step 4 is half done: the domain, its DNS and Brevo's authentication are in place; no mail has been
