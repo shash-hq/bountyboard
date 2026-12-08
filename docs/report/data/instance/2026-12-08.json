@@ -1,0 +1,85 @@
+{
+  "warm": {
+    "measured_at": "2026-12-08T20:17:07+00:00",
+    "git_sha": "c2578b75b8c6e8c46b21021f824b4b8bbf1f0f4a",
+    "git_dirty": false,
+    "url": "https://bountys.in",
+    "client_location": "Jalandhar, India",
+    "client_network": "broadband",
+    "paths": {
+      "healthz": {
+        "requests": 30,
+        "ttfb_ms": {
+          "p50": 152.8,
+          "p95": 234.8
+        },
+        "total_ms": {
+          "p50": 153.3,
+          "p95": 235.3
+        },
+        "server_ms": {
+          "p50": 0.5,
+          "p95": 1.5
+        }
+      },
+      "board": {
+        "requests": 30,
+        "ttfb_ms": {
+          "p50": 181.0,
+          "p95": 264.4
+        },
+        "total_ms": {
+          "p50": 181.6,
+          "p95": 265.0
+        },
+        "server_ms": {
+          "p50": 30.7,
+          "p95": 32.7
+        }
+      },
+      "detail": {
+        "requests": 30,
+        "ttfb_ms": {
+          "p50": 200.2,
+          "p95": 283.4
+        },
+        "total_ms": {
+          "p50": 200.9,
+          "p95": 284.1
+        },
+        "server_ms": {
+          "p50": 49.4,
+          "p95": 51.3
+        }
+      },
+      "login_post": {
+        "requests": 15,
+        "ttfb_ms": {
+          "p50": 4322.3,
+          "p95": 5087.9
+        },
+        "total_ms": {
+          "p50": 4322.5,
+          "p95": 5088.8
+        },
+        "server_ms": {
+          "p50": 4080.7,
+          "p95": 4859.1
+        }
+      }
+    }
+  },
+  "cold": {
+    "measured_at": "2026-12-08T20:52:07+00:00",
+    "git_sha": "c2578b75b8c6e8c46b21021f824b4b8bbf1f0f4a",
+    "git_dirty": false,
+    "url": "https://bountys.in",
+    "client_location": "Jalandhar, India",
+    "client_network": "broadband",
+    "ttfb_ms": 32674.7,
+    "total_ms": 32676.6,
+    "server_ms": 39.0,
+    "process_uptime_ms": 4898.0,
+    "was_cold": true
+  }
+}
