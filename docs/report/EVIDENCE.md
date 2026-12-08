@@ -66,7 +66,7 @@ the data was produced at. "Part C step N" is step N of [the launch runbook](../o
 
 | claim | data file: key | command | backed by | commit | status |
 |---|---|---|---|---|---|
-| Pre-launch: no pilot data | `ops/restore_drill.json: users`<br>`ops/restore_drill.json: bounties` | `scripts/restore_drill.sh` | `config.tests_backup` | b67393e | ready |
+| Pre-launch: production holds next to no data (the counts in a restored copy) | `ops/restore_drill.json: users`<br>`ops/restore_drill.json: bounties` | `scripts/restore_drill.sh` | `config.tests_backup` | b67393e | ready |
 | Experiments ran on a laptop and a CI runner, not the production instance | `manifest.json: machine`<br>`runner_pg17/manifest.json: machine` | `make report-data` | `config.tests_report_numbers` | 33bfdc3, 7d494df | ready |
 | Search is a case-insensitive substring match | `repo:apps/bounties/views.py: title__icontains` | `read the code` | `apps.bounties.tests.BountyViewAndFilterTests` | 7d494df | ready |
 | One campus | `repo:config/settings/base.py: ALLOWED_CAMPUS_DOMAINS` | `read the code` | `apps.accounts.tests_campus_email` | 7d494df | ready |

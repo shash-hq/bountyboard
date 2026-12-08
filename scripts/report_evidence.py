@@ -129,7 +129,7 @@ SECTIONS = [
             "scripts/restore_drill.sh", ["config.tests_backup"], 7),
     ]),
     ("5. Limitations", [
-        row("Pre-launch: no pilot data", ["ops/restore_drill.json: users", "ops/restore_drill.json: bounties"],
+        row("Pre-launch: production holds next to no data (the counts in a restored copy)", ["ops/restore_drill.json: users", "ops/restore_drill.json: bounties"],
             "scripts/restore_drill.sh", ["config.tests_backup"], 7),
         row("Experiments ran on a laptop and a CI runner, not the production instance",
             ["manifest.json: machine", "runner_pg17/manifest.json: machine"], "make report-data", ["config.tests_report_numbers"]),
