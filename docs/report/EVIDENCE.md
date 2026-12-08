@@ -59,7 +59,7 @@ the data was produced at. "Part C step N" is step N of [the launch runbook](../o
 | The results hold on other hardware and on PostgreSQL 17 | `runner_pg17/anomaly_matrix.json: configs`<br>`runner_pg17/stress/summary.csv: committed_per_second` | `the report-data workflow` | `config.tests_report_numbers` | 33bfdc3 | ready |
 | Query counts and timings of the hot paths on a laptop | `bench_1000.json: results`<br>`bench_10000.json: results` | `make bench` | `config.tests_report_numbers` | 7d494df | ready |
 | Cold start and warm response times of the deployed instance | `instance/*.json: warm`<br>`instance/*.json: cold` | `make measure` | `config.tests_measure` |  | waiting on Part C step 6 |
-| Where verification mail lands | `ops/email.json: placement` | `python manage.py send_test_email` | `apps.accounts.tests_send_test_email` |  | waiting on Part C step 4 |
+| Where verification mail lands | `ops/email.json: placement` | `python manage.py send_test_email` | `apps.accounts.tests_send_test_email` | eaf6cad | ready |
 | A backup restores and passes the invariant check | `ops/restore_drill.json: result`<br>`ops/restore_drill.json: restore_seconds` | `scripts/restore_drill.sh` | `config.tests_backup` |  | waiting on Part C step 7 |
 
 ## 5. Limitations

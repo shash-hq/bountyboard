@@ -12,11 +12,12 @@ Never paste a password, key or connection string into a chat, an issue or a comm
 `docs/report/data/` hold timings and verdicts, not secrets; commit them through a pull request.
 
 Production is served at `https://bountys.in` and at its `onrender.com` address. Where a step says
-`<host>`, use `bountys.in` unless the step names the other address. Status on 6 Dec 2026:
+`<host>`, use `bountys.in` unless the step names the other address. Status on 8 Dec 2026:
 
 - Steps 1 to 3 and 8 are done.
-- Step 4 is half done: the domain, its DNS and Brevo's authentication are in place; no mail has been
-  sent, so the mail-tester score and the placement table are owed.
+- Step 4's mail tests are done. Owed: a message sent by the deployed site (the tests ran on the
+  operator's machine), and Brevo's open-tracking image, which the privacy page rules out
+  ([details](email-deliverability.md#checks)).
 - Step 5 was measured on both addresses (5 and 6 Dec), and `TRUSTED_PROXY_COUNT=3` is in `render.yaml`.
   Still owed: confirm the value in Render's environment settings.
 
@@ -53,11 +54,15 @@ select source, count(*), max(started_at) from bounties_tickrun group by source;
 
 Done on 6 Dec 2026: `bountys.in` bought and pointed at Render, both hosts serving over HTTPS; Render's
 `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `SITE_URL` updated; the domain authenticated in Brevo;
-`EMAIL_URL` and `DEFAULT_FROM_EMAIL` set. Not done: the mail tests below. The records are listed in
+`EMAIL_URL` and `DEFAULT_FROM_EMAIL` set. Done on 8 Dec: the mail tests; Gmail, Outlook and `lpu.co.in`
+all delivered to the inbox. The records are listed in
 [email-deliverability.md](email-deliverability.md#as-set-up).
 
 *Confirm:* Brevo shows the domain authenticated; `docs/report/data/ops/email.json` has sends with
-`"sent": true` and a placement for Gmail, Outlook and `lpu.co.in`.
+`"sent": true` and a placement for Gmail, Outlook and `lpu.co.in`. The test command sends from your
+machine, so also sign up on the live site and receive its verification message: that is what shows
+Render's `EMAIL_URL` and `DEFAULT_FROM_EMAIL` work. First check that `EMAIL_URL`
+is set on Render (unset, the link is printed into its logs), and use a throwaway test account.
 
 ## 5. Proxy chain
 

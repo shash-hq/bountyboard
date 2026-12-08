@@ -1,5 +1,7 @@
 """EVIDENCE.md is generated, and everything it cites exists."""
+import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -44,6 +46,13 @@ class EvidenceTests(SimpleTestCase):
                 else:
                     self.assertRegex(status, r"^waiting on Part C step [4-8]$")
                     self.assertIn(f"\n## {status.rsplit(' ', 1)[1]}. ", runbook)
+
+    def test_a_file_of_sends_is_cited_at_the_commits_that_sent_them(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "email.json").write_text(json.dumps(
+                {"sends": [{"git_sha": "b" * 40}, {"git_sha": "a" * 40}, {"git_sha": "b" * 40}], "placement": {}}))
+            entry = report_evidence.row("x", ["email.json: placement"], "c", [])
+            self.assertEqual(report_evidence.status_and_commit(entry, Path(tmp)), ("ready", "aaaaaaa, bbbbbbb"))
 
     def test_a_missing_file_without_a_step_is_an_error_not_a_ready_row(self):
         with self.assertRaisesRegex(ValueError, "missing evidence"):
