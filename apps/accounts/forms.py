@@ -25,7 +25,7 @@ class SignupForm(forms.Form):
             "placeholder": "you@example.com",
             "autocomplete": "email",
         }),
-        help_text="Your campus or personal email.",
+        help_text="Any email address you can open.",
     )
     password = forms.CharField(
         widget=forms.PasswordInput(attrs={
