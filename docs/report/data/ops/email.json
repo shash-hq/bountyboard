@@ -1,0 +1,148 @@
+{
+  "sends": [
+    {
+      "at": "2026-12-08T17:50:03+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "srv1.mail-tester.com",
+      "kind": "verification",
+      "from_domain": "bountys.in",
+      "sent": true
+    },
+    {
+      "at": "2026-12-08T17:50:03+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "srv1.mail-tester.com",
+      "kind": "password_reset",
+      "from_domain": "bountys.in",
+      "sent": true
+    },
+    {
+      "at": "2026-12-08T17:56:34+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "gmail.com",
+      "kind": "verification",
+      "from_domain": "bountys.in",
+      "sent": true
+    },
+    {
+      "at": "2026-12-08T17:56:34+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "gmail.com",
+      "kind": "password_reset",
+      "from_domain": "bountys.in",
+      "sent": true
+    },
+    {
+      "at": "2026-12-08T17:56:34+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "outlook.com",
+      "kind": "verification",
+      "from_domain": "bountys.in",
+      "sent": true
+    },
+    {
+      "at": "2026-12-08T17:56:34+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "outlook.com",
+      "kind": "password_reset",
+      "from_domain": "bountys.in",
+      "sent": true
+    },
+    {
+      "at": "2026-12-08T17:56:34+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "lpu.co.in",
+      "kind": "verification",
+      "from_domain": "bountys.in",
+      "sent": true
+    },
+    {
+      "at": "2026-12-08T17:56:34+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "lpu.co.in",
+      "kind": "password_reset",
+      "from_domain": "bountys.in",
+      "sent": true
+    },
+    {
+      "at": "2026-12-08T17:59:39+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "gmail.com",
+      "kind": "verification",
+      "from_domain": "bountys.in",
+      "sent": true
+    },
+    {
+      "at": "2026-12-08T17:59:39+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "gmail.com",
+      "kind": "password_reset",
+      "from_domain": "bountys.in",
+      "sent": true
+    },
+    {
+      "at": "2026-12-08T17:59:39+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "outlook.com",
+      "kind": "verification",
+      "from_domain": "bountys.in",
+      "sent": true
+    },
+    {
+      "at": "2026-12-08T17:59:39+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "outlook.com",
+      "kind": "password_reset",
+      "from_domain": "bountys.in",
+      "sent": true
+    },
+    {
+      "at": "2026-12-08T17:59:39+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "lpu.in",
+      "kind": "verification",
+      "from_domain": "bountys.in",
+      "sent": true
+    },
+    {
+      "at": "2026-12-08T17:59:39+00:00",
+      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_dirty": false,
+      "recipient_domain": "lpu.in",
+      "kind": "password_reset",
+      "from_domain": "bountys.in",
+      "sent": true
+    }
+  ],
+  "placement": {
+    "gmail.com": {
+      "where": "inbox",
+      "recorded_at": "2026-12-08T18:00:34+00:00"
+    },
+    "outlook.com": {
+      "where": "inbox",
+      "recorded_at": "2026-12-08T18:00:34+00:00"
+    },
+    "lpu.co.in": {
+      "where": "inbox",
+      "recorded_at": "2026-12-08T18:00:34+00:00"
+    }
+  },
+  "mail_tester": {
+    "score_out_of_10": 6.4,
+    "recorded_at": "2026-12-08T17:53:25+00:00"
+  }
+}
