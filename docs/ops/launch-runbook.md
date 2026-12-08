@@ -61,7 +61,8 @@ all delivered to the inbox. The records are listed in
 *Confirm:* Brevo shows the domain authenticated; `docs/report/data/ops/email.json` has sends with
 `"sent": true` and a placement for Gmail, Outlook and `lpu.co.in`. The test command sends from your
 machine, so also sign up on the live site and receive its verification message: that is what shows
-Render's `EMAIL_URL` and `DEFAULT_FROM_EMAIL` work.
+Render's `EMAIL_URL` and `DEFAULT_FROM_EMAIL` work. First check that `EMAIL_URL`
+is set on Render (unset, the link is printed into its logs), and use a throwaway test account.
 
 ## 5. Proxy chain
 
