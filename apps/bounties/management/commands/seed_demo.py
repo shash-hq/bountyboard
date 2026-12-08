@@ -258,14 +258,14 @@ class Command(BaseCommand):
             },
             {
                 "poster": "arjun_ece",
-                "title": "Deliver lab report printouts from North Campus Xerox",
+                "title": "Deliver lab report printouts from the campus print shop",
                 "category": Category.ERRANDS,
                 "reward": 150,
                 "deadline": now + timedelta(days=1),
                 "status": BountyStatus.OPEN,
                 "description": (
-                    "I am stuck in analog lab until 5 PM. Need someone around North Campus to pick up my spiral-bound microwave engineering report "
-                    "(paid via QR already) and bring it to Ramanujan Block Room 204."
+                    "I am stuck in analog lab until 5 PM. Need someone near the print shop to pick up my spiral-bound microwave engineering report "
+                    "(paid via QR already) and bring it to Block 34, Room 204."
                 ),
             },
             {
@@ -282,13 +282,13 @@ class Command(BaseCommand):
             },
             {
                 "poster": "rohan_mech",
-                "title": "Pick up Raspberry Pi 4 from Electronics City courier center",
+                "title": "Pick up Raspberry Pi 4 from the courier office in Phagwara",
                 "category": Category.ERRANDS,
                 "reward": 300,
                 "deadline": now + timedelta(days=2),
                 "status": BountyStatus.OPEN,
                 "description": (
-                    "Courier delivery failed because our hostel gate was closed. Package is held at the Bluedart hub on Link Road. "
+                    "Courier delivery failed because our hostel gate was closed. Package is held at the courier office near Phagwara bus stand. "
                     "Need a student with a two-wheeler to collect it and drop it at Hostel 7 security."
                 ),
             },
@@ -330,13 +330,13 @@ class Command(BaseCommand):
             },
             {
                 "poster": "arjun_ece",
-                "title": "Buy Arduino Mega and stepper driver shield from SP Road",
+                "title": "Buy Arduino Mega and stepper driver shield from Jalandhar",
                 "category": Category.ERRANDS,
                 "reward": 350,
                 "deadline": now + timedelta(days=2),
                 "status": BountyStatus.OPEN,
                 "description": (
-                    "Visiting SP Road or electronics market today? Need someone to buy 1x Arduino Mega 2560 and 2x A4988 stepper drivers. "
+                    "Going to the electronics market in Jalandhar today? Need someone to buy 1x Arduino Mega 2560 and 2x A4988 stepper drivers. "
                     "I will reimburse the component bill immediately on top of the ₹350 bounty."
                 ),
             },

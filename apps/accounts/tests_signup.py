@@ -334,3 +334,14 @@ class SignupAdvisoryLockTests(TransactionTestCase):
             self.assertFalse(t.is_alive())
         self.assertEqual(outcome, {})
         self.assertTrue(User.objects.filter(username="other").exists())
+
+
+class OpenToAnyEmailCopyTests(TestCase):
+    """Any email domain may sign up, so no form may ask for a campus address."""
+
+    def test_signup_login_and_reset_do_not_ask_for_a_campus_email(self):
+        for name in ("accounts:signup", "accounts:login", "accounts:password_reset"):
+            with self.subTest(page=name):
+                html = self.client.get(reverse(name)).content.decode().lower()
+                for phrase in ("campus email", "campus username", "campus.edu"):
+                    self.assertNotIn(phrase, html)
