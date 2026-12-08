@@ -2478,6 +2478,24 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
   }
 }
 ```
+### ops/restore_drill.json
+```json
+{
+  "generated_at": "2026-12-08T19:34:55+00:00",
+  "git_sha": "b67393e6a36a9acc5c02524353b7f87f91f24e44",
+  "git_dirty": false,
+  "encrypted_bytes": 100489,
+  "restore_server_version": "17.12 (Homebrew)",
+  "dump_bytes": 100273,
+  "restore_seconds": 0.7,
+  "users": 1,
+  "bounties": 1,
+  "restored": true,
+  "migrations_applied": true,
+  "invariants_hold": true,
+  "result": "ok"
+}
+```
 ### ops/tick_cadence.json
 ```json
 {
