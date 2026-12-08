@@ -26,7 +26,7 @@
       {% csrf_token %}
 
       <div class="form-group">
-        <label class="form-label" for="id_username">Campus Username</label>
+        <label class="form-label" for="id_username">Username</label>
         {{ form.username }}
         {% if form.username.help_text %}
           <div class="field-help">{{ form.username.help_text }}</div>
@@ -37,7 +37,7 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="id_email">Campus Email</label>
+        <label class="form-label" for="id_email">Email</label>
         {{ form.email }}
         {% if form.email.help_text %}
           <div class="field-help">{{ form.email.help_text }}</div>

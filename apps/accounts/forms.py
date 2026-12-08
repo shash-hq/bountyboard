@@ -22,10 +22,10 @@ class SignupForm(forms.Form):
     email = forms.EmailField(
         widget=forms.EmailInput(attrs={
             "class": "input-text",
-            "placeholder": "your_id@campus.edu.in",
+            "placeholder": "you@example.com",
             "autocomplete": "email",
         }),
-        help_text="Your campus or personal email.",
+        help_text="Any email address you can open.",
     )
     password = forms.CharField(
         widget=forms.PasswordInput(attrs={
@@ -115,7 +115,7 @@ class LoginForm(forms.Form):
         label="Username or Email",
         widget=forms.TextInput(attrs={
             "class": "input-text",
-            "placeholder": "Username or campus email",
+            "placeholder": "Username or email",
             "autocomplete": "username",
         }),
     )
