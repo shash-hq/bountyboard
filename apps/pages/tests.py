@@ -111,6 +111,11 @@ class TermsAndPrivacyCopyTests(TestCase):
         self.assertIn(f"the {KEEP} most recent backups are kept", html)
         self.assertIn("remains in earlier backups", html)
 
+    def test_privacy_says_the_email_provider_tracks_the_mail(self):
+        html = self.client.get("/privacy/").content.decode()
+        self.assertIn("outside email provider (Brevo)", html)
+        self.assertIn("adds tracking to those emails", html)
+
     def test_privacy_says_what_is_stored_about_id_cards(self):
         html = self.client.get("/privacy/").content.decode()
         self.assertIn("never store a photo or scan", html)
