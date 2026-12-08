@@ -58,7 +58,7 @@ the data was produced at. "Part C step N" is step N of [the launch runbook](../o
 | One write outside a transaction voids SERIALIZABLE | `ssi_autocommit.json: variants`<br>`stress_first_run/meta.json: problems` | `python scripts/ssi_autocommit.py` | `config.tests_harness` | 7d494df, bb61e90 | ready |
 | The results hold on other hardware and on PostgreSQL 17 | `runner_pg17/anomaly_matrix.json: configs`<br>`runner_pg17/stress/summary.csv: committed_per_second` | `the report-data workflow` | `config.tests_report_numbers` | 33bfdc3 | ready |
 | Query counts and timings of the hot paths on a laptop | `bench_1000.json: results`<br>`bench_10000.json: results` | `make bench` | `config.tests_report_numbers` | 7d494df | ready |
-| Cold start and warm response times of the deployed instance | `instance/*.json: warm`<br>`instance/*.json: cold` | `make measure` | `config.tests_measure` |  | waiting on Part C step 6 |
+| Cold start and warm response times of the deployed instance | `instance/*.json: warm`<br>`instance/*.json: cold` | `make measure` | `config.tests_measure` | c2578b7 | ready |
 | Where verification mail lands | `ops/email.json: placement` | `python manage.py send_test_email` | `apps.accounts.tests_send_test_email` | eaf6cad | ready |
 | A backup restores and passes the invariant check | `ops/restore_drill.json: result`<br>`ops/restore_drill.json: restore_seconds` | `scripts/restore_drill.sh` | `config.tests_backup` | b67393e | ready |
 
