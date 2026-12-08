@@ -12,12 +12,12 @@ Never paste a password, key or connection string into a chat, an issue or a comm
 `docs/report/data/` hold timings and verdicts, not secrets; commit them through a pull request.
 
 Production is served at `https://bountys.in` and at its `onrender.com` address. Where a step says
-`<host>`, use `bountys.in` unless the step names the other address. Status on 8 Dec 2026:
+`<host>`, use `bountys.in` unless the step names the other address. Status on 9 Dec 2026:
 
-- Steps 1 to 4, 7 and 8 are done. For step 4, the live site's own verification message arrived; Brevo's
+- Steps 1 to 5, 7 and 8 are done. For step 4, the live site's own verification message arrived; Brevo's
   tracking is now stated on the privacy page.
-- Step 5 was measured on both addresses (5 and 6 Dec), and `TRUSTED_PROXY_COUNT=3` is in `render.yaml`.
-  Still owed: confirm the value in Render's environment settings.
+- Step 5 was measured on both addresses (5 and 6 Dec). On 9 Dec the operator confirmed that Render
+  shows `TRUSTED_PROXY_COUNT=3` and that `LOG_PROXY_CHAIN` is gone.
 
 ## 1. Production database version (done)
 
@@ -62,7 +62,7 @@ machine, so also sign up on the live site and receive its verification message: 
 Render's `EMAIL_URL` and `DEFAULT_FROM_EMAIL` work. First check that `EMAIL_URL`
 is set on Render (unset, the link is printed into its logs), and use a throwaway test account.
 
-## 5. Proxy chain
+## 5. Proxy chain (done)
 
 1. On Render, add the environment variable `LOG_PROXY_CHAIN=1` and wait for the redeploy.
 2. From your machine: `curl -s https://<host>/healthz`
