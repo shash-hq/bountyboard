@@ -342,6 +342,8 @@ class OpenToAnyEmailCopyTests(TestCase):
     def test_signup_login_and_reset_do_not_ask_for_a_campus_email(self):
         for name in ("accounts:signup", "accounts:login", "accounts:password_reset"):
             with self.subTest(page=name):
-                html = self.client.get(reverse(name)).content.decode().lower()
-                for phrase in ("campus email", "campus username", "campus.edu"):
+                response = self.client.get(reverse(name))
+                self.assertEqual(response.status_code, 200)
+                html = response.content.decode().lower()
+                for phrase in ("campus email", "campus username", "campus.edu", "campus or personal"):
                     self.assertNotIn(phrase, html)
