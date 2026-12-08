@@ -12,10 +12,12 @@ Never paste a password, key or connection string into a chat, an issue or a comm
 `docs/report/data/` hold timings and verdicts, not secrets; commit them through a pull request.
 
 Production is served at `https://bountys.in` and at its `onrender.com` address. Where a step says
-`<host>`, use `bountys.in` unless the step names the other address. Status on 6 Dec 2026:
+`<host>`, use `bountys.in` unless the step names the other address. Status on 8 Dec 2026:
 
-- Steps 1 to 4 and 8 are done. Open from step 4: Brevo adds an open-tracking image to the mail, which
-  the privacy page rules out ([details](email-deliverability.md#checks)).
+- Steps 1 to 3 and 8 are done.
+- Step 4's mail tests are done. Owed: a message sent by the deployed site (the tests ran on the
+  operator's machine), and Brevo's open-tracking image, which the privacy page rules out
+  ([details](email-deliverability.md#checks)).
 - Step 5 was measured on both addresses (5 and 6 Dec), and `TRUSTED_PROXY_COUNT=3` is in `render.yaml`.
   Still owed: confirm the value in Render's environment settings.
 
@@ -44,7 +46,7 @@ select status_code, created from net._http_response order by created desc limit 
 select source, count(*), max(started_at) from bounties_tickrun group by source;
 ```
 
-## 4. Domain and email (done)
+## 4. Domain and email
 
 1. Buy the domain. Then follow [email-deliverability.md](email-deliverability.md): authenticate it in
    Brevo, set `EMAIL_URL` and `DEFAULT_FROM_EMAIL` on Render, run mail-tester, send the test messages,
@@ -57,7 +59,9 @@ all delivered to the inbox. The records are listed in
 [email-deliverability.md](email-deliverability.md#as-set-up).
 
 *Confirm:* Brevo shows the domain authenticated; `docs/report/data/ops/email.json` has sends with
-`"sent": true` and a placement for Gmail, Outlook and `lpu.co.in`.
+`"sent": true` and a placement for Gmail, Outlook and `lpu.co.in`. The test command sends from your
+machine, so also sign up on the live site and receive its verification message: that is what shows
+Render's `EMAIL_URL` and `DEFAULT_FROM_EMAIL` work.
 
 ## 5. Proxy chain
 

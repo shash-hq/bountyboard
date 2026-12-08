@@ -171,6 +171,8 @@ def resolve(ref, data_dir=DATA):
         return False, None
     value = json.loads(path.read_text(encoding="utf-8"))
     commit = value.get("git_sha")
+    if commit is None and "sends" in value:  # email.json grows by runs: each send carries its own commit
+        commit = " ".join(sorted({send["git_sha"] for send in value["sends"]}))
     for part in key.split("."):
         if not isinstance(value, dict) or part not in value:
             return False, None
@@ -184,7 +186,7 @@ def status_and_commit(entry, data_dir=DATA):
         if entry["step"] is None:
             raise ValueError(f"missing evidence for a row with no launch step: {entry['claim']}: {entry['data']}")
         return f"waiting on Part C step {entry['step']}", ""
-    commits = sorted({commit[:7] for _, commit in results if commit})
+    commits = sorted({sha[:7] for _, commit in results if commit for sha in commit.split()})
     if not commits:  # a claim about the code itself: the commit its tests were last counted at
         commits = [resolve("tests.json: tests", data_dir)[1][:7]]
     return "ready", ", ".join(commits)
