@@ -17,8 +17,12 @@ names, so keep your own copy in a password manager.
 1. **Private repository.** Create one, e.g. `bountyboard-backups`, with a README so it has a commit.
 2. **Token.** A fine-grained personal access token limited to that repository, with
    *Contents: read and write*. Note its expiry date: the backups stop when it lapses.
-3. **Key pair**, on your own machine: `brew install age && age-keygen -o bountyboard-age.key`.
-   Keep the file offline and in a password manager. Losing it loses every backup.
+3. **Key pair**, on your own machine: `brew install age && age-keygen -pq=false -o ~/bountyboard-age.key`
+   (outside the repository). Keep the file offline and in a password manager. Losing it loses every backup.
+   `-pq=false` matters: newer `age` makes post-quantum keys by default (`age1pq1...`), which the older
+   `age` on the GitHub runner cannot encrypt to, so every backup fails. The price is a warning on
+   decryption that a future quantum computer could read the file. The flag needs `age` 1.3 or newer; on an
+   older install run `brew upgrade age` first.
 4. **Role.** Run [backup-role.sql](backup-role.sql) in the Supabase SQL editor.
 5. **Secrets** of this (public) repository, each with `gh secret set NAME`:
 
@@ -40,7 +44,7 @@ A backup that has never been restored is a guess. On your machine, with the newe
 ```bash
 PG_BIN=$(brew --prefix postgresql@17)/bin \
 RESTORE_SERVER_URL=postgres://localhost:5432/postgres \
-scripts/restore_drill.sh bountyboard-<time>.dump.age bountyboard-age.key
+scripts/restore_drill.sh bountyboard-<time>.dump.age ~/bountyboard-age.key
 ```
 
 `pg_restore` and the local server must be at least the version that made the dump (production is
@@ -53,7 +57,7 @@ the same drill against its own data on every change.
 ## Restoring for real
 
 Create an empty PostgreSQL 17 database, then
-`age -d -i bountyboard-age.key FILE | pg_restore --exit-on-error --clean --if-exists --no-owner --no-privileges -d "$URL"`,
+`age -d -i ~/bountyboard-age.key FILE | pg_restore --exit-on-error --clean --if-exists --no-owner --no-privileges -d "$URL"`,
 set the environment keys to their old values, and run `python manage.py check_invariants`.
 
 ## Limits

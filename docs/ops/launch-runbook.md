@@ -12,14 +12,12 @@ Never paste a password, key or connection string into a chat, an issue or a comm
 `docs/report/data/` hold timings and verdicts, not secrets; commit them through a pull request.
 
 Production is served at `https://bountys.in` and at its `onrender.com` address. Where a step says
-`<host>`, use `bountys.in` unless the step names the other address. Status on 8 Dec 2026:
+`<host>`, use `bountys.in` unless the step names the other address. Status on 9 Dec 2026:
 
-- Steps 1 to 3 and 8 are done.
-- Step 4's mail tests are done. Owed: a message sent by the deployed site (the tests ran on the
-  operator's machine), and Brevo's open-tracking image, which the privacy page rules out
-  ([details](email-deliverability.md#checks)).
-- Step 5 was measured on both addresses (5 and 6 Dec), and `TRUSTED_PROXY_COUNT=3` is in `render.yaml`.
-  Still owed: confirm the value in Render's environment settings.
+- Steps 1 to 5, 7 and 8 are done. For step 4, the live site's own verification message arrived; Brevo's
+  tracking is now stated on the privacy page.
+- Step 5 was measured on both addresses (5 and 6 Dec). On 9 Dec the operator confirmed that Render
+  shows `TRUSTED_PROXY_COUNT=3` and that `LOG_PROXY_CHAIN` is gone.
 
 ## 1. Production database version (done)
 
@@ -46,7 +44,7 @@ select status_code, created from net._http_response order by created desc limit 
 select source, count(*), max(started_at) from bounties_tickrun group by source;
 ```
 
-## 4. Domain and email
+## 4. Domain and email (done)
 
 1. Buy the domain. Then follow [email-deliverability.md](email-deliverability.md): authenticate it in
    Brevo, set `EMAIL_URL` and `DEFAULT_FROM_EMAIL` on Render, run mail-tester, send the test messages,
@@ -64,7 +62,7 @@ machine, so also sign up on the live site and receive its verification message: 
 Render's `EMAIL_URL` and `DEFAULT_FROM_EMAIL` work. First check that `EMAIL_URL`
 is set on Render (unset, the link is printed into its logs), and use a throwaway test account.
 
-## 5. Proxy chain
+## 5. Proxy chain (done)
 
 1. On Render, add the environment variable `LOG_PROXY_CHAIN=1` and wait for the redeploy.
 2. From your machine: `curl -s https://<host>/healthz`
@@ -131,7 +129,7 @@ Do the cold measurement **after step 8**: it needs the scheduler paused.
 `pg_cron` row appears within 10 minutes of resuming. If the login p50 is over 1 s, stop and ask: changing
 the password hasher is a decision to take, not a fix to apply.
 
-## 7. Backups and the restore drill
+## 7. Backups and the restore drill (done)
 
 1. Follow [backups.md](backups.md): private repository, token, `age` key pair (keep the private key
    offline), the read-only role, four secrets.

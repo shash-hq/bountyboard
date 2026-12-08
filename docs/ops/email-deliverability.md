@@ -96,8 +96,9 @@ Gmail showed `dkim=pass` (`bountys.in`), `dmarc=pass` and `spf=pass` for Brevo's
 
 **Brevo changes the message.** The application sends plain text; the message received in Gmail was HTML
 only, with an open-tracking image from a Brevo host and a `List-Unsubscribe` header. The link in it still
-pointed at `SITE_URL`. The privacy page says there are no analytics beacons, so this is open until
-tracking is turned off or the page says otherwise.
+pointed at `SITE_URL`. The only setting found in Brevo unlinks opens and clicks from contacts
+("Anonymous email tracking"); it does not remove the tracking, so the privacy page says that the
+provider tracks the mail. On 8 Dec the deployed site's own verification message also arrived.
 
 ## Tightening DMARC
 

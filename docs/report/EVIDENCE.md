@@ -17,7 +17,7 @@ the data was produced at. "Part C step N" is step N of [the launch runbook](../o
 | I7: each move writes its notification in the same transaction | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_outbox_transitions`<br>`apps.bounties.tests_inbox`<br>`mutation: outbox row refused outside a transaction`<br>`mutation: transition and its row in one transaction` | 7d494df | ready |
 | I8: no self-claim, one claim per person, double submit is harmless | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_db_claim_unique`<br>`mutation: constraint unique_bounty_claimant` | 7d494df | ready |
 | I9: contact is exchanged only between campus-verified users; duplicates of a registration number are flagged | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_accept_gating`<br>`apps.accounts.tests_campus_email`<br>`mutation: user locks in accept_claim`<br>`mutation: constraint unique reg_no_hmac` | 7d494df | ready |
-| The same checker runs on a restored copy of the production database | `ops/restore_drill.json: invariants_hold` | `scripts/restore_drill.sh` | `apps.bounties.tests_invariants` |  | waiting on Part C step 7 |
+| The same checker runs on a restored copy of the production database | `ops/restore_drill.json: invariants_hold` | `scripts/restore_drill.sh` | `apps.bounties.tests_invariants` | b67393e | ready |
 
 ## 2. Anomalies found by the audit
 
@@ -60,13 +60,13 @@ the data was produced at. "Part C step N" is step N of [the launch runbook](../o
 | Query counts and timings of the hot paths on a laptop | `bench_1000.json: results`<br>`bench_10000.json: results` | `make bench` | `config.tests_report_numbers` | 7d494df | ready |
 | Cold start and warm response times of the deployed instance | `instance/*.json: warm`<br>`instance/*.json: cold` | `make measure` | `config.tests_measure` |  | waiting on Part C step 6 |
 | Where verification mail lands | `ops/email.json: placement` | `python manage.py send_test_email` | `apps.accounts.tests_send_test_email` | eaf6cad | ready |
-| A backup restores and passes the invariant check | `ops/restore_drill.json: result`<br>`ops/restore_drill.json: restore_seconds` | `scripts/restore_drill.sh` | `config.tests_backup` |  | waiting on Part C step 7 |
+| A backup restores and passes the invariant check | `ops/restore_drill.json: result`<br>`ops/restore_drill.json: restore_seconds` | `scripts/restore_drill.sh` | `config.tests_backup` | b67393e | ready |
 
 ## 5. Limitations
 
 | claim | data file: key | command | backed by | commit | status |
 |---|---|---|---|---|---|
-| Pre-launch: no pilot data | `ops/restore_drill.json: users`<br>`ops/restore_drill.json: bounties` | `scripts/restore_drill.sh` | `config.tests_backup` |  | waiting on Part C step 7 |
+| Pre-launch: production holds next to no data (the counts in a restored copy) | `ops/restore_drill.json: users`<br>`ops/restore_drill.json: bounties` | `scripts/restore_drill.sh` | `config.tests_backup` | b67393e | ready |
 | Experiments ran on a laptop and a CI runner, not the production instance | `manifest.json: machine`<br>`runner_pg17/manifest.json: machine` | `make report-data` | `config.tests_report_numbers` | 33bfdc3, 7d494df | ready |
 | Search is a case-insensitive substring match | `repo:apps/bounties/views.py: title__icontains` | `read the code` | `apps.bounties.tests.BountyViewAndFilterTests` | 7d494df | ready |
 | One campus | `repo:config/settings/base.py: ALLOWED_CAMPUS_DOMAINS` | `read the code` | `apps.accounts.tests_campus_email` | 7d494df | ready |
