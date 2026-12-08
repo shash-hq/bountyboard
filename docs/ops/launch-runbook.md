@@ -14,7 +14,7 @@ Never paste a password, key or connection string into a chat, an issue or a comm
 Production is served at `https://bountys.in` and at its `onrender.com` address. Where a step says
 `<host>`, use `bountys.in` unless the step names the other address. Status on 9 Dec 2026:
 
-- Steps 1 to 8 are done. For step 4, the live site's own verification message arrived; Brevo's
+- Steps 1 to 8 are done; step 6's login limit is waived for the report and still open for the pilot. For step 4, the live site's own verification message arrived; Brevo's
   tracking is now stated on the privacy page.
 - Step 5 was measured on both addresses (5 and 6 Dec). On 9 Dec the operator confirmed that Render
   shows `TRUSTED_PROXY_COUNT=3` and that `LOG_PROXY_CHAIN` is gone.
@@ -83,7 +83,8 @@ your address are client-supplied and must not be counted.
 
 Measured on 9 Dec 2026, India time (`docs/report/data/instance/2026-12-08.json`, dated in UTC). The login
 POST had a p50 of 4.3 s, over the 1 s limit below. The login was by email, which hashes the password
-twice. The operator chose to deal with it after the report work, before the pilot; nothing was changed.
+twice. **Waived for the report by the operator (9 Dec):** the limit is not met and nothing was changed. It is to
+be dealt with before the pilot opens.
 
 Do the cold measurement **after step 8**: it needs the scheduler paused.
 
@@ -173,7 +174,12 @@ six an hour.
 
 ## 9. Demo instance
 
-Not built. The options and the free-tier limits are to be checked and a choice made first.
+**Decided 9 Dec 2026: no hosted demo.** The application is shown running locally with demo data
+(`python manage.py seed_demo` on a development database), with screenshots and a recorded walkthrough.
+
+Why: a second free Render service would share the monthly instance hours with the live site, which uses
+nearly all of them when kept awake, and demo accounts do not belong in the production database. A demo
+on another host can be reconsidered if someone needs a link to click.
 
 ## After any step that writes a data file
 
