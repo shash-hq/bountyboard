@@ -17,8 +17,11 @@ names, so keep your own copy in a password manager.
 1. **Private repository.** Create one, e.g. `bountyboard-backups`, with a README so it has a commit.
 2. **Token.** A fine-grained personal access token limited to that repository, with
    *Contents: read and write*. Note its expiry date: the backups stop when it lapses.
-3. **Key pair**, on your own machine: `brew install age && age-keygen -o bountyboard-age.key`.
-   Keep the file offline and in a password manager. Losing it loses every backup.
+3. **Key pair**, on your own machine: `brew install age && age-keygen -pq=false -o ~/bountyboard-age.key`
+   (outside the repository). Keep the file offline and in a password manager. Losing it loses every backup.
+   `-pq=false` matters: newer `age` makes post-quantum keys by default (`age1pq1...`), which the older
+   `age` on the GitHub runner cannot encrypt to, so every backup fails. The price is a warning on
+   decryption that a future quantum computer could read the file.
 4. **Role.** Run [backup-role.sql](backup-role.sql) in the Supabase SQL editor.
 5. **Secrets** of this (public) repository, each with `gh secret set NAME`:
 
