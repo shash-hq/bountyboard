@@ -87,6 +87,10 @@ Then fill in the table below and commit it (the same answers as recorded above):
 | Outlook | inbox | 8 Dec 2026 |
 | @lpu.co.in | inbox | 8 Dec 2026 |
 
+`email.json` also records a batch to an `lpu.in` address. That is not the campus domain tested here
+(`lpu.co.in`), and no placement was recorded for it. All of these were sent from the operator's machine,
+not by the deployed service.
+
 The same day: mail-tester gave 6.4 out of 10 (the reasons have not been reviewed), and one message read in
 Gmail showed `dkim=pass` (`bountys.in`), `dmarc=pass` and `spf=pass` for Brevo's bounce domain.
 
