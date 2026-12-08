@@ -14,7 +14,7 @@ Never paste a password, key or connection string into a chat, an issue or a comm
 Production is served at `https://bountys.in` and at its `onrender.com` address. Where a step says
 `<host>`, use `bountys.in` unless the step names the other address. Status on 9 Dec 2026:
 
-- Steps 1 to 5, 7 and 8 are done. For step 4, the live site's own verification message arrived; Brevo's
+- Steps 1 to 8 are done. For step 4, the live site's own verification message arrived; Brevo's
   tracking is now stated on the privacy page.
 - Step 5 was measured on both addresses (5 and 6 Dec). On 9 Dec the operator confirmed that Render
   shows `TRUSTED_PROXY_COUNT=3` and that `LOG_PROXY_CHAIN` is gone.
@@ -79,7 +79,11 @@ After that is deployed, check that Render's environment shows `TRUSTED_PROXY_COU
 entries from your own address to the right end, inclusive: that number is the count. Entries left of
 your address are client-supplied and must not be counted.
 
-## 6. Measure the instance
+## 6. Measure the instance (done)
+
+Measured on 9 Dec 2026, India time (`docs/report/data/instance/2026-12-08.json`, dated in UTC). The login
+POST had a p50 of 4.3 s, over the 1 s limit below. The login was by email, which hashes the password
+twice. The operator chose to deal with it after the report work, before the pilot; nothing was changed.
 
 Do the cold measurement **after step 8**: it needs the scheduler paused.
 
