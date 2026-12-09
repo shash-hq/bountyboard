@@ -159,7 +159,7 @@ a.task-title:hover { text-decoration: underline; color: var(--ink); }
 .detail-card { border-radius: 0 16px 16px 16px; padding: 20px; }
 .price-xl { margin: 0; font-size: 50px; line-height: 1; letter-spacing: -0.02em; }
 .detail-title { margin: 12px 0 0; font-size: 26px; line-height: 1.12; letter-spacing: -0.01em; font-weight: 700; }
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 18px 0 0; padding: 12px 0; border-top: 1px solid var(--hair-soft); border-bottom: 1px solid var(--hair-soft); }
+.facts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 18px 0 0; padding: 12px 0; border-top: 1px solid var(--hair-soft); border-bottom: 1px solid var(--hair-soft); }
 .facts dt { font-size: 13px; color: var(--quiet); }
 .facts dd { margin: 3px 0 0; font-size: 14px; font-weight: 600; }
 .detail-desc { margin: 14px 0 0; font-size: 15px; line-height: 1.5; color: var(--body); white-space: pre-line; }
@@ -356,3 +356,8 @@ body.app-screen #main-content { max-width: none; padding-left: 0; padding-right:
 .queue-item { margin-bottom: 16px; }
 .queue-title { font-size: 19px; font-weight: 600; color: var(--ink); text-decoration: none; }
 .queue-title:hover { text-decoration: underline; }
+
+/* Phone app screens end at the tab bar or action bar, as in the references; the legal links live on Me */
+@media (max-width: 899px) { .app-screen .site-footer { display: none; } }
+.legal-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-size: 15px; }
+@media (min-width: 900px) { .legal-links { display: none; } }

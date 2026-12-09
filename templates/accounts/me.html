@@ -132,6 +132,9 @@
       <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button type="submit" class="btn btn-sm">Log out</button></form>
     </div>
     <p class="field-help">Open slots: {{ open_bounties_count }} of {{ open_bounty_cap }} used.</p>
+    <nav class="legal-links" aria-label="About and rules">
+      <a class="fl" href="{% url 'pages:about' %}">About</a><a class="fl" href="{% url 'pages:guidelines' %}">Guidelines</a><a class="fl" href="{% url 'pages:terms' %}">Terms</a><a class="fl" href="{% url 'pages:privacy' %}">Privacy</a>
+    </nav>
   </section>
 </div>
 {% endblock %}
