@@ -31,7 +31,7 @@
       </div>
     </header>
 
-    <div class="messages-container container" aria-live="polite">{% include "partials/messages.html" %}</div>
+    {% if messages %}<div class="messages-container container" aria-live="polite">{% include "partials/messages.html" %}</div>{% endif %}
 
     <main id="main-content" class="landing">
       <!-- 3. Hero -->
@@ -160,7 +160,7 @@
       <!-- 6. What people post -->
       <section class="sec post-sec">
         <div class="sec-in post-in">
-          <div class="sec-head"><h2 class="h2">What people post</h2><p class="sec-sub post-note">These are examples. No graded work done for someone else. Those posts come down.</p></div>
+          <div class="sec-head"><h2 class="h2">What people post</h2><p class="sec-sub post-note">No graded work done for someone else. Those posts come down.</p></div>
           <div class="cats" data-cats>
             <article class="cat" data-cat="Tech"><div class="cat-in"><h3 class="ez cat-h">Tech</h3><ul class="cat-ul"><li>Find the bug in my Django view</li><li>Set up Postgres on my laptop</li><li>Look over my React project before the demo</li></ul></div></article>
             <article class="cat" data-cat="Design"><div class="cat-in"><h3 class="ez cat-h">Design</h3><ul class="cat-ul"><li>Clean up 12 slides for Friday</li><li>A poster for the dance club</li><li>Fix the spacing in my Figma file</li></ul></div></article>
@@ -234,7 +234,7 @@
           <div class="duo-foot">
             <a class="btn-main" href="{% url 'accounts:signup' %}">Post a task</a>
             <div class="dlist" aria-hidden="true">
-              <div class="dlist-top"><span>Your list, for example</span><span class="dleft all" data-dleft>All handed off</span></div>
+              <div class="dlist-top"><span>Your list</span><span class="dleft all" data-dleft>All handed off</span></div>
               <div class="drow tk"><span class="dbox"><svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="dtxt">Printouts, 40 pages</span><span class="dwho2">Riya</span></div>
               <div class="drow tk"><span class="dbox"><svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="dtxt">Fix the broken build</span><span class="dwho2">Dev</span></div>
               <div class="drow tk"><span class="dbox"><svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="dtxt">Parcel from the gate</span><span class="dwho2">Neha</span></div>

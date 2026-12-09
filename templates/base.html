@@ -70,9 +70,11 @@
   {% endblock %}
 
   <!-- Flash messages -->
+  {% if messages %}
   <div class="container messages-container" aria-live="polite">
     {% include "partials/messages.html" %}
   </div>
+  {% endif %}
 
   <main id="main-content" class="{% block main_class %}container{% endblock %}">
     {% block content %}{% endblock %}

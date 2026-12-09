@@ -226,3 +226,15 @@ class CategoryColourTests(TestCase):
             name = f"--cat-{category.value.lower()}"
             self.assertRegex(css, rf"{name}:\s*{hex_};", category)
         self.assertEqual(set(CATEGORY_COLORS), set(Category))
+
+
+class FaqInertSourceTests(TestCase):
+    """The behaviour itself is checked in a browser by scripts/verify_landing.py; this guards the source."""
+
+    def test_the_faq_script_makes_closed_panels_inert_and_aria_hidden(self):
+        from pathlib import Path
+
+        js = (Path(__file__).resolve().parents[2] / "static/js/landing.js").read_text()
+        self.assertIn("setAttribute('inert', '')", js)
+        self.assertIn("setAttribute('aria-hidden', 'true')", js)
+        self.assertIn("removeAttribute('inert')", js)
