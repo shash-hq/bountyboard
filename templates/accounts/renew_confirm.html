@@ -5,7 +5,7 @@
 {% block content %}
 <div class="form-center-container">
   <div class="brutal-card">
-    <h1 class="page-title">CONFIRM RENEWAL</h1>
+    <h1 class="page-title">Confirm renewal</h1>
     <p>Press the button to renew your campus verification.</p>
     <form method="post" novalidate>
       {% csrf_token %}
@@ -16,7 +16,7 @@
           {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
         </div>
       {% endfor %}
-      <button type="submit" class="btn btn-primary btn-block">RENEW &rarr;</button>
+      <button type="submit" class="btn btn-primary btn-block">Renew &rarr;</button>
     </form>
   </div>
 </div>

@@ -182,7 +182,7 @@ class ViewTests(TestCase):
         uid, token = link_for(self.u)
         url = reverse("accounts:renew_confirm", args=[uid, token])
         r = self.client.get(url)
-        self.assertContains(r, "RENEW")
+        self.assertContains(r, "Renew")
         old_row.refresh_from_db()
         self.assertIsNone(old_row.revoked_at)  # a scanner's GET did nothing
         self.assertRedirects(self.client.post(url), reverse("me"))

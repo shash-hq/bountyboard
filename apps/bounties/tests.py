@@ -582,7 +582,7 @@ class ModeratorWorkflowTests(TestCase):
         self.client.force_login(self.mod_user)
         resp = self.client.get(reverse("bounties:mod_queue"))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "CAMPUS MODERATION QUEUE")
+        self.assertContains(resp, "Campus moderation queue")
         self.assertContains(resp, "Suspicious Commercial Ad")
 
     def test_moderator_can_toggle_bounty_visibility(self):

@@ -80,6 +80,12 @@
   </form>
 </section>
 
+<form action="{% url 'pages:set_layout' %}" method="post" class="layout-toggle-form" aria-label="Board display mode">
+  {% csrf_token %}
+  <button type="submit" name="layout" value="grid" class="layout-toggle-btn {% if bb_layout == 'grid' %}active{% endif %}" title="Grid view" aria-pressed="{% if bb_layout == 'grid' %}true{% else %}false{% endif %}">Grid</button>
+  <button type="submit" name="layout" value="list" class="layout-toggle-btn {% if bb_layout == 'list' %}active{% endif %}" title="List view" aria-pressed="{% if bb_layout == 'list' %}true{% else %}false{% endif %}">List</button>
+</form>
+
 <!-- Active Bounties Feed -->
 {% if bounties %}
   <div class="{% if bb_layout == 'list' %}bounty-list{% else %}bounty-grid{% endif %}">

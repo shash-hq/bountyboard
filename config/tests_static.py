@@ -23,7 +23,7 @@ class SelfHostedAssetsTests(SimpleTestCase):
         css_path = ROOT / "static/css/tokens.css"
         urls = re.findall(r"url\(['\"]?([^)'\"]+)['\"]?\)", css_path.read_text())
         font_urls = [u for u in urls if u.endswith(".woff2")]
-        self.assertGreaterEqual(len(font_urls), 2)
+        self.assertGreaterEqual(len(font_urls), 10)  # Eczar 2 weights, Anek Latin 3, each latin + latin-ext
         for u in font_urls:
             with self.subTest(url=u):
                 self.assertTrue((css_path.parent / u).resolve().is_file())
@@ -38,4 +38,32 @@ class SelfHostedAssetsTests(SimpleTestCase):
             with override_settings(STATIC_ROOT=out, STORAGES=storages):
                 call_command("collectstatic", interactive=False, verbosity=0)
             built = "".join(p.read_text() for p in Path(out, "css").glob("tokens.*.css"))
-            self.assertRegex(built, r"archivo-latin\.[0-9a-f]{12}\.woff2")  # hashed, i.e. resolved
+            self.assertRegex(built, r"eczar-latin-800\.[0-9a-f]{12}\.woff2")  # hashed, i.e. resolved
+
+
+class DesignSystemAssetTests(SimpleTestCase):
+    """The old look is gone: its fonts are deleted and nothing references them or the ticker."""
+
+    def test_old_fonts_are_gone_and_unreferenced(self):
+        self.assertFalse(list((ROOT / "static/fonts").glob("archivo*")))
+        self.assertFalse(list((ROOT / "static/fonts").glob("bricolage*")))
+        for pattern in ("static/css/*.css", "templates/**/*.html"):
+            for path in ROOT.glob(pattern):
+                text = path.read_text(encoding="utf-8", errors="ignore").lower()
+                self.assertNotIn("bricolage", text, path)
+                self.assertNotIn("archivo", text, path)
+                self.assertIsNone(re.search(r"(?<![a-z])ticker-", text), path)  # not "sticker-reward"
+
+    def test_every_weight_has_a_latin_ext_file_so_the_rupee_sign_renders(self):
+        css = (ROOT / "static/css/tokens.css").read_text()
+        for family, weight in [("Eczar", 700), ("Eczar", 800), ("Anek Latin", 400), ("Anek Latin", 500), ("Anek Latin", 600)]:
+            faces = re.findall(r"@font-face \{[^}]*\}", css)
+            mine = [f for f in faces if f"font-family: '{family}'" in f and f"font-weight: {weight};" in f]
+            self.assertEqual(len(mine), 2, (family, weight))
+            self.assertTrue(any("U+20B9" in f or "U+20AD-20C0" in f for f in mine), (family, weight))
+            self.assertTrue(all("font-display: swap" in f for f in mine))
+
+    def test_base_template_preloads_the_two_critical_fonts(self):
+        base = (ROOT / "templates/base.html").read_text()
+        self.assertIn("eczar-latin-800.woff2", base)
+        self.assertIn("anek-latin-latin-400.woff2", base)

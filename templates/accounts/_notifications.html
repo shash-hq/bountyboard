@@ -1,7 +1,7 @@
 {# The user's own in-app notifications. Messages are plain text and auto-escaped. #}
 {% if notifications %}
 <div class="brutal-card brutal-card--white">
-  <h2>NOTIFICATIONS{% if unread_notifications %} ({{ unread_notifications }} new){% endif %}</h2>
+  <h2>Notifications{% if unread_notifications %} ({{ unread_notifications }} new){% endif %}</h2>
   <ul>
     {% for n in notifications %}
       <li>

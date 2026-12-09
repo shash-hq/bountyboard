@@ -42,7 +42,7 @@ class FoundationAndPageTests(TestCase):
         """Verify styleguide is accessible in debug mode."""
         response = self.client.get(reverse("pages:styleguide"))
         self.assertEqual(response.status_code, 200)
-        self.assertIn("NEO-BRUTALIST STYLEGUIDE", response.content.decode("utf-8"))
+        self.assertIn("Styleguide", response.content.decode("utf-8"))
 
     @override_settings(DEBUG=False)
     def test_styleguide_in_production(self):

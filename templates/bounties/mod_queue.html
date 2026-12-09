@@ -11,17 +11,17 @@
       <div>
         <div style="display: flex; align-items: center; gap: var(--spacing-3); margin-bottom: var(--spacing-2);">
           <h1 class="page-title" style="margin: 0; font-size: var(--text-3xl);">
-            CAMPUS MODERATION QUEUE
+            Campus moderation queue
           </h1>
-          <span class="stamp-badge stamp-claimed">STAFF ONLY</span>
+          <span class="eyebrow">Staff only</span>
         </div>
         <p style="margin: 0; font-size: var(--text-sm);">
           Review reported listings and manage board safety. You have <strong>bounties.moderate</strong> permissions.
         </p>
       </div>
       <div style="display: flex; gap: var(--spacing-3); flex-wrap: wrap;">
-        <a href="/admin/bounties/report/" class="btn btn-sm btn-white">OPEN DJANGO ADMIN &rarr;</a>
-        <a href="/me/" class="btn btn-sm btn-secondary">&larr; MY DASHBOARD</a>
+        <a href="/admin/bounties/report/" class="btn btn-sm btn-white">Open Django admin &rarr;</a>
+        <a href="/me/" class="btn btn-sm btn-secondary">&larr; Me</a>
       </div>
     </div>
   </div>
@@ -32,7 +32,7 @@
     <div>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-4); border-bottom: var(--border-thick); padding-bottom: var(--spacing-2);">
         <h2 style="font-family: var(--font-display); font-size: var(--text-2xl); margin: 0;">
-          UNRESOLVED ABUSE REPORTS ({{ unresolved_reports|length }})
+          Unresolved abuse reports ({{ unresolved_reports|length }})
         </h2>
         <span style="font-size: var(--text-sm); font-weight: 700;">Needs Review</span>
       </div>
@@ -44,7 +44,7 @@
               <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--spacing-3); margin-bottom: var(--spacing-3);">
                 <div>
                   <span class="chip-category" style="background-color: var(--pink); color: var(--white); margin-right: var(--spacing-2);">
-                    REASON: {{ r.get_reason_display|upper }}
+                    Reason: {{ r.get_reason_display }}
                   </span>
                   <a href="/bounties/{{ r.bounty.pk }}/{{ r.bounty.slug }}/" style="font-family: var(--font-display); font-weight: 800; font-size: var(--text-xl); color: var(--ink); text-decoration: none;">
                     {{ r.bounty.title }}
@@ -71,7 +71,7 @@
                     {% csrf_token %}
                     <input type="hidden" name="action" value="hide_and_resolve">
                     <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Hide this bounty from the public board and mark report resolved?');">
-                      RESOLVE &amp; HIDE BOUNTY
+                      Resolve &amp; hide bounty
                     </button>
                   </form>
 
@@ -79,7 +79,7 @@
                     {% csrf_token %}
                     <input type="hidden" name="action" value="resolve">
                     <button type="submit" class="btn btn-sm btn-mint" onclick="return confirm('Dismiss report and keep bounty visible?');">
-                      DISMISS (KEEP VISIBLE)
+                      Dismiss (keep visible)
                     </button>
                   </form>
                 </div>
@@ -89,7 +89,7 @@
         </div>
       {% else %}
         <div class="empty-box">
-          <div class="empty-title">QUEUE IS CLEAN</div>
+          <div class="empty-title">Queue is clean</div>
           <div class="empty-sub">No pending abuse reports from students. Good campus vibes!</div>
         </div>
       {% endif %}
@@ -99,7 +99,7 @@
     <div>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-4); border-bottom: var(--border-thick); padding-bottom: var(--spacing-2);">
         <h2 style="font-family: var(--font-display); font-size: var(--text-2xl); margin: 0;">
-          HIDDEN BOUNTIES ({{ hidden_bounties|length }})
+          Hidden bounties ({{ hidden_bounties|length }})
         </h2>
         <span style="font-size: var(--text-sm); font-weight: 700;">Not on Public Board</span>
       </div>
@@ -123,7 +123,7 @@
                   <form action="{% url 'bounties:toggle_hide' pk=b.pk %}" method="post" style="display: inline; margin: 0;">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-sm btn-mint" onclick="return confirm('Unhide this bounty and restore to public board?');">
-                      UNHIDE &amp; RESTORE
+                      Unhide &amp; restore
                     </button>
                   </form>
                 </div>
@@ -133,7 +133,7 @@
         </div>
       {% else %}
         <div class="empty-box">
-          <div class="empty-title">NO HIDDEN BOUNTIES</div>
+          <div class="empty-title">No hidden bounties</div>
           <div class="empty-sub">All active student bounties are publicly visible.</div>
         </div>
       {% endif %}
