@@ -307,22 +307,25 @@
   if (faq) {
     var items = $$('.fq', faq);
     faq.classList.add('enh');
+    // Every <details> stays open so the height can animate, so a closed answer is hidden with CSS only.
+    // inert and aria-hidden keep its links out of the tab order and away from screen readers meanwhile.
+    var setOpen = function (d, on) {
+      var panel = d.querySelector('.fqp');
+      d.classList.toggle('on', on);
+      d.querySelector('summary').setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) { panel.removeAttribute('inert'); panel.removeAttribute('aria-hidden'); }
+      else { panel.setAttribute('inert', ''); panel.setAttribute('aria-hidden', 'true'); }
+    };
     items.forEach(function (d) {
       var on = d.hasAttribute('open');
       d.open = true;                       // keep the content rendered so the height can animate
-      d.classList.toggle('on', on);
-      d.querySelector('summary').setAttribute('aria-expanded', on ? 'true' : 'false');
+      setOpen(d, on);
     });
     items.forEach(function (d) {
-      var s = d.querySelector('summary');
-      s.addEventListener('click', function (e) {
+      d.querySelector('summary').addEventListener('click', function (e) {
         e.preventDefault();
         var open = !d.classList.contains('on');
-        items.forEach(function (o) {
-          var is = o === d ? open : false;      // one answer open at a time
-          o.classList.toggle('on', is);
-          o.querySelector('summary').setAttribute('aria-expanded', is ? 'true' : 'false');
-        });
+        items.forEach(function (o) { setOpen(o, o === d ? open : false); });   // one answer open at a time
       });
     });
   }

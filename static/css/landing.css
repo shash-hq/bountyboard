@@ -59,7 +59,7 @@
 }
 
 /* ---- Root and background ------------------------------------------------ */
-.ld { position: relative; overflow: hidden; min-height: 100vh; background: var(--ground); color: var(--ink); }
+.ld { line-height: normal; position: relative; overflow: hidden; min-height: 100vh; background: var(--ground); color: var(--ink); }
 .ld-in { position: relative; z-index: 1; }
 .ld-bg {
   position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -83,7 +83,6 @@
 .sec-head { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; justify-content: space-between; margin: 0 0 36px; }
 .h2 { font-size: clamp(40px, 4.4vw, 56px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
 .sec-sub { margin: 0; font-size: 17px; line-height: 1.5; color: var(--body); }
-@media (max-width: 600px) { .sec-in { padding: 72px 20px; } }
 
 /* ---- Header ------------------------------------------------------------- */
 .ld-head {
@@ -107,7 +106,6 @@
 main.landing { display: block; }
 .hero { max-width: 1280px; margin: 0 auto; padding: 48px 32px 72px; }
 .hero-h1 { margin: 0 0 40px; font-size: var(--ez-88); font-weight: 800; line-height: 0.98; letter-spacing: -0.025em; }
-@media (max-width: 600px) { .hero { padding: 32px 20px 56px; } }
 .hero-row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
 .hero-copy { flex: 1 1 380px; max-width: 460px; padding-top: 40px; }
 .hero-lead { margin: 0; font-size: 21px; line-height: 1.45; color: var(--body); }
@@ -154,7 +152,9 @@ main.landing { display: block; }
 .note.go-b { display: flex; animation: noteB 7s linear forwards; }
 .note-bar { width: 6px; align-self: stretch; border-radius: 5px 0 0 5px; background: var(--cat, #FFFFFF); }
 .note-price { box-shadow: var(--price-band); padding: 0 2px; }
-.fit { position: absolute; inset: 0; perspective: 1700px; perspective-origin: 50% 20%; transform-origin: 50% 40%; }
+.fit { position: absolute; inset: 0; transform-origin: 50% 40%; }
+/* Only the drawer has perspective; the board of blocks is drawn without it, as in the reference */
+.drawer .fit { perspective: 1700px; perspective-origin: 50% 20%; }
 @media (max-width: 1100px) { .fit { transform: scale(.82); } }
 @media (max-width: 700px) { .fit { transform: scale(.6); } .fit.city { transform: scale(.44); } }
 .bob { position: absolute; left: 50%; top: 48%; width: 0; height: 0; transform-style: preserve-3d; animation: bob 6s ease-in-out infinite; }
@@ -308,7 +308,7 @@ main.landing { display: block; }
 .sel-note { margin: 10px 0 16px; font-size: 15px; color: var(--quiet); }
 .city-stage { flex: 1 1 520px; min-width: 0; height: 640px; position: relative; overflow: hidden; touch-action: pan-y; cursor: grab; }
 .plane {
-  position: absolute; left: 50%; top: 50%; width: 680px; height: 408px; margin: -170px 0 0 -340px; transform-style: preserve-3d;
+  position: absolute; left: 50%; top: 50%; width: 680px; height: 408px; margin: -170px 0 0 -330px; transform-style: preserve-3d;
   transform: rotateX(calc(58deg - var(--bx, 0deg))) rotateZ(calc(-40deg + var(--bz, 0deg))); transition: transform .3s ease-out;
 }
 .cell { position: absolute; left: calc(var(--c) * 68px); top: calc(var(--r) * 68px); width: 54px; height: 54px; transform-style: preserve-3d; }
@@ -320,6 +320,13 @@ main.landing { display: block; }
 .cf-left { left: calc(-1 * var(--h)); top: 0; width: var(--h); height: 54px; background: #E4E3DE; transform-origin: right; transform: rotateY(90deg); }
 .cf-top { left: 0; top: 0; width: 54px; height: 54px; padding: 0; cursor: pointer; background: var(--cat, #fff); transform: translateZ(var(--h)); border-radius: 0; }
 .cf-top.on { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* The turned grid is 764px wide, so the stage needs at least that much. Side by side it is 772px at 1280px and
+   wider above; below 1280px it wraps under the copy and has the full width (the reference's 520px basis let it
+   clip at 1280px and below). */
+@media (max-width: 1279px) { .city-stage { flex-basis: 100%; } }
+/* On phones the 44% grid is 336px wide and the stage 32px-gutters narrower; let the stage reach into the gutters. */
+@media (max-width: 600px) { .city-stage { margin-left: -22px; margin-right: -22px; } }
 
 /* ---- What people post --------------------------------------------------- */
 .post-in { padding-bottom: 112px; }
@@ -348,7 +355,6 @@ main.landing { display: block; }
 .trust { background: var(--ink); color: var(--ground); }
 .trust-in { max-width: 1280px; margin: 0 auto; padding: 112px 32px; }
 .trust-h { margin: 0 0 56px; font-size: clamp(44px, 5.4vw, 72px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; max-width: 11em; }
-@media (max-width: 600px) { .trust-in { padding: 80px 20px; } }
 .prf { display: grid; gap: 40px; }
 .pt { cursor: default; }
 .pt-bar { position: relative; height: 2px; background: #3A3A3D; border-radius: 1px; overflow: hidden; }
@@ -412,7 +418,6 @@ main.landing { display: block; }
 
 /* ---- Posting and looking for work -------------------------------------- */
 .duo { max-width: 1280px; margin: 0 auto; padding: 112px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px; }
-@media (max-width: 600px) { .duo { padding: 72px 20px; } }
 .duo-card { background: #FFFFFF; border: 1px solid var(--hair); border-radius: 20px; padding: clamp(28px, 4vw, 48px); display: flex; flex-direction: column; transition: border-color .3s; }
 .duo-card:hover { border-color: var(--ink); }
 .duo-k { margin: 0; font-size: 16px; font-weight: 600; color: var(--quiet); }
@@ -444,7 +449,6 @@ main.landing { display: block; }
 
 /* ---- Questions ---------------------------------------------------------- */
 .faq-sec { max-width: 840px; margin: 0 auto; padding: 16px 32px 112px; }
-@media (max-width: 600px) { .faq-sec { padding: 16px 20px 80px; } }
 .faq-h { margin: 0 0 28px; font-size: clamp(40px, 4.4vw, 56px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
 .faq { border-top: 1px solid var(--hair-strong); }
 .fq { border-bottom: 1px solid var(--hair-strong); }
@@ -473,7 +477,6 @@ main.landing { display: block; }
 
 /* ---- Sign-up block ------------------------------------------------------ */
 .join { max-width: 1280px; margin: 0 auto; padding: 0 32px 104px; }
-@media (max-width: 600px) { .join { padding: 0 20px 72px; } }
 .join-box { background: var(--ink); border-radius: 24px; padding: clamp(40px, 6vw, 88px); display: flex; flex-wrap: wrap; gap: 40px; align-items: center; justify-content: space-between; overflow: hidden; }
 .join-h { font-size: clamp(48px, 6.4vw, 92px); font-weight: 800; line-height: .95; letter-spacing: -0.025em; color: var(--ground); max-width: 8em; }
 .rdr { margin-left: auto; position: relative; flex: none; width: clamp(272px, 30vw, 360px); aspect-ratio: 1 / 1; }
@@ -500,7 +503,6 @@ main.landing { display: block; }
 /* ---- Footer ------------------------------------------------------------- */
 .ld-foot { border-top: 1px solid var(--hair-strong); }
 .foot-in { max-width: 1280px; margin: 0 auto; padding: 40px 32px 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; }
-@media (max-width: 600px) { .foot-in { padding: 40px 20px 36px; } }
 .wm { margin: 0; font-size: clamp(64px, 10vw, 140px); font-weight: 800; line-height: .82; letter-spacing: -0.03em; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: default; }
 .wl { display: inline-block; transform-origin: 50% 85%; border-radius: .08em; }
 .foot-hint { margin: 16px 0 0; font-size: 14px; color: var(--quiet); }
@@ -527,3 +529,28 @@ main.landing { display: block; }
   .hl { background-size: 100% .38em; }
 }
 .ld-head a, .ld-head button { white-space: nowrap; }
+
+/* ---- Motion switched off with the pause control: scenes rest in their final state ------------------
+   (Paused animations would freeze at their first frame, where most scenes are still blank.) */
+html[data-motion="off"] :is(.hw, .pf, .st, .pt, .cat, .drow, .tt, .hc, .hp, .trk-chip, .tt-sum, .note, .ld-pulse) * ,
+html[data-motion="off"] :is(.drow, .tt-sum, .trk-chip, .note, .ld-pulse, .cat-h, .dot, .lbl, .sweep, .pulse, .bob) { animation: none !important; }
+html[data-motion="off"] .hpt { transform: rotate(-2deg) translateY(-.01em); }
+html[data-motion="off"] .hcard { opacity: 1; transform: rotate(-2deg); }
+html[data-motion="off"] .hpin { opacity: 1; transform: none; }
+html[data-motion="off"] .hstamp { opacity: 1; transform: rotate(-9deg); }
+html[data-motion="off"] .dot { opacity: .85; }
+html[data-motion="off"] .lbl { opacity: 1; }
+html[data-motion="off"] .pulse { opacity: .35; transform: scale(1.25); }
+html[data-motion="off"] .hl { background-size: 100% .38em; }
+
+/* The reference sizes its containers with content-box: max-width 1280px is the content, and the
+   32px side padding sits outside it. */
+.ld-head, .hero, .sec-in, .trust-in, .duo, .faq-sec, .join, .foot-in { box-sizing: content-box; }
+
+.ld-actions .btn.ld-login { padding: 11px 18px; }
+.ld-actions .btn-main { padding: 12px 19px; }
+
+/* The reference's rows are content-box: 31px plus the 1px rule, 32px in all */
+.drow { box-sizing: content-box; }
+.selpanel .btn { padding: 12px 20px; font-size: 15px; font-weight: 600; }
+.cat-dot { box-sizing: content-box; }
