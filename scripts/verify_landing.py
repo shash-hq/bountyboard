@@ -118,6 +118,126 @@ def board_fit(browser, base):
     check(not bad, f"board: every block fully inside its stage at rest {bad}")
 
 
+def login_line(browser, base):
+    for w, shown in ((390, True), (800, True), (801, False)):
+        ctx = browser.new_context(viewport={"width": w, "height": 900})
+        page = ctx.new_page()
+        page.goto(base + "/", wait_until="networkidle")
+        vis = page.evaluate("() => { const a = document.querySelector('.ld-have a'); return !!a && !!a.offsetParent }")
+        header_login = page.evaluate("() => { const a = document.querySelector('.ld-login'); return !!a && !!a.offsetParent }")
+        check(vis is shown and header_login is (not shown), f"Log in line: {w}px shows {'the line under the hero buttons' if shown else 'Log in in the header'}")
+        if shown:
+            href = page.get_attribute(".ld-have a", "href")
+            check(href == "/accounts/login/", "Log in line: links to the login page")
+            reached = False
+            for _ in range(20):
+                page.keyboard.press("Tab")
+                if page.evaluate("() => document.activeElement && document.activeElement.matches('.ld-have a')"):
+                    reached = True
+                    break
+            check(reached, "Log in line: reachable with the Tab key")
+        ctx.close()
+
+
+def stamp_position(browser, base):
+    bad = []
+    for w in (360, 390, 600, 699, 700, 768, 1024, 1440):
+        ctx = browser.new_context(viewport={"width": w, "height": 900})
+        page = ctx.new_page()
+        page.goto(base + "/", wait_until="networkidle")
+        page.evaluate("() => document.querySelector('[data-claim]').classList.add('on')")
+        time.sleep(0.8)   # let the slam animation settle
+        r = page.evaluate("""() => { const hc = document.querySelector('[data-claim]');
+            const stamp = document.querySelector('.hstamp').getBoundingClientRect(), word = document.querySelector('.hct').getBoundingClientRect();
+            const h1 = document.querySelector('.hero-h1').getBoundingClientRect();
+            return {stampLeft: stamp.left, wordRight: word.right, stampRight: stamp.right, vw: document.documentElement.clientWidth,
+                    midDelta: Math.abs((stamp.top + stamp.bottom) / 2 - (word.top + word.bottom) / 2),
+                    over: document.documentElement.scrollWidth > document.documentElement.clientWidth}}""")
+        if r["over"] or r["stampRight"] > r["vw"] + 1:
+            bad.append((w, "overflow", r))
+        if w < 700 and (r["stampLeft"] < r["wordRight"] - 1 or r["midDelta"] > 30):
+            bad.append((w, "stamp over the letters or off the line", r))
+        ctx.close()
+    check(not bad, f"CLAIMED stamp: after the period below 700px, no overflow from 360px up {bad[:2]}")
+
+
+def hero_rest_state(browser, base):
+    on = "() => document.querySelectorAll('.hp.on,.hc.on').length"
+    # Resting state: plain headline, with motion off and with reduced motion
+    for label, kw, init in (("motion paused", {}, "localStorage.setItem('bb.motion','off')"),
+                            ("reduced motion", {"reduced_motion": "reduce"}, None)):
+        ctx = browser.new_context(viewport={"width": 1280, "height": 900}, **kw)
+        if init:
+            ctx.add_init_script(init)
+        page = ctx.new_page()
+        page.goto(base + "/", wait_until="networkidle")
+        time.sleep(2)
+        check(page.evaluate(on) == 0, f"hero: plain headline at rest with {label}")
+        page.hover("[data-post]")
+        check(page.evaluate("() => document.querySelector('.hp').classList.contains('on')"), f"hero ({label}): hovering Post it shows the card")
+        page.hover("[data-claim]")
+        check(page.evaluate("() => document.querySelector('.hc').classList.contains('on') && !document.querySelector('.hp').classList.contains('on')"), f"hero ({label}): hovering Claim it shows the stamp, and Post it clears")
+        page.mouse.move(2, 2)
+        check(page.evaluate(on) == 0, f"hero ({label}): moving away clears both")
+        page.focus(".hero-btns a:nth-child(1)")
+        page.keyboard.press("Tab")
+        page.keyboard.press("Shift+Tab")
+        check(page.evaluate("() => document.querySelector('.hp').classList.contains('on')"), f"hero ({label}): keyboard focus on Post a task shows the card")
+        page.keyboard.press("Tab")
+        check(page.evaluate("() => document.querySelector('.hc').classList.contains('on') && !document.querySelector('.hp').classList.contains('on')"), f"hero ({label}): focus moving to Find work shows the stamp only")
+        page.keyboard.press("Tab")
+        check(page.evaluate(on) == 0, f"hero ({label}): focus leaving clears it")
+        ctx.close()
+    # Pausing motion in the middle of the sequence clears the card and the stamp
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script("localStorage.setItem('bb.motion','on')")
+    page = ctx.new_page()
+    page.goto(base + "/", wait_until="networkidle")
+    page.wait_for_function("() => document.querySelectorAll('.hp.on,.hc.on').length === 2", timeout=6000)
+    page.click("[data-motion-toggle]")
+    page.mouse.move(2, 2)
+    time.sleep(0.3)
+    check(page.evaluate(on) == 0, "hero: pausing motion mid-sequence clears the card and the stamp")
+    time.sleep(4)
+    check(page.evaluate(on) == 0, "hero: and the sequence does not restart while paused")
+    ctx.close()
+    # A tap shows the beat and clears it after 1.8 s
+    ctx = browser.new_context(viewport={"width": 390, "height": 800}, has_touch=True, reduced_motion="reduce")
+    page = ctx.new_page()
+    page.goto(base + "/", wait_until="networkidle")
+    page.tap("[data-post]")
+    check(page.evaluate("() => document.querySelector('.hp').classList.contains('on')"), "hero: a tap shows the card")
+    time.sleep(2.3)
+    check(page.evaluate(on) == 0, "hero: the tap clears after 1.8 s")
+    ctx.close()
+
+
+SPY = """(() => { const C = window.AudioContext; window.__ticks = 0;
+  window.AudioContext = function () { const c = new C(); const o = c.createBufferSource.bind(c);
+    c.createBufferSource = () => { window.__ticks++; return o(); }; return c; };
+  window.AudioContext.prototype = C.prototype; })()"""
+
+
+def sound_default(browser, base):
+    for w in (1280, 390):
+        ctx = browser.new_context(viewport={"width": w, "height": 900})
+        ctx.add_init_script(SPY)          # a fresh profile: nothing in localStorage
+        page = ctx.new_page()
+        page.goto(base + "/", wait_until="networkidle")
+        r = page.evaluate("""() => { const b = document.querySelector('[data-sound-toggle]');
+            const vis = s => { const e = b.querySelector(s); return getComputedStyle(e).display !== 'none' };
+            return {stored: localStorage.getItem('bb.sound'), pressed: b.getAttribute('aria-pressed'), title: b.title, waves: vis('.i-on'), cross: vis('.i-off'), on: BB.soundOn()} }""")
+        check(r["stored"] is None and r["pressed"] == "true" and r["waves"] and not r["cross"] and r["on"] and r["title"].startswith("Sound on"),
+              f"sound: a fresh profile at {w}px starts ON with the waves icon {r}")
+        page.mouse.click(300, 700)         # first gesture unlocks audio; empty space makes no tick of its own
+        before = page.evaluate("() => window.__ticks")
+        page.hover(".hero-btns a:nth-child(2)")
+        time.sleep(0.4)
+        after = page.evaluate("() => window.__ticks")
+        check(after > before, f"sound: the hover tick plays after the first click at {w}px ({before} -> {after})")
+        ctx.close()
+
+
 def main():
     if connection.vendor != "postgresql":
         sys.exit("DATABASE_URL must point at PostgreSQL.")
@@ -144,6 +264,10 @@ def main():
             page.close()
             header_wrapping(browser, base)
             reduced_motion(browser, base)
+            login_line(browser, base)
+            stamp_position(browser, base)
+            hero_rest_state(browser, base)
+            sound_default(browser, base)
             board_fit(browser, base)
             browser.close()
         server.shutdown()

@@ -7,7 +7,7 @@ from unittest import mock
 
 from django.core.cache import cache
 from django.db import connection
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
@@ -238,3 +238,40 @@ class FaqInertSourceTests(TestCase):
         self.assertIn("setAttribute('inert', '')", js)
         self.assertIn("setAttribute('aria-hidden', 'true')", js)
         self.assertIn("removeAttribute('inert')", js)
+
+
+class LoginLineTests(LandingTestBase):
+    def test_the_already_have_an_account_line_links_to_login(self):
+        body = self.get().content.decode()
+        self.assertRegex(body, r'class="ld-have">Already have an account\? <a href="%s">Log in</a>' % reverse("accounts:login"))
+
+    def test_the_css_shows_it_at_800px_and_below_after_the_base_rule_that_hides_it(self):
+        from pathlib import Path
+
+        css = (Path(__file__).resolve().parents[2] / "static/css/landing.css").read_text()
+        base = css.index(".ld-have { display: none;")
+        shown = css.index("@media (max-width: 800px) { .ld-login { display: none; } .ld-have { display: block; } }")
+        self.assertLess(base, shown, "an earlier media query is overridden by the later base rule, which hid the line")
+
+
+class SoundDefaultTests(SimpleTestCase):
+    """A fresh profile (nothing in localStorage) starts with sound ON. scripts/verify_landing.py checks the
+    behaviour in a browser, at desktop and phone widths; this guards the three places that decide it."""
+
+    def read(self, rel):
+        from pathlib import Path
+
+        return (Path(__file__).resolve().parents[2] / rel).read_text()
+
+    def test_the_script_defaults_to_on(self):
+        self.assertIn("sound: read('bb.sound') !== 'off'", self.read("static/js/bb.js"))
+
+    def test_the_toggle_markup_starts_pressed_with_the_sound_on_title(self):
+        html = self.read("templates/partials/sound_toggle.html")
+        self.assertIn('aria-pressed="true"', html)
+        self.assertIn('title="Sound on. Click to mute"', html)
+
+    def test_the_off_icon_is_hidden_until_the_toggle_is_unpressed(self):
+        css = self.read("static/css/components.css")
+        self.assertIn('[data-sound-toggle] .i-off, [data-motion-toggle] .i-off { display: none; }', css)
+        self.assertIn('[data-sound-toggle][aria-pressed="false"] .i-off', css)

@@ -93,7 +93,6 @@
 .ld-nav + .ld-actions { margin-left: 0; }
 .ld-head .wordmark { flex: none; }
 @media (max-width: 1100px) { .ld-head { gap: 12px; padding-left: 24px; padding-right: 24px; } .ld-nav { --bnp: 8px; } }
-@media (max-width: 800px) { .ld-login { display: none; } .ld-have { display: block; } }
 @media (max-width: 700px) {
   .ld-head { padding: 16px 20px; gap: 12px; }
   .ld-nav { display: none; }
@@ -101,6 +100,9 @@
 }
 .ld-have { display: none; margin: 16px 0 0; font-size: 15px; color: var(--quiet); }
 .ld-have a { color: var(--ink); font-weight: 600; }
+/* Log in leaves the header at 800px and below; this line takes its place under the hero buttons. It must
+   come after the base rule above, or that rule hides it. */
+@media (max-width: 800px) { .ld-login { display: none; } .ld-have { display: block; } }
 
 /* ---- Hero --------------------------------------------------------------- */
 main.landing { display: block; }
@@ -130,6 +132,8 @@ main.landing { display: block; }
 }
 .hp.on .hpin { opacity: 1; transform: none; transition-delay: .3s; }
 .hstw { position: absolute; right: -.38em; top: -.3em; z-index: 2; pointer-events: none; }
+/* Narrow screens: the stamp sits just after the period of "Claim it.", centred on its line, so it covers no letters */
+@media (max-width: 699px) { .hstw { right: auto; left: 100%; top: 50%; margin-left: .3em; transform: translateY(-50%); } }
 .hstamp {
   display: block; font: 700 .24em/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
   padding: .5em .7em .38em; background: var(--lime); color: var(--ink); border: .11em solid var(--ink); border-radius: .3em;
@@ -517,11 +521,7 @@ main.landing { display: block; }
   .hpt, .hct, .hcard, .hpin, .hstamp, .st-wrap, .st-card, .st-tab, .trk-fill, .trk-chip-pos, .tray, .dcard, .plane,
   .cat, .cat-tab, .fqp, .fqp p, .fqt, .fqi, .hl, .duo-card, .dleft, .dbox, .dwho2, .tt-g, .pt-vis, .bn { transition: none !important; }
   .hw *, .pf *, .st *, .pt *, .cat *, .drow, .tt *, .dcard, .tt-sum, .hc *, .hp * { animation: none !important; }
-  /* The hero shows both of its beats, a posted card and a claimed stamp */
-  .hpt { transform: rotate(-2deg) translateY(-.01em); }
-  .hcard { opacity: 1; transform: rotate(-2deg); }
-  .hpin { opacity: 1; transform: none; }
-  .hstamp { opacity: 1; transform: rotate(-9deg); }
+  /* The hero headline rests plain; its card and stamp show only while hovered, focused or tapped. */
   /* The radar is still: dots lit, labels shown */
   .dot { opacity: .85; }
   .lbl { opacity: 1; }
@@ -534,10 +534,6 @@ main.landing { display: block; }
    (Paused animations would freeze at their first frame, where most scenes are still blank.) */
 html[data-motion="off"] :is(.hw, .pf, .st, .pt, .cat, .drow, .tt, .hc, .hp, .trk-chip, .tt-sum, .note, .ld-pulse) * ,
 html[data-motion="off"] :is(.drow, .tt-sum, .trk-chip, .note, .ld-pulse, .cat-h, .dot, .lbl, .sweep, .pulse, .bob) { animation: none !important; }
-html[data-motion="off"] .hpt { transform: rotate(-2deg) translateY(-.01em); }
-html[data-motion="off"] .hcard { opacity: 1; transform: rotate(-2deg); }
-html[data-motion="off"] .hpin { opacity: 1; transform: none; }
-html[data-motion="off"] .hstamp { opacity: 1; transform: rotate(-9deg); }
 html[data-motion="off"] .dot { opacity: .85; }
 html[data-motion="off"] .lbl { opacity: 1; }
 html[data-motion="off"] .pulse { opacity: .35; transform: scale(1.25); }

@@ -89,18 +89,39 @@
     if (e && e.pointerType && e.pointerType !== 'mouse') return;
     heroHover = false; heroLast = Date.now(); setHero(el, false);
   }
+  // The headline rests plain. Nothing may leave the card or the stamp stuck on: every way out clears both.
+  function heroReset() {
+    clearHeroT(); heroHover = false; heroLast = Date.now();
+    if (hp) setHero(hp, false);
+    if (hc) setHero(hc, false);
+  }
+  document.addEventListener('bb:motion', function (e) { if (!e.detail) heroReset(); });   // paused mid-sequence
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') heroReset(); });
+  window.addEventListener('blur', heroReset);
+  var postSound = function () { BB.tick(2100, 0.4); setTimeout(function () { BB.tick(4300, 0.55); }, 290); };
+  var claimSound = function () { setTimeout(function () { BB.thud(); }, 90); };
   if (hp) {
-    hp.addEventListener('pointerenter', function (e) {
-      heroOn(hp, e, function () { BB.tick(2100, 0.4); setTimeout(function () { BB.tick(4300, 0.55); }, 290); });
-    });
+    hp.addEventListener('pointerenter', function (e) { heroOn(hp, e, postSound); });
     hp.addEventListener('pointerleave', function (e) { heroOff(hp, e); });
+    hp.addEventListener('pointercancel', heroReset);
   }
   if (hc) {
-    hc.addEventListener('pointerenter', function (e) {
-      heroOn(hc, e, function () { setTimeout(function () { BB.thud(); }, 90); });
-    });
+    hc.addEventListener('pointerenter', function (e) { heroOn(hc, e, claimSound); });
     hc.addEventListener('pointerleave', function (e) { heroOff(hc, e); });
+    hc.addEventListener('pointercancel', heroReset);
   }
+  // Keyboard: focusing a hero button shows its beat ("Post a task" posts, "Find work" claims), blur clears it.
+  var heroBtns = $$('.hero-btns a');
+  [[heroBtns[0], hp, postSound], [heroBtns[1], hc, claimSound]].forEach(function (pair) {
+    var btn = pair[0], el = pair[1], sound = pair[2];
+    if (!btn || !el) return;
+    btn.addEventListener('focus', function () {
+      if (!btn.matches(':focus-visible')) return;
+      clearHeroT(); heroHover = true; heroLast = Date.now();
+      if (!el.classList.contains('on')) { setHero(el, true); sound(); }
+    });
+    btn.addEventListener('blur', function () { heroHover = false; heroLast = Date.now(); setHero(el, false); });
+  });
   $$('[data-swing]').forEach(function (s) {
     s.addEventListener('pointerenter', function () {
       var q = s.querySelector('.hq');
