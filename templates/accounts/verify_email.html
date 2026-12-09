@@ -9,7 +9,7 @@
     <h1 class="page-title">Confirm your email</h1>
     <p>You're confirming <strong>{{ email }}</strong>. Enter the password you chose at signup to activate the account.</p>
 
-    {% if error %}<div class="field-error">{{ error }}</div>{% endif %}
+    {% if error %}<div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>{% endif %}
 
     <form method="post" action="{% url 'accounts:verify_email' uid token %}">
       {% csrf_token %}
@@ -21,7 +21,7 @@
       <div class="form-group">
         <label class="form-label" for="id_reg_no">Registration number</label>
         {{ form.reg_no }}
-        {% for e in form.reg_no.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+        {% for e in form.reg_no.errors %}<div class="field-error" role="alert"><span class="sr">Error: </span>{{ e }}</div>{% endfor %}
         <p class="confirm-aside">Your campus email confirms you're on campus. We store only a keyed hash of this number and its last 4 digits. If another account already uses it, a moderator reviews it.</p>
       </div>
       {% endif %}

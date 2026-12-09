@@ -51,3 +51,11 @@ def time_left(deadline):
         return f"{hours}h {minutes}m left"
     else:
         return f"{minutes}m left"
+
+
+@register.simple_tag
+def category_color(category):
+    """The hex colour of a category (see apps/bounties/ui.py)."""
+    from apps.bounties.ui import CATEGORY_COLORS
+
+    return CATEGORY_COLORS.get(category, CATEGORY_COLORS["Other"])

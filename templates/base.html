@@ -27,6 +27,7 @@
   <script src="{% static 'js/bb.js' %}" defer></script>
 </head>
 <body id="top" class="layout-{{ bb_layout }}">
+  {% block body %}
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   {% block header %}
@@ -70,14 +71,10 @@
 
   <!-- Flash messages -->
   <div class="container messages-container" aria-live="polite">
-    {% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'info' }}" role="{% if message.level >= 40 %}alert{% else %}status{% endif %}">
-        <div>{{ message }}</div>
-      </div>
-    {% endfor %}
+    {% include "partials/messages.html" %}
   </div>
 
-  <main id="main-content" class="container" style="flex: 1;">
+  <main id="main-content" class="{% block main_class %}container{% endblock %}">
     {% block content %}{% endblock %}
   </main>
 
@@ -101,6 +98,7 @@
     </div>
   </footer>
   {% endblock %}
+  {% endblock body %}
 
   {% block extra_js %}{% endblock %}
 </body>
