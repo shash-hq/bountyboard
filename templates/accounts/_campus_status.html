@@ -1,6 +1,6 @@
 {# The user's own campus-verification record. Never shows the registration number or card name. #}
 <div class="brutal-card {% if campus_verification %}brutal-card--mint{% else %}brutal-card--white{% endif %}" style="margin-bottom: var(--spacing-8);">
-  <h2 style="font-family: var(--font-display); font-size: var(--text-xl); margin: 0 0 var(--spacing-2) 0;">CAMPUS VERIFICATION</h2>
+  <h2 style="font-family: var(--font-display); font-size: var(--text-xl); margin: 0 0 var(--spacing-2) 0;">Campus verification</h2>
   {% if campus_verification %}
     <p style="margin: 0;">
       <strong>Verified</strong> {{ campus_verification.get_method_display|lower }} on {{ campus_verification.verified_at|date:"M d, Y" }}.

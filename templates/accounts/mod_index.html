@@ -5,7 +5,7 @@
 {% block content %}
 <div class="form-center-container">
   <div class="brutal-card">
-    <h1 class="page-title">IDENTITY LOOKUP</h1>
+    <h1 class="page-title">Identity lookup</h1>
     <p>Find the account bound to a registration number. The number is hashed and not stored; every lookup, hit or miss, is recorded with your reason.</p>
     <p><a href="{% url 'accounts:mod_reviews' %}">Open identity reviews</a></p>
     <form method="post" action="{% url 'accounts:mod_index' %}" novalidate>
@@ -18,7 +18,7 @@
           {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
         </div>
       {% endfor %}
-      <button type="submit" class="btn btn-primary btn-block">LOOK UP &rarr;</button>
+      <button type="submit" class="btn btn-primary btn-block">Look up &rarr;</button>
     </form>
   </div>
   {% if searched %}

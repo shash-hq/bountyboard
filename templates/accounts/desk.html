@@ -5,8 +5,8 @@
 {% block content %}
 <div class="form-center-container">
   <div class="brutal-card">
-    <h1 class="page-title">VERIFIER DESK</h1>
-    <p>Check the student's physical LPU ID card, then enter what you see. Ask them to open <strong>My Dashboard</strong> on their phone for the presence code.
+    <h1 class="page-title">Verifier desk</h1>
+    <p>Check the student's physical LPU ID card, then enter what you see. Ask them to open <strong>Me</strong> on their phone for the presence code.
        You see only their username. Nothing here is shown to anyone else, and no photo of the card is taken or stored.</p>
     <form method="post" action="{% url 'accounts:desk' %}" novalidate>
       {% csrf_token %}
@@ -22,7 +22,7 @@
           {% endfor %}
         </div>
       {% endfor %}
-      <button type="submit" class="btn btn-primary btn-block">MARK VERIFIED &rarr;</button>
+      <button type="submit" class="btn btn-primary btn-block">Mark verified &rarr;</button>
     </form>
   </div>
 </div>

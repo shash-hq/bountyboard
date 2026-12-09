@@ -58,7 +58,7 @@ class AccessTests(DeskViewTestCase):
     def test_verifier_sees_the_desk_and_a_nav_link(self):
         r = self.client.get(reverse("accounts:desk"))
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, "VERIFY DESK")
+        self.assertContains(r, "Verify desk")
 
     def test_others_do_not_get_the_nav_link(self):
         self.client.force_login(self.student)
