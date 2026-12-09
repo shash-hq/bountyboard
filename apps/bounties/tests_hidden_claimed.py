@@ -29,4 +29,4 @@ class HiddenClaimedBountyTests(Base):
         self.bounty.refresh_from_db()
         self.assertTrue(can_view_hidden_bounty(self.claimant, self.bounty))
         self.client.force_login(self.poster)
-        self.assertContains(self.client.get(self.url), '<span class="stamp-badge stamp-cancelled">CANCELLED</span>', html=True)
+        self.assertContains(self.client.get(self.url), '<span class="stamp-badge stamp-cancelled tilt">CANCELLED</span>', html=True)

@@ -423,7 +423,7 @@ class ClaimsLifecycleAndPermissionDenialTests(TestCase):
         res_claimant_before = self.client.get(
             reverse("bounties:detail", kwargs={"pk": self.bounty.pk, "slug": self.bounty.slug})
         )
-        self.assertNotContains(res_claimant_before, "POSTER EMAIL:")
+        self.assertNotContains(res_claimant_before, "Poster email")
 
         # Accept claim
         accept_claim(c1.id, self.poster)
@@ -432,7 +432,7 @@ class ClaimsLifecycleAndPermissionDenialTests(TestCase):
         res_claimant_after = self.client.get(
             reverse("bounties:detail", kwargs={"pk": self.bounty.pk, "slug": self.bounty.slug})
         )
-        self.assertContains(res_claimant_after, "POSTER EMAIL:")
+        self.assertContains(res_claimant_after, "Poster email")
         self.assertContains(res_claimant_after, self.poster.email)
 
         # After accept: the poster now sees the accepted claimant's contact
@@ -501,7 +501,7 @@ class SessionAndCookieFeatureTests(TestCase):
 
         res_board = self.client.get(reverse("board"))
         self.assertEqual(res_board.status_code, 200)
-        self.assertContains(res_board, "RECENT:")
+        self.assertContains(res_board, "Recently viewed")
         self.assertContains(res_board, b.title[:20])
 
     def test_layout_cookie_switch_and_rendering(self):
@@ -634,7 +634,7 @@ class ModeratorWorkflowTests(TestCase):
         self.client.force_login(self.mod_user)
         resp_mod = self.client.get(detail_url)
         self.assertEqual(resp_mod.status_code, 200)
-        self.assertContains(resp_mod, "MODERATOR TOOLS")
+        self.assertContains(resp_mod, "Moderator tools")
 
     def test_moderator_resolve_report_and_hide_bounty(self):
         """Verify resolving report with action=hide_and_resolve marks report resolved and hides bounty."""

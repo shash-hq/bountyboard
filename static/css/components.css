@@ -136,13 +136,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 [data-sound-toggle][aria-pressed="false"] .i-off, [data-motion-toggle][aria-pressed="false"] .i-off { display: block; }
 
 /* ---- Cards ------------------------------------------------------------- */
-.card, .brutal-card {
+.card {
   background: var(--card); border: 1px solid var(--hair); border-radius: 14px;
   padding: 20px; position: relative;
 }
-.brutal-card--yellow { background: #F6F5F1; }
-.brutal-card--mint { border: 1.5px solid var(--ink); }
-.brutal-card--pink { border-style: dashed; border-color: var(--quiet); }
+.card-soft { background: #F6F5F1; }
+.card-dashed { border-style: dashed; border-color: var(--quiet); }
 
 /* Task card: a category-coloured tab, then a white body */
 .task-tab, .chip-category {
@@ -156,7 +155,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .chip-category[data-cat="Errands"], .task-tab[data-cat="Errands"] { background: var(--cat-errands); }
 .chip-category[data-cat="Other"], .task-tab[data-cat="Other"] { background: var(--cat-other); }
 .task-body {
-  background: var(--card); border: 1.5px solid var(--ink); border-radius: var(--radius-card);
+  display: block; background: var(--card); border: 1px solid var(--hair); border-radius: var(--radius-card);
   padding: 16px 16px 14px;
 }
 
@@ -250,3 +249,25 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 h1, h2, h3, .page-title { overflow-wrap: anywhere; }
 
 #main-content { flex: 1; }
+
+/* Category colour as a variable, for avatars, dots and tabs */
+[data-cat="Tech"] { --cat: var(--cat-tech); }
+[data-cat="Design"] { --cat: var(--cat-design); }
+[data-cat="Writing"] { --cat: var(--cat-writing); }
+[data-cat="Academics"] { --cat: var(--cat-academics); }
+[data-cat="Errands"] { --cat: var(--cat-errands); }
+[data-cat="Other"] { --cat: var(--cat-other); }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.i-sm { width: 15px; height: 15px; }
+.i-lg { width: 26px; height: 26px; stroke-width: 2.4; }
+.js-only { display: none; }
+.js .js-only { display: block; }
+.js .nojs-only { display: none; }
+.js .js-only.inline, .js button.js-only, .js a.js-only { display: inline-flex; }
+.quiet { color: var(--quiet); }
+.push { margin-left: auto; }
+.btn-main-danger { background: var(--error); color: #FFFFFF; box-shadow: none; }
+.btn-main-danger:hover { background: var(--error); color: #FFFFFF; box-shadow: 0 4px 0 var(--ink); }
+.cat-dot { display: inline-block; width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--cat, var(--cat-other)); box-sizing: content-box; }
+[hidden] { display: none !important; }

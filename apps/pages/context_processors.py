@@ -1,5 +1,8 @@
 from django.conf import settings
 
+from django.utils.functional import SimpleLazyObject
+
+from apps.bounties import inbox
 from apps.bounties.policies import can_moderate, can_verify_students
 
 
@@ -14,4 +17,6 @@ def global_ui_context(request):
         "can_moderate": can_moderate(request.user) if hasattr(request, "user") else False,
         "can_verify_students": can_verify_students(request.user) if hasattr(request, "user") else False,
         "DEBUG": settings.DEBUG,
+        # The Inbox badge in the tab bar and header. Lazy: the query runs only on pages that print it.
+        "nav_unread": SimpleLazyObject(lambda: inbox.unread_count(request.user)) if getattr(request, "user", None) and request.user.is_authenticated else 0,
     }

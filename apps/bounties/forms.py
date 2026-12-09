@@ -37,7 +37,7 @@ class BountyForm(forms.ModelForm):
                 "min": "10",
                 "max": "10000",
                 "step": "10",
-                "placeholder": "₹ Amount (10 to 10,000)",
+                "placeholder": "0",
             }),
         }
 

@@ -1,202 +1,137 @@
 {% extends "base.html" %}
+{% load bounty_tags %}
 
-{% block title %}My Dashboard | Bounty Board{% endblock %}
+{% block title %}Me | Bounty Board{% endblock %}
+{% block body_class %}app-screen{% endblock %}
 
 {% block content %}
-<div style="padding-top: var(--spacing-6); padding-bottom: var(--spacing-12);">
-  <!-- Top Profile Card -->
-  <div class="brutal-card brutal-card--yellow" style="margin-bottom: var(--spacing-8);">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--spacing-4);">
-      <div>
-        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-3); margin-bottom: var(--spacing-2);">
-          <h1 class="page-title" style="margin: 0; font-size: var(--text-3xl);">
-            {{ user.username|upper }}
-          </h1>
-          {% if is_moderator %}
-            <span class="stamp-badge stamp-claimed">MODERATOR</span>
-          {% elif is_campus_verified %}
-            <span class="stamp-badge stamp-open">CAMPUS VERIFIED</span>
-          {% else %}
-            <span class="stamp-badge stamp-claimed">EMAIL VERIFIED</span>
-          {% endif %}
-        </div>
-        <p style="margin: 0; font-size: var(--text-sm); color: var(--muted-ink);">
-          Email: <strong>{{ user.email }}</strong> &bull; Open Bounties: <strong>{{ open_bounties_count }}/{{ open_bounty_cap }}</strong>
-        </p>
-      </div>
+<div class="app-wrap me">
+  <div class="app-bar">
+    <a class="icon-link" href="{% url 'board' %}" aria-label="Back to the board"><svg class="i"><use href="#i-back"></use></svg></a>
+    <span class="push"></span>
+    <a class="icon-link" href="{% url 'accounts:contact_handle' %}" aria-label="Contact handle settings"><svg class="i"><use href="#i-gear"></use></svg></a>
+  </div>
 
-      <div style="display: flex; gap: var(--spacing-3); flex-wrap: wrap;">
-        {% if is_moderator %}
-          <a href="{% url 'bounties:mod_queue' %}" class="btn btn-secondary">MODERATOR QUEUE</a>
-        {% endif %}
-        <a href="{% url 'accounts:contact_handle' %}" class="btn btn-secondary">CONTACT HANDLE</a>
-        <a href="/bounties/new/" class="btn btn-primary">+ POST NEW BOUNTY</a>
-      </div>
+  <header class="me-head">
+    <span class="avatar xl dark" aria-hidden="true">{{ user.username|initials }}</span>
+    <div class="me-who">
+      <h1 class="ez me-name">{{ user.username }}</h1>
+      <p class="num quiet">{% if is_moderator %}Moderator{% elif is_campus_verified %}Campus verified{% else %}Email verified{% endif %}, joined {{ user.date_joined|date:"F Y" }}</p>
     </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><p class="stat-n num">{{ jobs_done|length }}</p><p class="stat-l">jobs done</p></div>
+    <div class="stat"><p class="stat-n num">{{ posted_bounties|length }}</p><p class="stat-l">tasks posted</p></div>
+    <div class="stat"><p class="stat-n num">{{ open_bounties_count }}<span class="stat-of"> of {{ open_bounty_cap }}</span></p><p class="stat-l">open slots</p></div>
+  </div>
+
+  <div class="tabs-wrap" data-tabs>
+    <section class="tabpanel" data-tab="work" id="work" aria-labelledby="work-h">
+      <h2 class="ez side-h" id="work-h">Work done ({{ jobs_done|length }})</h2>
+      {% if jobs_done %}
+        {% with top=jobs_done.0 %}
+        <div class="jobstack">
+          <a class="jobtop" href="{{ top.bounty.get_absolute_url }}">
+            <span class="task-tab" data-cat="{{ top.bounty.category }}">{{ top.bounty.category }}</span>
+            <span class="task-body">
+              <span class="task-row"><span class="price">{{ top.bounty.reward|inr_format }}</span><span class="stamp-badge stamp-done">DONE</span></span>
+              <span class="task-title">{{ top.bounty.title }}</span>
+              <span class="task-foot num">For {{ top.bounty.poster.username }} · {{ top.bounty.updated_at|date:"j M" }}</span>
+            </span>
+          </a>
+          <div class="jobtray">
+            {% for j in jobs_done|slice:"1:6" %}
+              <a class="jobrow" data-cat="{{ j.bounty.category }}" href="{{ j.bounty.get_absolute_url }}"><span class="jobrow-t">{{ j.bounty.category }} · {{ j.bounty.title }}</span><span class="num">{{ j.bounty.reward|inr_format }}</span></a>
+            {% endfor %}
+            <div class="jobcount"><span class="num">{{ jobs_done|length }} finished job{{ jobs_done|length|pluralize }}</span><span class="jobhandle" aria-hidden="true"></span></div>
+          </div>
+        </div>
+        {% endwith %}
+      {% else %}
+        <div class="empty-box compact"><div class="empty-title">No finished jobs yet</div><div class="empty-sub">When a poster marks your task done, it lands here.</div><a href="{% url 'board' %}" class="btn-main btn-sm">Find a task</a></div>
+      {% endif %}
+    </section>
+
+    <section class="tabpanel" data-tab="posted" id="tasks" aria-labelledby="posted-h">
+      <h2 class="ez side-h" id="posted-h">Posted ({{ posted_bounties|length }})</h2>
+      {% for b in posted_bounties %}
+        <article class="my-task">
+          <span class="task-tab" data-cat="{{ b.category }}">{{ b.category }}</span>
+          <div class="task-body">
+            <span class="task-row">
+              <span class="price">{{ b.reward|inr_format }}</span>
+              {% if b.is_expired %}<span class="stamp-badge stamp-expired">EXPIRED</span>
+              {% elif b.status == 'OPEN' %}<span class="stamp-badge stamp-open">OPEN</span>
+              {% elif b.status == 'CLAIMED' %}<span class="stamp-badge stamp-claimed">CLAIMED</span>
+              {% elif b.status == 'DONE' %}<span class="stamp-badge stamp-done">DONE</span>
+              {% else %}<span class="stamp-badge stamp-cancelled">CANCELLED</span>{% endif %}
+            </span>
+            <a class="task-title" href="{{ b.get_absolute_url }}">{{ b.title }}</a>
+            <p class="my-task-meta num quiet">{{ b.claims.count }} pitch{{ b.claims.count|pluralize:",es" }} · due {{ b.deadline|date:"j M, g:i a" }}{% if b.accepted_claim %} · picked {{ b.accepted_claim.claimant.username }} (contact details are on the task page){% endif %}</p>
+            <div class="action-row">
+              <a href="{{ b.get_absolute_url }}" class="btn btn-sm">View pitches</a>
+              {% if b.status == 'OPEN' and not b.is_expired %}
+                <a href="{% url 'bounties:edit' b.pk %}" class="btn btn-sm">Edit</a>
+                {% url 'bounties:cancel' b.pk as cancel_url %}
+                {% include "partials/confirm.html" with label="Cancel" question="Cancel this task? This cannot be undone." action=cancel_url yes="Yes, cancel it" danger=True %}
+              {% endif %}
+              {% if b.status == 'CLAIMED' %}
+                {% url 'bounties:done' b.pk as done_url %}
+                {% include "partials/confirm.html" with label="Mark done" question="Mark this task as done? Only do this once you have paid." action=done_url yes="Yes, it is done" %}
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <div class="empty-box compact"><div class="empty-title">Nothing posted yet</div><div class="empty-sub">Got something to hand off? Put a price on it.</div><a href="{% url 'bounties:create' %}" class="btn-main btn-sm">Post a task</a></div>
+      {% endfor %}
+    </section>
+
+    <section class="tabpanel" data-tab="pitches" id="pitches" aria-labelledby="pitches-h">
+      <h2 class="ez side-h" id="pitches-h">Pitches ({{ submitted_claims|length }})</h2>
+      {% for c in submitted_claims %}
+        <article class="my-task">
+          <span class="task-tab" data-cat="{{ c.bounty.category }}">{{ c.bounty.category }}</span>
+          <div class="task-body">
+            <span class="task-row">
+              <span class="price">{{ c.bounty.reward|inr_format }}</span>
+              {% if c.status == 'ACCEPTED' %}<span class="tag tag-solid">Accepted</span>
+              {% elif c.status == 'PENDING' %}<span class="tag">Pending</span>
+              {% elif c.status == 'REJECTED' %}<span class="tag tag-muted">Rejected</span>
+              {% elif c.status == 'WITHDRAWN' %}<span class="tag tag-muted">Withdrawn</span>
+              {% else %}<span class="tag tag-muted">Cancelled</span>{% endif %}
+            </span>
+            <a class="task-title" href="{{ c.bounty.get_absolute_url }}">{{ c.bounty.title }}</a>
+            <p class="my-task-meta num quiet">Posted by {{ c.bounty.poster.username }} · pitched {{ c.created_at|date:"j M" }}</p>
+            <p class="claim-msg">{{ c.message }}</p>
+            {% if c.status == 'ACCEPTED' %}<p class="field-help">You were picked. The poster's contact details are on the task page.</p>{% endif %}
+            <div class="action-row">
+              <a href="{{ c.bounty.get_absolute_url }}" class="btn btn-sm">View task</a>
+              {% if c.status == 'PENDING' %}
+                {% url 'claim_withdraw' c.pk as withdraw_url %}
+                {% include "partials/confirm.html" with label="Withdraw" question="Withdraw your pitch?" action=withdraw_url yes="Yes, withdraw" danger=True %}
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <div class="empty-box compact"><div class="empty-title">No pitches yet</div><div class="empty-sub">Find a task in your wheelhouse and pitch for it.</div><a href="{% url 'board' %}" class="btn-main btn-sm">Browse the board</a></div>
+      {% endfor %}
+    </section>
   </div>
 
   {% include "accounts/_notifications.html" %}
   {% include "accounts/_campus_status.html" %}
 
-  <!-- Dashboard 2-column or stacked view -->
-  <div style="display: flex; flex-direction: column; gap: var(--spacing-10);">
-    
-    <!-- SECTION 1: Bounties I Posted -->
-    <div>
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-4); border-bottom: var(--border-thick); padding-bottom: var(--spacing-2);">
-        <h2 style="font-family: var(--font-display); font-size: var(--text-2xl); margin: 0;">
-          BOUNTIES POSTED BY ME ({{ posted_bounties|length }})
-        </h2>
-        <span style="font-size: var(--text-sm); font-weight: 700;">Max 5 Open</span>
-      </div>
-
-      {% if posted_bounties %}
-        <div style="display: flex; flex-direction: column; gap: var(--spacing-4);">
-          {% for b in posted_bounties %}
-            <div class="brutal-card {% cycle 'brutal-card--white' 'brutal-card--mint' %}">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--spacing-3); margin-bottom: var(--spacing-3);">
-                <div>
-                  <span class="chip-category" data-cat="{{ b.category }}" style="margin-right: var(--spacing-2);">{{ b.category }}</span>
-                  <a href="/bounties/{{ b.pk }}/{{ b.slug }}/" style="font-family: var(--font-display); font-weight: 800; font-size: var(--text-xl); color: var(--ink); text-decoration: none;">
-                    {{ b.title }}
-                  </a>
-                </div>
-                <div style="display: flex; align-items: center; gap: var(--spacing-3);">
-                  <span class="sticker-reward">₹{{ b.reward }}</span>
-                  {% if b.is_expired %}
-                    <span class="stamp-badge stamp-expired">EXPIRED</span>
-                  {% elif b.status == 'OPEN' %}
-                    <span class="stamp-badge stamp-open">OPEN</span>
-                  {% elif b.status == 'CLAIMED' %}
-                    <span class="stamp-badge stamp-claimed">CLAIMED</span>
-                  {% elif b.status == 'DONE' %}
-                    <span class="stamp-badge stamp-done">DONE</span>
-                  {% elif b.status == 'CANCELLED' %}
-                    <span class="stamp-badge stamp-cancelled">CANCELLED</span>
-                  {% endif %}
-                </div>
-              </div>
-
-              <p style="font-size: var(--text-sm); color: #333333; margin: 0 0 var(--spacing-4) 0; line-height: 1.4;">
-                {{ b.description|truncatewords:30 }}
-              </p>
-
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-3); border-top: 1.5px dashed var(--ink); padding-top: var(--spacing-3); font-size: var(--text-xs);">
-                <div>
-                  <strong>Deadline:</strong> {{ b.deadline|date:"M d, Y H:i" }} &bull;
-                  <strong>Total Claims:</strong> {{ b.claims.count }}
-                  {% if b.accepted_claim %}
-                    &bull; <strong>Accepted:</strong> {{ b.accepted_claim.claimant.username }} (contact details are on the bounty page)
-                  {% endif %}
-                </div>
-
-                <div style="display: flex; gap: var(--spacing-2); align-items: center;">
-                  <a href="/bounties/{{ b.pk }}/{{ b.slug }}/" class="btn btn-sm">VIEW &amp; CLAIMS</a>
-                  
-                  {% if b.status == 'OPEN' and not b.is_expired %}
-                    <a href="/bounties/{{ b.pk }}/edit/" class="btn btn-sm">EDIT</a>
-                    <form action="/bounties/{{ b.pk }}/cancel/" method="post" style="display: inline; margin: 0;">
-                      {% csrf_token %}
-                      <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Cancel this bounty?');">CANCEL</button>
-                    </form>
-                  {% endif %}
-
-                  {% if b.status == 'CLAIMED' %}
-                    <form action="/bounties/{{ b.pk }}/done/" method="post" style="display: inline; margin: 0;">
-                      {% csrf_token %}
-                      <button type="submit" class="btn btn-sm btn-mint" onclick="return confirm('Mark this bounty as done? Offline payment should be completed.');">MARK DONE</button>
-                    </form>
-                  {% endif %}
-                </div>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      {% else %}
-        <div class="empty-box">
-          <div class="empty-title">NO BOUNTIES POSTED YET</div>
-          <div class="empty-sub">Got a coding bug, PCB soldering task, or slide deck to polish? Put a reward on it!</div>
-          <a href="/bounties/new/" class="btn btn-primary">+ POST YOUR FIRST BOUNTY</a>
-        </div>
-      {% endif %}
+  <section class="me-section" aria-labelledby="account-h">
+    <h2 class="ez side-h" id="account-h">Account</h2>
+    <div class="action-row">
+      <a href="{% url 'accounts:contact_handle' %}" class="btn btn-sm">Contact handle</a>
+      {% if is_moderator %}<a href="{% url 'bounties:mod_queue' %}" class="btn btn-sm">Moderation queue</a>{% endif %}
+      <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button type="submit" class="btn btn-sm">Log out</button></form>
     </div>
-
-    <!-- SECTION 2: My Claims on Other Bounties -->
-    <div>
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-4); border-bottom: var(--border-thick); padding-bottom: var(--spacing-2);">
-        <h2 style="font-family: var(--font-display); font-size: var(--text-2xl); margin: 0;">
-          MY CLAIMS ({{ submitted_claims|length }})
-        </h2>
-        <span style="font-size: var(--text-sm); font-weight: 700;">Tasks you offered to solve</span>
-      </div>
-
-      {% if submitted_claims %}
-        <div style="display: flex; flex-direction: column; gap: var(--spacing-4);">
-          {% for c in submitted_claims %}
-            <div class="brutal-card {% if c.status == 'ACCEPTED' %}brutal-card--mint{% elif c.status == 'REJECTED' %}brutal-card--white{% else %}brutal-card--yellow{% endif %}">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--spacing-3); margin-bottom: var(--spacing-2);">
-                <div>
-                  <a href="/bounties/{{ c.bounty.pk }}/{{ c.bounty.slug }}/" style="font-family: var(--font-display); font-weight: 800; font-size: var(--text-lg); color: var(--ink); text-decoration: none;">
-                    {{ c.bounty.title }}
-                  </a>
-                  <div style="font-size: var(--text-xs); color: var(--muted-ink); margin-top: 2px;">
-                    Poster: <strong>{{ c.bounty.poster.username }}</strong>
-                  </div>
-                </div>
-                <div style="display: flex; align-items: center; gap: var(--spacing-3);">
-                  <span class="sticker-reward">₹{{ c.bounty.reward }}</span>
-                  {% if c.status == 'ACCEPTED' %}
-                    <span class="stamp-badge stamp-open">ACCEPTED 🎉</span>
-                  {% elif c.status == 'PENDING' %}
-                    <span class="stamp-badge stamp-claimed">PENDING REVIEW</span>
-                  {% elif c.status == 'REJECTED' %}
-                    <span class="stamp-badge stamp-cancelled">REJECTED</span>
-                  {% elif c.status == 'WITHDRAWN' %}
-                    <span class="stamp-badge stamp-expired">WITHDRAWN</span>
-                  {% elif c.status == 'CANCELLED' %}
-                    <span class="stamp-badge stamp-cancelled">CANCELLED</span>
-                  {% endif %}
-                </div>
-              </div>
-
-              <!-- My pitch -->
-              <div style="background-color: var(--white); border: 2px solid var(--ink); padding: var(--spacing-3); margin: var(--spacing-2) 0; font-size: var(--text-sm);">
-                <strong>Your pitch:</strong> {{ c.message }}
-              </div>
-
-              {% if c.status == 'ACCEPTED' %}
-                <div style="background-color: var(--mint); border: 2px solid var(--ink); padding: var(--spacing-3); font-weight: 700; font-size: var(--text-sm); margin-bottom: var(--spacing-2);">
-                  🎉 YOUR CLAIM WAS ACCEPTED! The poster's contact details are on the bounty page. Coordinate directly and settle offline!
-                </div>
-              {% endif %}
-
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-3); padding-top: var(--spacing-2); font-size: var(--text-xs);">
-                <div>
-                  Submitted on {{ c.created_at|date:"M d, Y H:i" }}
-                </div>
-
-                <div>
-                  {% if c.status == 'PENDING' %}
-                    <form action="/claims/{{ c.pk }}/withdraw/" method="post" style="display: inline; margin: 0;">
-                      {% csrf_token %}
-                      <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Withdraw your claim?');">WITHDRAW CLAIM</button>
-                    </form>
-                  {% endif %}
-                  <a href="/bounties/{{ c.bounty.pk }}/{{ c.bounty.slug }}/" class="btn btn-sm">VIEW BOUNTY</a>
-                </div>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      {% else %}
-        <div class="empty-box">
-          <div class="empty-title">NO CLAIMS SUBMITTED</div>
-          <div class="empty-sub">Explore the board, find a problem in your wheelhouse, and claim a bounty!</div>
-          <a href="{% url 'board' %}" class="btn btn-primary">BROWSE LIVE BOUNTIES &rarr;</a>
-        </div>
-      {% endif %}
-    </div>
-
-  </div>
+    <p class="field-help">Open slots: {{ open_bounties_count }} of {{ open_bounty_cap }} used.</p>
+  </section>
 </div>
 {% endblock %}

@@ -167,18 +167,4 @@
   --text-2xl: 28px;
   --text-3xl: 40px;
   --text-huge: 56px;
-
-  /* Compatibility names used by templates that have not been restyled yet (app screens, phase 3).
-     They map the old names onto the new palette, so those pages render in the new look. */
-  --bg-cream: #F6F5F1;
-  --cream: #F6F5F1;
-  --white: var(--card);
-  --yellow: var(--lime);
-  --mint: var(--cat-academics);
-  --pink: var(--error);
-  --muted-ink: var(--quiet);
-  --border-thick: 1.5px solid var(--ink);
-  --shadow-hard: none;
-  --shadow-subtle: none;
-  --shadow-hover: none;
 }

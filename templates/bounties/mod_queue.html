@@ -1,144 +1,62 @@
 {% extends "base.html" %}
+{% load bounty_tags %}
 
-{% block title %}Moderator Queue | Bounty Board{% endblock %}
+{% block title %}Moderation queue | Bounty Board{% endblock %}
 
 {% block content %}
-<div style="padding-top: var(--spacing-6); padding-bottom: var(--spacing-12);">
-  
-  <!-- Header Card -->
-  <div class="brutal-card brutal-card--pink" style="margin-bottom: var(--spacing-8);">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--spacing-4);">
-      <div>
-        <div style="display: flex; align-items: center; gap: var(--spacing-3); margin-bottom: var(--spacing-2);">
-          <h1 class="page-title" style="margin: 0; font-size: var(--text-3xl);">
-            Campus moderation queue
-          </h1>
-          <span class="eyebrow">Staff only</span>
-        </div>
-        <p style="margin: 0; font-size: var(--text-sm);">
-          Review reported listings and manage board safety. You have <strong>bounties.moderate</strong> permissions.
-        </p>
-      </div>
-      <div style="display: flex; gap: var(--spacing-3); flex-wrap: wrap;">
-        <a href="/admin/bounties/report/" class="btn btn-sm btn-white">Open Django admin &rarr;</a>
-        <a href="/me/" class="btn btn-sm btn-secondary">&larr; Me</a>
-      </div>
-    </div>
-  </div>
-
-  <div style="display: flex; flex-direction: column; gap: var(--spacing-10);">
-    
-    <!-- SECTION 1: Unresolved Reports -->
+<div class="plain-page">
+  <header class="plain-head">
     <div>
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-4); border-bottom: var(--border-thick); padding-bottom: var(--spacing-2);">
-        <h2 style="font-family: var(--font-display); font-size: var(--text-2xl); margin: 0;">
-          Unresolved abuse reports ({{ unresolved_reports|length }})
-        </h2>
-        <span style="font-size: var(--text-sm); font-weight: 700;">Needs Review</span>
-      </div>
-
-      {% if unresolved_reports %}
-        <div style="display: flex; flex-direction: column; gap: var(--spacing-4);">
-          {% for r in unresolved_reports %}
-            <div class="brutal-card brutal-card--white">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--spacing-3); margin-bottom: var(--spacing-3);">
-                <div>
-                  <span class="chip-category" style="background-color: var(--pink); color: var(--white); margin-right: var(--spacing-2);">
-                    Reason: {{ r.get_reason_display }}
-                  </span>
-                  <a href="/bounties/{{ r.bounty.pk }}/{{ r.bounty.slug }}/" style="font-family: var(--font-display); font-weight: 800; font-size: var(--text-xl); color: var(--ink); text-decoration: none;">
-                    {{ r.bounty.title }}
-                  </a>
-                </div>
-                <div>
-                  <span class="sticker-reward">₹{{ r.bounty.reward }}</span>
-                </div>
-              </div>
-
-              {% if r.note %}
-                <div style="background-color: var(--cream); border: 2px solid var(--ink); padding: var(--spacing-3); margin-bottom: var(--spacing-3); font-size: var(--text-sm);">
-                  <strong>Reporter Note:</strong> {{ r.note }}
-                </div>
-              {% endif %}
-
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-3); padding-top: var(--spacing-3); border-top: 2px dashed var(--ink); font-size: var(--text-xs); color: var(--muted-ink);">
-                <div>
-                  Reported by <strong>@{{ r.reporter.username }}</strong> on {{ r.created_at|date:"M d, Y H:i" }} &bull; Poster: <strong>@{{ r.bounty.poster.username }}</strong>
-                </div>
-
-                <div style="display: flex; gap: var(--spacing-2);">
-                  <form action="{% url 'bounties:resolve_report' pk=r.pk %}" method="post" style="display: inline; margin: 0;">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="hide_and_resolve">
-                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Hide this bounty from the public board and mark report resolved?');">
-                      Resolve &amp; hide bounty
-                    </button>
-                  </form>
-
-                  <form action="{% url 'bounties:resolve_report' pk=r.pk %}" method="post" style="display: inline; margin: 0;">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="resolve">
-                    <button type="submit" class="btn btn-sm btn-mint" onclick="return confirm('Dismiss report and keep bounty visible?');">
-                      Dismiss (keep visible)
-                    </button>
-                  </form>
-                </div>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      {% else %}
-        <div class="empty-box">
-          <div class="empty-title">Queue is clean</div>
-          <div class="empty-sub">No pending abuse reports from students. Good campus vibes!</div>
-        </div>
-      {% endif %}
+      <h1 class="page-title">Campus moderation queue</h1>
+      <p class="quiet">Review reported tasks and manage board safety. You hold the <strong>bounties.moderate</strong> permission.</p>
     </div>
-
-    <!-- SECTION 2: Hidden Bounties -->
-    <div>
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-4); border-bottom: var(--border-thick); padding-bottom: var(--spacing-2);">
-        <h2 style="font-family: var(--font-display); font-size: var(--text-2xl); margin: 0;">
-          Hidden bounties ({{ hidden_bounties|length }})
-        </h2>
-        <span style="font-size: var(--text-sm); font-weight: 700;">Not on Public Board</span>
-      </div>
-
-      {% if hidden_bounties %}
-        <div style="display: flex; flex-direction: column; gap: var(--spacing-4);">
-          {% for b in hidden_bounties %}
-            <div class="brutal-card brutal-card--yellow">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--spacing-3);">
-                <div>
-                  <span class="chip-category" data-cat="{{ b.category }}" style="margin-right: var(--spacing-2);">{{ b.category }}</span>
-                  <a href="/bounties/{{ b.pk }}/{{ b.slug }}/" style="font-family: var(--font-display); font-weight: 800; font-size: var(--text-xl); color: var(--ink); text-decoration: none;">
-                    {{ b.title }}
-                  </a>
-                  <div style="font-size: var(--text-xs); color: var(--muted-ink); margin-top: 4px;">
-                    Posted by @{{ b.poster.username }} &bull; ₹{{ b.reward }} &bull; {{ b.claim_count }} claim(s)
-                  </div>
-                </div>
-
-                <div>
-                  <form action="{% url 'bounties:toggle_hide' pk=b.pk %}" method="post" style="display: inline; margin: 0;">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-mint" onclick="return confirm('Unhide this bounty and restore to public board?');">
-                      Unhide &amp; restore
-                    </button>
-                  </form>
-                </div>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      {% else %}
-        <div class="empty-box">
-          <div class="empty-title">No hidden bounties</div>
-          <div class="empty-sub">All active student bounties are publicly visible.</div>
-        </div>
-      {% endif %}
+    <div class="action-row">
+      <a href="/admin/bounties/report/" class="btn btn-sm">Open Django admin</a>
+      <a href="{% url 'me' %}" class="btn btn-sm">Back to Me</a>
     </div>
+  </header>
 
-  </div>
+  <section class="plain-section" aria-labelledby="reports-h">
+    <h2 class="ez side-h" id="reports-h">Unresolved reports ({{ unresolved_reports|length }})</h2>
+    {% for r in unresolved_reports %}
+      <article class="card queue-item">
+        <header class="claim-head">
+          <span class="task-tab" data-cat="{{ r.bounty.category }}">{{ r.bounty.category }}</span>
+          <span class="tag">{{ r.get_reason_display }}</span>
+          <span class="price push">{{ r.bounty.reward|inr_format }}</span>
+        </header>
+        <p><a class="queue-title" href="{{ r.bounty.get_absolute_url }}">{{ r.bounty.title }}</a></p>
+        {% if r.note %}<p class="claim-msg"><strong>Reporter note:</strong> {{ r.note }}</p>{% endif %}
+        <p class="quiet num">Reported by @{{ r.reporter.username }} on {{ r.created_at|date:"j M Y, g:i a" }} · poster @{{ r.bounty.poster.username }}</p>
+        <div class="action-row">
+          {% url 'bounties:resolve_report' pk=r.pk as resolve_url %}
+          {% include "partials/confirm.html" with label="Resolve & hide task" question="Hide this task from the board and mark the report resolved?" action=resolve_url field_name="action" field_value="hide_and_resolve" yes="Yes, hide it" danger=True %}
+          {% include "partials/confirm.html" with label="Dismiss (keep visible)" question="Dismiss the report and keep the task visible?" action=resolve_url field_name="action" field_value="resolve" yes="Yes, dismiss it" %}
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty-box compact"><div class="empty-title">Queue is clean</div><div class="empty-sub">No open reports.</div></div>
+    {% endfor %}
+  </section>
+
+  <section class="plain-section" aria-labelledby="hidden-h">
+    <h2 class="ez side-h" id="hidden-h">Hidden tasks ({{ hidden_bounties|length }})</h2>
+    {% for b in hidden_bounties %}
+      <article class="card queue-item">
+        <header class="claim-head">
+          <span class="task-tab" data-cat="{{ b.category }}">{{ b.category }}</span>
+          <span class="price push">{{ b.reward|inr_format }}</span>
+        </header>
+        <p><a class="queue-title" href="{{ b.get_absolute_url }}">{{ b.title }}</a></p>
+        <p class="quiet num">Posted by @{{ b.poster.username }} · {{ b.claim_count }} pitch{{ b.claim_count|pluralize:",es" }}</p>
+        <div class="action-row">
+          {% url 'bounties:toggle_hide' pk=b.pk as unhide_url %}
+          {% include "partials/confirm.html" with label="Unhide & restore" question="Unhide this task and put it back on the board?" action=unhide_url yes="Yes, unhide it" %}
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty-box compact"><div class="empty-title">No hidden tasks</div><div class="empty-sub">Every active task is visible.</div></div>
+    {% endfor %}
+  </section>
 </div>
 {% endblock %}
