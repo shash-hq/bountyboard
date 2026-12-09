@@ -67,3 +67,32 @@ class DesignSystemAssetTests(SimpleTestCase):
         base = (ROOT / "templates/base.html").read_text()
         self.assertIn("eczar-latin-800.woff2", base)
         self.assertIn("anek-latin-latin-400.woff2", base)
+
+
+
+class NoTemporaryAliasesTests(SimpleTestCase):
+    """The old token names were temporary aliases while the pages were restyled. They are gone; so are the
+    neo-brutalist class and the inline confirm dialogs."""
+
+    OLD_TOKENS = re.compile(r"--(?:cream|bg-cream|white|yellow|mint|pink|muted-ink|border-thick|shadow-hard|shadow-subtle|shadow-hover)(?![\w-])")
+
+    def files(self, *patterns):
+        for pattern in patterns:
+            yield from ROOT.glob(pattern)
+
+    def test_no_old_token_name_appears_in_static_or_templates(self):
+        offenders = []
+        for path in self.files("static/**/*.css", "static/**/*.js", "templates/**/*.html"):
+            for match in self.OLD_TOKENS.finditer(path.read_text(encoding="utf-8", errors="ignore")):
+                offenders.append(f"{path.relative_to(ROOT)}: {match.group(0)}")
+        self.assertEqual(offenders, [])
+
+    def test_the_neo_brutalist_card_class_is_gone(self):
+        offenders = [str(p.relative_to(ROOT)) for p in self.files("static/**/*.css", "templates/**/*.html")
+                     if "brutal" in p.read_text(encoding="utf-8", errors="ignore")]
+        self.assertEqual(offenders, [])
+
+    def test_confirmations_are_not_native_dialogs(self):
+        offenders = [str(p.relative_to(ROOT)) for p in self.files("templates/**/*.html")
+                     if re.search(r"\bon(?:click|submit)\s*=", p.read_text(encoding="utf-8", errors="ignore"))]
+        self.assertEqual(offenders, [])

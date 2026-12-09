@@ -1,0 +1,12 @@
+{# A two-step confirmation that needs no JavaScript: open the <details>, then press the real button. #}
+<details class="confirm{% if inline %} confirm-inline{% endif %}">
+  <summary class="btn btn-sm{% if danger %} btn-danger{% endif %}">{{ label }}</summary>
+  <div class="confirm-box">
+    <p>{{ question }}</p>
+    <form action="{{ action }}" method="post">
+      {% csrf_token %}
+      {% if field_name %}<input type="hidden" name="{{ field_name }}" value="{{ field_value }}">{% endif %}
+      <button type="submit" class="btn-main btn-sm{% if danger %} btn-main-danger{% endif %}">{{ yes }}</button>
+    </form>
+  </div>
+</details>

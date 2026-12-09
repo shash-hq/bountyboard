@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="form-center-container">
-  <div class="brutal-card">
+  <div class="card">
     <h1 class="page-title">{{ subject.username }}</h1>
     {% if identity %}
       <p>Registration number binding: …{{ identity.reg_no_last4 }} ({{ identity.get_source_display }}, since {{ identity.bound_at|date:"M d, Y" }}).</p>
@@ -22,20 +22,20 @@
   </div>
 
   {% if contact %}
-    <div class="brutal-card brutal-card--yellow">
+    <div class="card card-soft">
       <h2>Contact (this view was recorded)</h2>
       <p>Email: <strong>{{ contact.email }}</strong></p>
       <p>Handle: <strong>{{ contact.handle|default:"none set" }}</strong></p>
     </div>
   {% endif %}
   {% if card_name %}
-    <div class="brutal-card brutal-card--yellow">
+    <div class="card card-soft">
       <h2>Name on the ID card (this view was recorded)</h2>
       <p><strong>{{ card_name }}</strong></p>
     </div>
   {% endif %}
 
-  <div class="brutal-card">
+  <div class="card">
     <h2>Reveal contact details</h2>
     <form method="post" action="{% url 'accounts:mod_reveal_contact' subject.pk %}" novalidate>
       {% csrf_token %}
@@ -51,7 +51,7 @@
   </div>
 
   {% if blocked %}
-  <div class="brutal-card brutal-card--yellow">
+  <div class="card card-soft">
     <h2>Blocked from verifying again</h2>
     <p>Revoked as invalid or for a policy violation. Neither a desk nor campus email can verify this account until you allow it.</p>
     <form method="post" action="{% url 'accounts:mod_clear_block' subject.pk %}" novalidate>
@@ -62,7 +62,7 @@
   </div>
   {% endif %}
 
-  <div class="brutal-card">
+  <div class="card">
     <h2>Revoke campus verification</h2>
     <form method="post" action="{% url 'accounts:mod_revoke' subject.pk %}" novalidate>
       {% csrf_token %}
@@ -78,7 +78,7 @@
     </form>
   </div>
 
-  <div class="brutal-card">
+  <div class="card">
     <h2>Staff role</h2>
     {% if subject.staff_source %}
       <p>Staff since {{ subject.staff_since|date:"M d, Y" }} ({{ subject.get_staff_source_display }}).</p>
@@ -97,7 +97,7 @@
     {% endif %}
   </div>
 
-  <div class="brutal-card">
+  <div class="card">
     <h2>Audit trail</h2>
     <ul>
       {% for e in audit %}

@@ -1,21 +1,23 @@
-{# The user's own in-app notifications. Messages are plain text and auto-escaped. #}
-{% if notifications %}
-<div class="brutal-card brutal-card--white">
-  <h2>Notifications{% if unread_notifications %} ({{ unread_notifications }} new){% endif %}</h2>
-  <ul>
-    {% for n in notifications %}
-      <li>
-        {% if not n.read_at %}<strong>New:</strong> {% endif %}{{ n.message }}
-        {% if n.bounty %}<a href="{{ n.bounty.get_absolute_url }}">View bounty</a>{% endif %}
-        <small>{{ n.created_at|date:"M d, H:i" }}</small>
-      </li>
-    {% endfor %}
-  </ul>
-  {% if unread_notifications %}
-    <form method="post" action="{% url 'accounts:notifications_read' %}">
-      {% csrf_token %}
-      <button type="submit" class="btn">Mark all as read</button>
-    </form>
+{# The user's own in-app notifications (the Inbox). Messages are plain text and auto-escaped. #}
+<section class="me-section" id="inbox" aria-labelledby="inbox-h">
+  <h2 class="ez side-h" id="inbox-h">Inbox{% if unread_notifications %} <span class="num quiet">({{ unread_notifications }} new)</span>{% endif %}</h2>
+  {% if notifications %}
+    <ul class="notice-list">
+      {% for n in notifications %}
+        <li class="{% if not n.read_at %}unread{% endif %}">
+          <p>{% if not n.read_at %}<strong>New:</strong> {% endif %}{{ n.message }}
+            {% if n.bounty %}<a href="{{ n.bounty.get_absolute_url }}">View task</a>{% endif %}</p>
+          <p class="num quiet">{{ n.created_at|date:"j M, g:i a" }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if unread_notifications %}
+      <form method="post" action="{% url 'accounts:notifications_read' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm">Mark all as read</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <div class="empty-box compact"><div class="empty-title">Nothing yet</div><div class="empty-sub">You will see pitches, picks and reminders here.</div></div>
   {% endif %}
-</div>
-{% endif %}
+</section>

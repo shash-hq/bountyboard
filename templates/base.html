@@ -25,22 +25,24 @@
 
   {% block extra_css %}{% endblock %}
   <script src="{% static 'js/bb.js' %}" defer></script>
+  {% if user.is_authenticated %}<script src="{% static 'js/app.js' %}" defer></script>{% endif %}
 </head>
-<body id="top" class="layout-{{ bb_layout }}">
+<body id="top" class="layout-{{ bb_layout }}{% if user.is_authenticated %} has-tabbar{% endif %} {% block body_class %}{% endblock %}">
   {% block body %}
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   {% block header %}
-  <header class="site-header">
+  {% if user.is_authenticated %}{% include "partials/icons.html" %}{% endif %}
+  <header class="site-header{% if user.is_authenticated %} app-header{% endif %}">
     <div class="container nav-container">
       <a href="{% if user.is_authenticated %}{% url 'board' %}{% else %}{% url 'landing' %}{% endif %}" class="wordmark" aria-label="Bounty Board home">bounty<br>board</a>
 
       <nav class="nav-links" aria-label="Main">
         {% if user.is_authenticated %}
           {% with current=request.resolver_match.url_name %}
-          <a class="bn" href="{% url 'board' %}"{% if current == 'board' %} aria-current="page"{% endif %}>Board</a>
+          <a class="bn" href="{% url 'board' %}"{% if current == 'board' or current == 'detail' %} aria-current="page"{% endif %}>Board</a>
           <a class="bn" href="{% url 'me' %}#tasks">My tasks</a>
-          <a class="bn" href="{% url 'me' %}#inbox">Inbox</a>
+          <a class="bn" href="{% url 'me' %}#inbox">Inbox{% if nav_unread %} <span class="count-dot">{{ nav_unread }}<span class="sr"> unread</span></span>{% endif %}</a>
           <a class="bn" href="{% url 'me' %}"{% if current == 'me' %} aria-current="page"{% endif %}>Me</a>
           {% if can_moderate %}
             <a class="bn" href="{% url 'bounties:mod_queue' %}">Moderation</a>
@@ -79,6 +81,18 @@
   <main id="main-content" class="{% block main_class %}container{% endblock %}">
     {% block content %}{% endblock %}
   </main>
+
+  {% if user.is_authenticated %}
+  {% with current=request.resolver_match.url_name %}
+  <nav class="tabbar" aria-label="App">
+    <a href="{% url 'board' %}"{% if current == 'board' or current == 'detail' %} aria-current="page"{% endif %}><svg class="i"><use href="#i-board"></use></svg>Board</a>
+    <a href="{% url 'me' %}#tasks"><svg class="i"><use href="#i-tasks"></use></svg>My tasks</a>
+    <a class="tab-post" href="{% url 'bounties:create' %}" aria-label="Post a task"><svg class="i i-lg"><use href="#i-plus"></use></svg></a>
+    <a href="{% url 'me' %}#inbox" class="tab-inbox"><svg class="i"><use href="#i-inbox"></use></svg>{% if nav_unread %}<span class="count-dot">{{ nav_unread }}<span class="sr"> unread</span></span>{% endif %}Inbox</a>
+    <a href="{% url 'me' %}"{% if current == 'me' %} aria-current="page"{% endif %}><svg class="i"><use href="#i-me"></use></svg>Me</a>
+  </nav>
+  {% endwith %}
+  {% endif %}
 
   {% block footer %}
   <footer class="site-footer">

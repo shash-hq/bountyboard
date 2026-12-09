@@ -42,7 +42,7 @@ class BoardExpiryTests(TestCase):
         return [b.title for b in self.client.get(reverse("board") + query).context["bounties"]]
 
     def test_deadline_soon_puts_actionable_bounties_first_soonest_first(self):
-        order = self.titles("?sort=deadline_soon")
+        order = self.titles("?status=all&sort=deadline_soon")
         self.assertEqual(order[:2], ["Due soon", "Due later"])
         self.assertEqual(set(order[2:]), {"Long expired", "Cancelled long ago"})
 
@@ -50,13 +50,18 @@ class BoardExpiryTests(TestCase):
         self.assertEqual(self.titles("?status=OPEN&sort=deadline_soon"), ["Due soon", "Due later"])
         self.assertNotIn("Long expired", self.titles("?status=OPEN"))
 
-    def test_an_expired_bounty_is_still_visible_unfiltered_and_marked(self):
+    def test_the_board_defaults_to_open_tasks_ending_soonest(self):
         r = self.client.get(reverse("board"))
+        self.assertEqual([b.title for b in r.context["bounties"]], ["Due soon", "Due later"])
+        self.assertNotContains(r, "EXPIRED")
+
+    def test_an_expired_bounty_is_still_visible_when_every_status_is_shown_and_marked(self):
+        r = self.client.get(reverse("board") + "?status=all")
         self.assertIn("Long expired", [b.title for b in r.context["bounties"]])
         self.assertContains(r, "EXPIRED")
 
     def test_other_sorts_are_unchanged(self):
-        self.assertEqual(self.titles("?sort=newest")[0], "Cancelled long ago")
+        self.assertEqual(self.titles("?status=all&sort=newest")[0], "Cancelled long ago")
 
 
 class CapIgnoresExpiredTests(TestCase):

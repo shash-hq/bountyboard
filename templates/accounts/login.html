@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="form-center-container">
-  <div class="brutal-card">
+  <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-4);">
       <h1 class="page-title" style="margin: 0;">Log in</h1>
     </div>
@@ -32,7 +32,7 @@
       <div class="form-group">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <label class="form-label" for="id_password">Password</label>
-          <a href="{% url 'accounts:password_reset' %}" style="font-size: var(--text-xs); color: var(--muted-ink); font-weight: 700;">Forgot password?</a>
+          <a href="{% url 'accounts:password_reset' %}" class="forgot-link">Forgot password?</a>
         </div>
         {{ form.password }}
         {% for error in form.password.errors %}

@@ -19,7 +19,7 @@ from django_ratelimit.core import is_ratelimited
 from django_ratelimit.decorators import ratelimit
 from django_ratelimit.exceptions import Ratelimited
 
-from apps.bounties.models import Bounty, Claim
+from apps.bounties.models import Bounty, BountyStatus, Claim, ClaimStatus
 from apps.bounties.exceptions import DomainError
 from apps.bounties.policies import can_moderate, can_verify_students, is_campus_verified, open_bounty_cap
 from apps.bounties import inbox
@@ -333,6 +333,11 @@ def me_view(request):
         "is_moderator": can_moderate(user),
         "notifications": inbox.recent_for(user),
         "unread_notifications": inbox.unread_count(user),
+        # Finished work: claims of mine that were accepted on a task now DONE (read-only, newest first)
+        "jobs_done": list(
+            Claim.objects.filter(claimant=user, status=ClaimStatus.ACCEPTED, bounty__status=BountyStatus.DONE)
+            .select_related("bounty__poster").order_by("-bounty__updated_at")
+        ),
         **_campus_context(user),
     }
     return render(request, "accounts/me.html", context)

@@ -5,16 +5,7 @@
    scene's natural (un-animated) state is its final state.
    ========================================================================== */
 
-[data-cat="Tech"] { --cat: var(--cat-tech); }
-[data-cat="Design"] { --cat: var(--cat-design); }
-[data-cat="Writing"] { --cat: var(--cat-writing); }
-[data-cat="Academics"] { --cat: var(--cat-academics); }
-[data-cat="Errands"] { --cat: var(--cat-errands); }
-[data-cat="Other"] { --cat: var(--cat-other); }
 
-.js-only { display: none; }
-.js .js-only { display: block; }
-.js .nojs-only { display: none; }
 
 /* ---- Keyframes (names and values as in the reference) ------------------- */
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
