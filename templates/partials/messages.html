@@ -1,0 +1,5 @@
+{% for message in messages %}
+  <div class="alert alert-{{ message.tags|default:'info' }}" role="{% if message.level >= 40 %}alert{% else %}status{% endif %}">
+    <div>{% if message.level >= 40 %}<span class="sr">Error: </span>{% endif %}{{ message }}</div>
+  </div>
+{% endfor %}

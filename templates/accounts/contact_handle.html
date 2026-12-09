@@ -13,7 +13,7 @@
       <div class="form-group">
         <label class="form-label" for="id_contact_handle">WhatsApp number or handle</label>
         {{ form.contact_handle }}
-        {% for e in form.contact_handle.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+        {% for e in form.contact_handle.errors %}<div class="field-error" role="alert"><span class="sr">Error: </span>{{ e }}</div>{% endfor %}
         <p class="confirm-aside">Leave it blank to share only your email.</p>
       </div>
       <button type="submit" class="btn btn-primary btn-block">Save</button>

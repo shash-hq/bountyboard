@@ -10,6 +10,8 @@ from django.views.decorators.http import require_GET, require_POST
 
 from config.http import safe_referer
 
+from .landing import landing_context
+
 logger = logging.getLogger(__name__)
 
 # /healthz is public: while the diagnostic is on, nobody may fill the log with it. Generous, because the
@@ -57,7 +59,7 @@ def landing(request):
     """Public front door. Signed-in users go straight to the board."""
     if request.user.is_authenticated:
         return redirect("board")
-    return render(request, "pages/landing.html")
+    return render(request, "pages/landing.html", landing_context())
 
 
 @login_not_required

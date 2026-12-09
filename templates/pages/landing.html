@@ -1,32 +1,318 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Bounty Board | Campus micro-tasks{% endblock %}
+{% block meta_description %}Post what you need done and what you'll pay. People pitch for it. You pick one and pay them when it's done.{% endblock %}
 
-{% block content %}
-<section class="landing-hero">
-  <span class="stamp-badge stamp-open">CAMPUS MICRO-TASK MARKETPLACE</span>
-  <h1 class="landing-title">GOT A TASK? POST IT.<br>GOT SKILLS? CLAIM IT.</h1>
-  <p class="landing-lead">
-    Students post small paid tasks (₹10 to ₹10,000): debugging, slides, lab reports, errands.
-    Other students pitch for them. You settle the payment between yourselves, offline.
-  </p>
-  <div class="landing-actions">
-    <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-lg">SIGN UP</a>
-    <a href="{% url 'accounts:login' %}" class="btn btn-lg">LOG IN</a>
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/landing.css' %}">{% endblock %}
+
+{% block body %}
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div class="ld" data-landing>
+  <div class="ld-bg" aria-hidden="true">
+    <div class="ld-spot" data-spot></div>
+    <span class="ld-pulse"></span><span class="ld-pulse"></span><span class="ld-pulse"></span><span class="ld-pulse"></span><span class="ld-pulse"></span>
   </div>
-  <p class="landing-note">Sign up with your email and confirm it. The board is for signed-in students only.</p>
-</section>
 
-<section class="landing-steps">
-  <div class="brutal-card"><h2 class="landing-step-title">1. POST</h2><p>Describe the task, set the reward and a deadline.</p></div>
-  <div class="brutal-card"><h2 class="landing-step-title">2. PITCH</h2><p>Classmates send a short pitch. The poster picks one.</p></div>
-  <div class="brutal-card"><h2 class="landing-step-title">3. SETTLE</h2><p>Finish the work and pay each other directly. No fees.</p></div>
-</section>
+  <div class="ld-in">
+    <header class="ld-head">
+      <a href="#top" aria-label="Bounty Board home" class="wordmark">bounty<br>board</a>
+      <nav class="ld-nav" aria-label="Main">
+        <a class="bn" href="#how">How it works</a>
+        {% if show_board %}<a class="bn" href="#board">Open tasks</a>{% endif %}
+        <a class="bn" href="#trust">Safety</a>
+        <a class="bn" href="#faq">Questions</a>
+      </nav>
+      <div class="ld-actions">
+        {% include "partials/motion_toggle.html" %}
+        {% include "partials/sound_toggle.html" %}
+        <a class="btn btn-sm ld-login" href="{% url 'accounts:login' %}">Log in</a>
+        <a class="btn-main btn-sm" href="{% url 'accounts:signup' %}">Sign up</a>
+      </div>
+    </header>
 
-<p class="landing-more">
-  <a href="{% url 'pages:about' %}">About</a> &middot;
-  <a href="{% url 'pages:guidelines' %}">Guidelines</a> &middot;
-  <a href="{% url 'pages:terms' %}">Terms</a> &middot;
-  <a href="{% url 'pages:privacy' %}">Privacy</a>
-</p>
+    <div class="messages-container container" aria-live="polite">{% include "partials/messages.html" %}</div>
+
+    <main id="main-content" class="landing">
+      <!-- 3. Hero -->
+      <section class="hero">
+        <h1 class="hero-h1" data-hero><span data-swing>Got a task<span class="hq">?</span></span> <span class="hp" data-post><span class="hcard" aria-hidden="true"><span class="hpin"></span></span><span class="hpt">Post it.</span></span><br><span data-swing>Got skills<span class="hq">?</span></span> <span class="hc" data-claim><span class="hct">Claim it.</span><span class="hstw" aria-hidden="true"><span class="hstamp">Claimed</span></span></span></h1>
+        <div class="hero-row">
+          <div class="hero-copy">
+            <p class="hero-lead">Post what you need done and what you’ll pay. People pitch for it. You pick one and pay them when it’s done.</p>
+            <div class="hero-btns">
+              <a class="btn-main btn-lg" href="{% url 'accounts:signup' %}">Post a task</a>
+              <a class="btn btn-lg" href="{% url 'accounts:login' %}?next={% url 'board' %}">Find work</a>
+            </div>
+            <p class="ld-have">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+            <p class="hero-range">Tasks from ₹{{ reward_min }} to ₹{{ reward_max }}. You pay in cash or UPI, and we take nothing.</p>
+            <p class="hero-help">Move across the drawer to turn it. Point at a card, or tap it, to pull it out.</p>
+          </div>
+
+          <div class="drawer" data-drawer role="group" aria-label="Six example tasks in a drawer">
+            <div class="notes" aria-hidden="true" data-notes>
+              <div class="note"><span class="note-bar"></span><span class="note-price"></span><span class="note-label"></span></div>
+              <div class="note"><span class="note-bar"></span><span class="note-price"></span><span class="note-label"></span></div>
+              <div class="note"><span class="note-bar"></span><span class="note-price"></span><span class="note-label"></span></div>
+              <div class="note"><span class="note-bar"></span><span class="note-price"></span><span class="note-label"></span></div>
+              <div class="note"><span class="note-bar"></span><span class="note-price"></span><span class="note-label"></span></div>
+              <div class="note"><span class="note-bar"></span><span class="note-price"></span><span class="note-label"></span></div>
+            </div>
+            <div class="fit">
+              <div class="bob">
+                <div class="tray" data-tray>
+                  <div class="tray-floor"></div>
+                  <div class="tray-back"></div>
+                  <div class="tray-side tray-l"></div>
+                  <div class="tray-side tray-r"></div>
+                  <button type="button" class="dcard" data-own data-card aria-label="Writing task, ₹200: Proofread my internship SOP"><span class="dtab" data-cat="Writing">Writing</span><span class="dtop"><span class="price">₹200</span><span class="ddue">this week</span></span><span class="dtitle">Proofread my internship SOP</span><span class="dwho">Neha P.</span></button>
+                  <button type="button" class="dcard" data-own data-card aria-label="Academics task, ₹300: An hour of probability tutoring"><span class="dtab" data-cat="Academics">Academics</span><span class="dtop"><span class="price">₹300</span><span class="ddue">tomorrow</span></span><span class="dtitle">An hour of probability tutoring</span><span class="dwho">Dev T.</span></button>
+                  <button type="button" class="dcard" data-own data-card aria-label="Design task, ₹400: Clean up 12 slides for Friday’s viva"><span class="dtab" data-cat="Design">Design</span><span class="dtop"><span class="price">₹400</span><span class="ddue">in 2 days</span></span><span class="dtitle">Clean up 12 slides for Friday’s viva</span><span class="dwho">Karan M.</span></button>
+                  <button type="button" class="dcard" data-own data-card aria-label="Other task, ₹250: Help set up 60 chairs for the seminar"><span class="dtab" data-cat="Other">Other</span><span class="dtop"><span class="price">₹250</span><span class="ddue">Sat, 9 am</span></span><span class="dtitle">Help set up 60 chairs for the seminar</span><span class="dwho">Prof. N. Gill · Staff</span></button>
+                  <button type="button" class="dcard lift" data-own data-card aria-label="Tech task, ₹600: Find the bug in my Django migration"><span class="dtab" data-cat="Tech">Tech</span><span class="dtop"><span class="price">₹600</span><span class="ddue">tomorrow</span></span><span class="dtitle">Find the bug in my Django migration</span><span class="dwho">Riya S. · 5 pitches</span></button>
+                  <button type="button" class="dcard" data-own data-card aria-label="Errands task, ₹150: Print and spiral-bind 40 pages"><span class="dtab" data-cat="Errands">Errands</span><span class="dtop"><span class="price">₹150</span><span class="ddue">3 hours left</span></span><span class="dtitle">Print and spiral-bind 40 pages</span><span class="dwho">Aman K. · 2 pitches</span></button>
+                  <div class="tray-front"><span class="tray-label">Example tasks</span><span class="tray-handle" aria-hidden="true"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. How it works -->
+      <section id="how" class="sec how" data-how>
+        <div class="sec-in">
+          <div class="sec-head"><h2 class="h2">How it works</h2><p class="sec-sub">Follow one ₹150 task from post to payout.</p></div>
+          <div class="trk" aria-hidden="true" data-track>
+            <div class="trk-line"></div><div class="trk-fill"></div>
+            <span class="trk-n pass"></span><span class="trk-n"></span><span class="trk-n"></span><span class="trk-n"></span>
+            <div class="trk-chip-pos"><div class="trk-chip" data-chip><span class="trk-sq"></span><span class="ez trk-amt">₹150</span><span class="trk-pill" data-pill>Open</span></div></div>
+          </div>
+          <ol class="steps hw">
+            <li class="st on done" data-step>
+              <div class="st-wrap"><div class="st-tab ez">1</div><div class="st-card">
+                <div class="sc" aria-hidden="true">
+                  <div class="s1-line"><span class="a-type">Print and bind 40 pages</span><span class="a-caret"></span></div>
+                  <div class="s1-row"><span class="price s1-price a-price">₹150</span><span class="s1-due a-due">By 6 pm today</span></div>
+                </div>
+                <h3 class="st-h">Post it</h3><p class="st-p">Write what you need, set a price and pick a deadline.</p>
+              </div></div>
+            </li>
+            <li class="st" data-step>
+              <div class="st-wrap"><div class="st-tab ez">2</div><div class="st-card">
+                <div class="sc" aria-hidden="true">
+                  <div class="avs"><span class="avc ez a-av a-av0">D</span><span class="avc ez a-av a-av1">R</span><span class="avc ez a-av a-av2">N</span></div>
+                  <div class="s2-note a-lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Contacts hidden</div>
+                </div>
+                <h3 class="st-h">Read the pitches</h3><p class="st-p">People say how they’d do it. You see who’s been checked on campus, but not their contact details.</p>
+              </div></div>
+            </li>
+            <li class="st" data-step>
+              <div class="st-wrap"><div class="st-tab ez">3</div><div class="st-card">
+                <div class="sc" aria-hidden="true">
+                  <div class="avs"><span class="avc ez dim a-d0">D</span><span class="avc ez picked"><span class="ring a-ring"></span><span class="badge a-badge"><svg width="9" height="9" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0B0B0C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>R</span><span class="avc ez dim a-d2">N</span></div>
+                  <div class="s2-note s3-note a-swap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>Contacts swapped</div>
+                </div>
+                <h3 class="st-h">Pick one</h3><p class="st-p">You both get each other’s contact details. Everyone else hears the task is taken.</p>
+              </div></div>
+            </li>
+            <li class="st" data-step>
+              <div class="st-wrap"><div class="st-tab ez">4</div><div class="st-card">
+                <div class="sc" aria-hidden="true">
+                  <span class="paid a-paid"><span class="paid-dot"><svg width="9" height="9" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0B0B0C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>₹150 paid · UPI</span>
+                  <div class="donewrap"><span class="donestamp a-done">Done</span></div>
+                </div>
+                <h3 class="st-h">Pay, then mark it done</h3><p class="st-p">Cash or UPI once it’s done. Then the poster marks the task done.</p>
+              </div></div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      {% if show_board %}
+      <!-- 5. Live board of blocks -->
+      <section id="board" class="sec boardsec" data-board>
+        <div class="sec-in board-in">
+          <div class="board-copy">
+            <h2 class="h2 board-h">{{ open_count }} task{{ open_count|pluralize }} open right now.</h2>
+            <p class="board-p">Each block is an open task, and taller ones pay more. Move across the board to turn it, and point at a block to see what it pays.</p>
+            <div class="legend">
+              <span><i class="cat-dot" data-cat="Tech"></i>Tech</span><span><i class="cat-dot" data-cat="Design"></i>Design</span><span><i class="cat-dot" data-cat="Writing"></i>Writing</span><span><i class="cat-dot" data-cat="Academics"></i>Academics</span><span><i class="cat-dot" data-cat="Errands"></i>Errands</span><span><i class="cat-dot" data-cat="Other"></i>Other</span>
+            </div>
+            <div class="selpanel js-only" aria-live="polite" data-sel>
+              <div class="sel-top"><span class="cat-dot cat-dot-lg" data-sel-dot></span><span class="sel-cat" data-sel-cat></span><span class="sel-due" data-sel-due></span></div>
+              <p class="ez price sel-price" data-sel-reward></p>
+              <p class="sel-note">Sign in to read the task and pitch for it.</p>
+              <a class="btn" href="{% url 'accounts:login' %}?next={% url 'board' %}">Sign in</a>
+            </div>
+            <div class="nojs-only">
+              <p class="sel-note">Sign in to read the tasks and pitch for them.</p>
+              <a class="btn" href="{% url 'accounts:login' %}?next={% url 'board' %}">Sign in</a>
+            </div>
+          </div>
+          <div class="city-stage js-only" data-city>
+            <div class="fit city"><div class="plane" data-plane></div></div>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- 6. What people post -->
+      <section class="sec post-sec">
+        <div class="sec-in post-in">
+          <div class="sec-head"><h2 class="h2">What people post</h2><p class="sec-sub post-note">These are examples. No graded work done for someone else. Those posts come down.</p></div>
+          <div class="cats" data-cats>
+            <article class="cat" data-cat="Tech"><div class="cat-in"><h3 class="ez cat-h">Tech</h3><ul class="cat-ul"><li>Find the bug in my Django view</li><li>Set up Postgres on my laptop</li><li>Look over my React project before the demo</li></ul></div></article>
+            <article class="cat" data-cat="Design"><div class="cat-in"><h3 class="ez cat-h">Design</h3><ul class="cat-ul"><li>Clean up 12 slides for Friday</li><li>A poster for the dance club</li><li>Fix the spacing in my Figma file</li></ul></div></article>
+            <article class="cat" data-cat="Writing"><div class="cat-in"><h3 class="ez cat-h">Writing</h3><ul class="cat-ul"><li>Proofread my internship SOP</li><li>Captions for a club reel</li><li>Turn my notes into a one-page resume</li></ul></div></article>
+            <article class="cat" data-cat="Academics"><div class="cat-in"><h3 class="ez cat-h">Academics</h3><ul class="cat-ul"><li>An hour of probability tutoring</li><li>Explain normalisation before the quiz</li><li>A mock viva for my project</li></ul></div></article>
+            <article class="cat" data-cat="Errands"><div class="cat-in"><h3 class="ez cat-h">Errands</h3><ul class="cat-ul"><li>Print and spiral-bind 40 pages</li><li>Pick up a parcel from the gate</li><li>Bring lunch to the library by 1 pm</li></ul></div></article>
+            <article class="cat" data-cat="Other"><div class="cat-in"><h3 class="ez cat-h">Other</h3><ul class="cat-ul"><li>Edit a 60-second reel</li><li>Help move boxes between hostels</li><li>Lend a DSLR for an evening</li></ul></div></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Who's on the other end -->
+      <section id="trust" class="trust on-dark">
+        <div class="trust-in" data-trust>
+          <h2 class="ez trust-h">Who’s on the other end?</h2>
+          <div class="prf pf" data-pf>
+            <div class="pt on" data-pt>
+              <div class="pt-bar"><div class="pt-fill"></div></div>
+              <div class="pt-vis" aria-hidden="true">
+                <div class="idcard"><div class="id-photo"></div><div class="id-l1"></div><div class="id-l2"></div><div class="id-l3"></div><div class="id-scan t-scan"></div></div>
+                <span class="id-tick t-tick"><svg width="13" height="13" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="id-lbl t-lbl">ID checked</span>
+              </div>
+              <h3 class="pt-h">Checked on campus</h3>
+              <p class="pt-p">Before anyone can hire or be hired, they sign up with a campus email or show their college ID at a desk. Each registration number belongs to one account, and if a second account uses it, a moderator checks.</p>
+            </div>
+            <div class="pt" data-pt>
+              <div class="pt-bar"><div class="pt-fill"></div></div>
+              <div class="pt-vis" aria-hidden="true">
+                <div class="pills">
+                  <div class="pill2"><span class="pill2-hide t-hide">••••• •••••</span><span class="pill2-show t-show">Aman’s contact</span></div>
+                  <div class="pill2"><span class="pill2-hide t-hide">••••• •••••</span><span class="pill2-show t-show">Riya’s contact</span></div>
+                </div>
+                <span class="swap t-spin"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FAFAF7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V4M8 4L5 7M8 4l3 3M16 4v16M16 20l-3-3M16 20l3-3"/></svg></span>
+              </div>
+              <h3 class="pt-h">Your contact stays hidden</h3>
+              <p class="pt-p">Your email and contact handle stay hidden until the poster picks a pitch, then both sides see them at once. Moderators can look only with a written reason, and every look is logged.</p>
+            </div>
+            <div class="pt" data-pt>
+              <div class="pt-bar"><div class="pt-fill"></div></div>
+              <div class="pt-vis" aria-hidden="true">
+                <div class="caprow">
+                  {% for _ in cap_chips %}<span class="capchip t-chip"><i class="capline"></i><i class="captick"><svg width="8" height="8" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0B0B0C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span>{% endfor %}
+                  <span class="capchip capextra t-extra"><i class="capline"></i></span>
+                  <span class="caplock t-lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FAFAF7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                </div>
+              </div>
+              <h3 class="pt-h">Nobody can flood the board</h3>
+              <p class="pt-p">You can have at most {{ cap_word }} open tasks at a time, and unclaimed tasks close on their own once the deadline passes.</p>
+            </div>
+            <div class="pt" data-pt>
+              <div class="pt-bar"><div class="pt-fill"></div></div>
+              <div class="pt-vis" aria-hidden="true">
+                <span class="flag t-flag"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FAFAF7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5"/></svg></span>
+                <div class="bubble t-bub"><span class="bd t-d0"></span><span class="bd t-d1"></span><span class="bd t-d2"></span></div>
+                <span class="resolved t-stamp">Resolved</span>
+              </div>
+              <h3 class="pt-h">A person if it goes wrong</h3>
+              <p class="pt-p">Report a task in two taps. A moderator reads every report.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Posting and looking for work -->
+      <section class="duo" data-duo>
+        <div id="post" class="duo-card">
+          <p class="duo-k">If you’re posting</p>
+          <h3 class="ez duo-h">Got 40 things and 4 hours?</h3>
+          <p class="duo-p">Hand the printout run or the broken build to someone who’s already nearby.</p>
+          <div class="duo-foot">
+            <a class="btn-main" href="{% url 'accounts:signup' %}">Post a task</a>
+            <div class="dlist" aria-hidden="true">
+              <div class="dlist-top"><span>Your list, for example</span><span class="dleft all" data-dleft>All handed off</span></div>
+              <div class="drow tk"><span class="dbox"><svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="dtxt">Printouts, 40 pages</span><span class="dwho2">Riya</span></div>
+              <div class="drow tk"><span class="dbox"><svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="dtxt">Fix the broken build</span><span class="dwho2">Dev</span></div>
+              <div class="drow tk"><span class="dbox"><svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="dtxt">Parcel from the gate</span><span class="dwho2">Neha</span></div>
+              <div class="drow tk"><span class="dbox"><svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="dtxt">Slides for Friday</span><span class="dwho2">Karan</span></div>
+            </div>
+          </div>
+        </div>
+        <div id="earn" class="duo-card">
+          <p class="duo-k">If you’re looking for work</p>
+          <h3 class="ez duo-h">Get paid between classes.</h3>
+          <p class="duo-p">Take the tasks that fit your skills and your timetable.</p>
+          <div class="duo-foot">
+            <a class="btn" href="{% url 'accounts:login' %}?next={% url 'board' %}">See open tasks</a>
+            <div class="tt" aria-hidden="true">
+              <div class="tt-top"><span class="tt-k">A Tuesday, for example</span><span class="ez price tt-sum" data-sum>₹750</span></div>
+              <div class="tt-row"><div class="tt-c">OS</div><div class="tt-g f">₹150</div><div class="tt-c">DBMS</div><div class="tt-g f">₹300</div><div class="tt-c">Lab</div><div class="tt-g f">₹300</div></div>
+              <div class="tt-times"><span>9 am</span><span>between classes</span><span>5 pm</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Questions -->
+      <section id="faq" class="faq-sec">
+        <h2 class="h2 faq-h">Questions</h2>
+        <div class="faq" data-faq>
+          <details class="fq" open>
+            <summary class="fqb"><span class="ez fqn">01</span><span class="fqt">Do you take a cut?</span><span class="fqi"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1.5v11M1.5 7h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></summary>
+            <div class="fqp"><div><p>No. You pay each other directly. We <span class="hl">never touch the money</span>.</p></div></div>
+          </details>
+          <details class="fq">
+            <summary class="fqb"><span class="ez fqn">02</span><span class="fqt">Who can join?</span><span class="fqi"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1.5v11M1.5 7h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></summary>
+            <div class="fqp"><div><p>Anyone can sign up and look around. To hire someone or be hired, you need <span class="hl">a campus check</span>: sign up with your campus email, or show your college ID at a desk.</p></div></div>
+          </details>
+          <details class="fq">
+            <summary class="fqb"><span class="ez fqn">03</span><span class="fqt">What’s not allowed?</span><span class="fqi"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1.5v11M1.5 7h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></summary>
+            <div class="fqp"><div><p>Doing <span class="hl">someone else’s graded work</span> is out. So is anything illegal, and so are ads. <a href="{% url 'pages:guidelines' %}">The guidelines</a> have the full list.</p></div></div>
+          </details>
+          <details class="fq">
+            <summary class="fqb"><span class="ez fqn">04</span><span class="fqt">What if a task breaks the rules?</span><span class="fqi"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1.5v11M1.5 7h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></summary>
+            <div class="fqp"><div><p>Flag it from the task page and <span class="hl">a moderator will look at it</span>.</p></div></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 10. Sign-up block -->
+      <section id="join" class="join">
+        <div class="join-box on-dark">
+          <h2 class="ez join-h">Somebody nearby can do that.</h2>
+          <div class="rdr" data-radar>
+            <div class="rdr-art" aria-hidden="true">
+              <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+              <div class="lv sweep"></div>
+              <span class="lv dot d1"></span><span class="lv dot d2"></span><span class="lv dot d3"></span><span class="lv dot d4"></span><span class="lv dot d5"></span><span class="lv dot d6"></span>
+              <span class="lv lbl l1">A coder</span><span class="lv lbl l3">Someone with a printer</span><span class="lv lbl l4">A tutor</span><span class="lv lbl l6">A senior who’s done it</span>
+            </div>
+            <div class="rdr-btn"><span aria-hidden="true" class="lv pulse"></span><a class="btn-main btn-lg" href="{% url 'accounts:signup' %}">Sign up</a></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 11. Footer -->
+    <footer class="ld-foot" data-foot>
+      <div class="foot-in">
+        <div>
+          <p class="ez wm" data-wm><span class="sr">Bounty Board</span><span aria-hidden="true"><span class="wl" data-i="0">b</span><span class="wl" data-i="1">o</span><span class="wl" data-i="2">u</span><span class="wl" data-i="3">n</span><span class="wl" data-i="4">t</span><span class="wl" data-i="5">y</span><br><span class="wl" data-i="6">b</span><span class="wl" data-i="7">o</span><span class="wl" data-i="8">a</span><span class="wl" data-i="9">r</span><span class="wl" data-i="10">d</span></span></p>
+          <p class="foot-hint">Psst, the name plays.</p>
+        </div>
+        <div class="foot-links">
+          <nav aria-label="Footer"><a class="fl" href="{% url 'pages:about' %}">About</a><a class="fl" href="{% url 'pages:guidelines' %}">Guidelines</a><a class="fl" href="{% url 'pages:terms' %}">Terms</a><a class="fl" href="{% url 'pages:privacy' %}">Privacy</a></nav>
+          <div><span class="foot-note">bountys.in, {% now "Y" %}</span><a class="fl back-top" href="#top">Back to top<svg class="up" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+{{ payload|json_script:"landing-data" }}
 {% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/landing.js' %}" defer></script>{% endblock %}

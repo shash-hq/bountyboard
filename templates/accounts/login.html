@@ -10,7 +10,7 @@
     </div>
 
     {% if form.non_field_errors %}
-      <div class="field-error" style="margin-bottom: var(--spacing-4);">
+      <div class="field-error" role="alert" style="margin-bottom: var(--spacing-4);"><span class="sr">Error: </span>
         {% for error in form.non_field_errors %}
           <div>{{ error }}</div>
         {% endfor %}
@@ -25,7 +25,7 @@
         <label class="form-label" for="id_username_or_email">Username or Email</label>
         {{ form.username_or_email }}
         {% for error in form.username_or_email.errors %}
-          <div class="field-error">{{ error }}</div>
+          <div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>
         {% endfor %}
       </div>
 
@@ -36,7 +36,7 @@
         </div>
         {{ form.password }}
         {% for error in form.password.errors %}
-          <div class="field-error">{{ error }}</div>
+          <div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>
         {% endfor %}
       </div>
 

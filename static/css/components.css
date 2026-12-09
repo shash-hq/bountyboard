@@ -76,13 +76,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 
 /* Nav and footer links: a lime highlighter band grows under the text */
 .bn {
-  display: inline-block; padding: 10px 14px; text-decoration: none; color: var(--ink);
+  display: inline-block; padding: 10px var(--bnp, 14px); text-decoration: none; color: var(--ink);
   font-size: 16px; font-weight: 500; min-height: 44px; line-height: 24px;
-  background: linear-gradient(var(--lime), var(--lime)) no-repeat 14px calc(100% - 11px) / 0 .42em;
+  background: linear-gradient(var(--lime), var(--lime)) no-repeat var(--bnp, 14px) calc(100% - 11px) / 0 .42em;
   transition: background-size .3s var(--ease), transform .16s var(--ease);
 }
-.bn:hover { color: var(--ink); background-size: calc(100% - 28px) .42em; }
-.bn[aria-current="page"] { background-size: calc(100% - 28px) .42em; }
+.bn:hover { color: var(--ink); background-size: calc(100% - 2 * var(--bnp, 14px)) .42em; }
+.bn[aria-current="page"] { background-size: calc(100% - 2 * var(--bnp, 14px)) .42em; }
 .fl {
   text-decoration: none; color: var(--ink); padding-bottom: 2px;
   background: linear-gradient(var(--lime), var(--lime)) no-repeat 0 100% / 100% 0,
@@ -248,3 +248,5 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 
 /* Long usernames and titles wrap instead of pushing the page sideways */
 h1, h2, h3, .page-title { overflow-wrap: anywhere; }
+
+#main-content { flex: 1; }
