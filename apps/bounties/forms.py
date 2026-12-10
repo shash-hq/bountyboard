@@ -1,6 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from .ui import REPORT_REASON_LABELS
 from .models import Bounty, Category, Claim, Report, ReportReason
 
 
@@ -103,3 +104,7 @@ class ReportForm(forms.ModelForm):
                 "rows": 3,
             }),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["reason"].choices = list(REPORT_REASON_LABELS.items())

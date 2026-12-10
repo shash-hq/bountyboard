@@ -41,7 +41,7 @@ class SignupForm(forms.Form):
         }),
     )
     password_confirm = forms.CharField(
-        label="Confirm Password",
+        label="Confirm password",
         widget=forms.PasswordInput(attrs={
             "class": "input-text",
             "placeholder": "Re-type your password",
@@ -118,7 +118,7 @@ class ResendVerificationForm(forms.Form):
 class LoginForm(forms.Form):
     unverified = False  # set by clean() so the template can offer a "resend link" action
     username_or_email = forms.CharField(
-        label="Username or Email",
+        label="Username or email",
         widget=forms.TextInput(attrs={
             "class": "input-text",
             "placeholder": "Username or email",

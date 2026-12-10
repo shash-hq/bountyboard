@@ -82,14 +82,14 @@
   <div class="card">
     <h2>Staff role</h2>
     {% if subject.staff_source %}
-      <p>Staff since {{ subject.staff_since|when:"date" }} ({{ subject.get_staff_source_display }}).</p>
+      <p>Staff since {{ subject.staff_since|when:"date" }} ({{ subject.staff_source|label }}).</p>
       <form method="post" action="{% url 'accounts:mod_revoke_staff' subject.pk %}" novalidate>
         {% csrf_token %}
         {{ staff_form.note.label_tag }} {{ staff_form.note }}
         <button type="submit" class="btn btn-sm btn-danger">Remove staff role</button>
       </form>
     {% else %}
-      <p>Not staff. The badge shows on their bounties only while they are also campus-verified.</p>
+      <p>Not staff. The badge shows on their tasks only while they are also campus-verified.</p>
       <form method="post" action="{% url 'accounts:mod_grant_staff' subject.pk %}" novalidate>
         {% csrf_token %}
         {{ staff_form.note.label_tag }} {{ staff_form.note }}
@@ -102,7 +102,7 @@
     <h2>Audit trail</h2>
     <ul>
       {% for e in audit %}
-        <li>{{ e.created_at|when:"datetime" }}: {{ e.get_action_display|default:e.action }} by {{ e.actor.staff_name|default:"(removed)" }}{% if e.reason %} [{{ e.reason }}]{% endif %}{% if e.note %}: {{ e.note }}{% endif %}</li>
+        <li>{{ e.created_at|when:"datetime" }}: {{ e.action|label }} by {{ e.actor.staff_name|default:"(removed)" }}{% if e.reason %} [{{ e.reason }}]{% endif %}{% if e.note %}: {{ e.note }}{% endif %}</li>
       {% empty %}
         <li>Nothing recorded.</li>
       {% endfor %}

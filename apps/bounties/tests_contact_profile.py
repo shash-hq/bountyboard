@@ -32,7 +32,7 @@ class PitchHasNoContactFieldTests(TestCase):
         page = self.client.get(self.bounty.get_absolute_url())
         self.assertNotContains(page, 'name="contact"')
         r = self.client.post(reverse("bounties:claim", args=[self.bounty.pk]), {"message": "I can do this well."}, follow=True)
-        self.assertContains(r, "was submitted")
+        self.assertContains(r, "was sent")
         self.assertEqual(Claim.objects.filter(bounty=self.bounty, claimant=self.claimant).count(), 1)
 
     def test_a_stray_contact_post_field_is_ignored_not_stored_or_shown(self):

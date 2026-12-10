@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Sign Up | Bounty Board{% endblock %}
+{% block title %}Sign up | Bounty Board{% endblock %}
 
 {% block content %}
 <div class="form-center-container">
@@ -10,7 +10,7 @@
     </div>
     
     <p class="form-intro">
-      Post micro-tasks or claim quick cash bounties. No fees, peer-to-peer.
+      Post small tasks or pitch for paid ones. No fees, peer-to-peer.
     </p>
 
     {% if form.non_field_errors %}
@@ -55,7 +55,7 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="id_password_confirm">Confirm Password</label>
+        <label class="form-label" for="id_password_confirm">Confirm password</label>
         {{ form.password_confirm }}
         {% for error in form.password_confirm.errors %}
           <div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>

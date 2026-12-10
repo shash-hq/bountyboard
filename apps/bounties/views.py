@@ -197,7 +197,7 @@ def bounty_detail_view(request, pk, slug):
     # Hidden bounty check: only poster and moderators can view
     if bounty.is_hidden:
         if not can_view_hidden_bounty(request.user, bounty):
-            raise Http404("This bounty has been hidden by moderators.")
+            raise Http404("This task has been hidden by moderators.")
 
     # Track recently viewed in session (last 5, distinct, most recent first)
     recent = request.session.get("recently_viewed_bounties", [])
@@ -264,7 +264,7 @@ def bounty_create_view(request):
         if form.is_valid():
             try:
                 bounty = create_bounty(request.user, **form.cleaned_data)
-                messages.success(request, f"Bounty '{bounty.title}' is now live on the board!")
+                messages.success(request, f"“{bounty.title}” is now on the board.")
                 return redirect(f"/bounties/{bounty.pk}/{bounty.slug}/")
             except DomainError as e:
                 form.add_error(None, e.messages[0])
@@ -285,10 +285,10 @@ def bounty_edit_view(request, pk):
     bounty = get_object_or_404(Bounty, pk=pk)
 
     if request.user != bounty.poster:
-        raise PermissionDenied("You do not have permission to edit this bounty.")
+        raise PermissionDenied("You do not have permission to edit this task.")
 
     if bounty.status != BountyStatus.OPEN or bounty.is_expired:
-        messages.error(request, "Only active OPEN bounties can be edited.")
+        messages.error(request, "Only open tasks can be edited.")
         return redirect(f"/bounties/{bounty.pk}/{bounty.slug}/")
 
     has_claims = bounty.claims.exists()
@@ -312,7 +312,7 @@ def bounty_edit_view(request, pk):
             except (DomainError, ValidationError) as e:
                 messages.error(request, _error_text(e))
                 return redirect(f"/bounties/{bounty.pk}/{bounty.slug}/")
-            messages.success(request, f"Bounty '{bounty.title}' updated successfully.")
+            messages.success(request, f"“{bounty.title}” was updated.")
             return redirect(f"/bounties/{bounty.pk}/{bounty.slug}/")
 
     return render(
@@ -328,7 +328,7 @@ def bounty_done_view(request, pk):
     """Poster marks an in-progress claimed bounty as DONE."""
     try:
         bounty = mark_bounty_done(pk, request.user)
-        messages.success(request, f"Bounty '{bounty.title}' marked as DONE! Offline settlement confirmed.")
+        messages.success(request, f"“{bounty.title}” is marked done. Offline settlement confirmed.")
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
     
@@ -342,7 +342,7 @@ def bounty_cancel_view(request, pk):
     """Poster cancels an OPEN bounty."""
     try:
         bounty = cancel_bounty(pk, request.user)
-        messages.info(request, f"Bounty '{bounty.title}' has been cancelled.")
+        messages.info(request, f"“{bounty.title}” has been cancelled.")
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
 
@@ -357,7 +357,7 @@ def bounty_cancel_revoked_view(request, pk):
     bounty = get_object_or_404(Bounty, pk=pk)
     try:
         cancel_after_counterparty_revocation(pk, request.user)
-        messages.info(request, f"Bounty '{bounty.title}' has been cancelled.")
+        messages.info(request, f"“{bounty.title}” has been cancelled.")
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
     return redirect(bounty)
@@ -371,7 +371,7 @@ def bounty_claim_view(request, pk):
     bounty = get_object_or_404(Bounty, pk=pk)
 
     if not bounty.can_claim(request.user):
-        messages.error(request, "You cannot claim this bounty.")
+        messages.error(request, "You can't pitch for this task.")
         return redirect(f"/bounties/{bounty.pk}/{bounty.slug}/")
 
     form = ClaimForm(request.POST)
@@ -384,7 +384,7 @@ def bounty_claim_view(request, pk):
             )
             messages.success(
                 request,
-                f"Your claim on '{bounty.title}' was submitted! The poster will review it. If they accept, you'll both see each other's contact details.",
+                f"Your pitch for “{bounty.title}” was sent. If they accept, you'll both see each other's contact details.",
             )
         except (DomainError, ValidationError) as e:
             messages.error(request, _error_text(e))
@@ -405,7 +405,7 @@ def claim_accept_view(request, pk):
         accept_claim(claim.pk, request.user)
         messages.success(
             request,
-            f"Accepted claim by {claim.claimant.display_name}! Their contact details are now shown below.",
+            f"You accepted {claim.claimant.display_name}'s pitch. Their contact details are now shown below.",
         )
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
@@ -420,7 +420,7 @@ def claim_reject_view(request, pk):
     claim = get_object_or_404(Claim.objects.select_related("bounty"), pk=pk)
     try:
         reject_claim(claim.pk, request.user)
-        messages.info(request, f"Rejected claim by {claim.claimant.display_name}.")
+        messages.info(request, f"You rejected {claim.claimant.display_name}'s pitch.")
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
 
@@ -434,7 +434,7 @@ def claim_withdraw_view(request, pk):
     claim = get_object_or_404(Claim.objects.select_related("bounty"), pk=pk)
     try:
         withdraw_claim(claim.pk, request.user)
-        messages.info(request, "Your claim was withdrawn.")
+        messages.info(request, "Your pitch was withdrawn.")
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
 
@@ -497,9 +497,9 @@ def bounty_toggle_hide_view(request, pk):
     hide_bounty(bounty.pk, request.user, is_hidden=new_hidden_state)
 
     if new_hidden_state:
-        messages.warning(request, f"Bounty '{bounty.title}' has been hidden from public board.")
+        messages.warning(request, f"“{bounty.title}” is hidden from the board.")
     else:
-        messages.success(request, f"Bounty '{bounty.title}' is now visible on public board.")
+        messages.success(request, f"“{bounty.title}” is back on the board.")
 
     # Back to the page the moderator came from (mod queue or a bounty page), never off-site.
     return redirect(safe_referer(request, fallback=bounty.get_absolute_url(), path_prefix="/bounties/"))
@@ -519,7 +519,7 @@ def report_resolve_view(request, pk):
     resolve_report(report.pk, request.user, hide_bounty_flag=hide_flag)
 
     if hide_flag:
-        messages.success(request, f"Report resolved and bounty '{report.bounty.title}' hidden.")
+        messages.success(request, f"Report resolved and “{report.bounty.title}” hidden.")
     else:
         messages.success(request, "Report marked as resolved.")
 

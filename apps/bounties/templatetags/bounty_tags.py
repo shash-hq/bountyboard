@@ -153,3 +153,11 @@ def notice_text(n):
 def badge_count(count):
     """The tab badge: at most '9+'."""
     return "9+" if count > 9 else count
+
+
+@register.filter
+def label(value):
+    """A stored choice value in sentence case (see apps/bounties/ui.py)."""
+    from apps.bounties.ui import LABELS
+
+    return LABELS.get(value) or str(value).replace("_", " ").capitalize()

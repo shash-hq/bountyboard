@@ -216,6 +216,7 @@ main.landing { display: block; }
 .trk-chip.cb { animation: kchipB .45s var(--ease) .25s both; }
 .trk-sq { width: 12px; height: 12px; border: 1.5px solid var(--ink); border-radius: 3px; background: #F0C9A6; box-sizing: border-box; }
 .trk-amt { font-size: 18px; font-weight: 700; line-height: 1; }
+.trk-pill.count { text-transform: none; letter-spacing: 0; }
 .trk-pill {
   font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1; padding: 7px 10px 6px;
   border-radius: 999px; background: var(--ink); color: var(--ground); transition: background-color .3s, color .3s;
