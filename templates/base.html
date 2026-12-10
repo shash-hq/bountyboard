@@ -87,11 +87,11 @@
   {% if user.is_authenticated %}
   {% with current=request.resolver_match.url_name %}
   <nav class="tabbar" aria-label="App">
-    <a href="{% url 'board' %}"{% if current == 'board' or current == 'detail' %} aria-current="page"{% endif %}><svg class="i"><use href="#i-board"></use></svg>Board</a>
-    <a href="{% url 'me' %}#tasks"><svg class="i"><use href="#i-tasks"></use></svg>My tasks</a>
-    <a class="tab-post" href="{% url 'bounties:create' %}" aria-label="Post a task"><svg class="i i-lg"><use href="#i-plus"></use></svg></a>
-    <a href="{% url 'me' %}#inbox" class="tab-inbox"><svg class="i"><use href="#i-inbox"></use></svg>{% if nav_unread %}<span class="count-dot">{{ nav_unread|badge_count }}<span class="sr"> unread</span></span>{% endif %}Inbox</a>
-    <a href="{% url 'me' %}"{% if current == 'me' %} aria-current="page"{% endif %}><svg class="i"><use href="#i-me"></use></svg>Me</a>
+    <a href="{% url 'board' %}"{% if current == 'board' or current == 'detail' %} aria-current="page"{% endif %}><svg aria-hidden="true" focusable="false" class="i"><use href="#i-board"></use></svg>Board</a>
+    <a href="{% url 'me' %}#tasks"><svg aria-hidden="true" focusable="false" class="i"><use href="#i-tasks"></use></svg>My tasks</a>
+    <a class="tab-post" href="{% url 'bounties:create' %}" aria-label="Post a task"><svg aria-hidden="true" focusable="false" class="i i-lg"><use href="#i-plus"></use></svg></a>
+    <a href="{% url 'me' %}#inbox" class="tab-inbox"><svg aria-hidden="true" focusable="false" class="i"><use href="#i-inbox"></use></svg>{% if nav_unread %}<span class="count-dot">{{ nav_unread|badge_count }}<span class="sr"> unread</span></span>{% endif %}Inbox</a>
+    <a href="{% url 'me' %}"{% if current == 'me' %} aria-current="page"{% endif %}><svg aria-hidden="true" focusable="false" class="i"><use href="#i-me"></use></svg>Me</a>
   </nav>
   {% endwith %}
   {% endif %}

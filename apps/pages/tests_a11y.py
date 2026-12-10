@@ -39,3 +39,25 @@ class FieldErrorOnAPageTests(TestCase):
         r = self.client.post(reverse("accounts:login"), {"username_or_email": "nobody", "password": "wrong"})
         self.assertContains(r, '<span class="sr">Error: </span>')
         self.assertContains(r, 'role="alert"')
+
+
+class DecorationAndNameTests(SimpleTestCase):
+    """What scripts/verify_a11y.py checks in a browser, held in the ordinary suite where it is cheap."""
+
+    def test_every_svg_is_hidden_or_named(self):
+        for path in (ROOT / "templates").rglob("*.html"):
+            for tag in re.findall(r"<svg\b[^>]*>", path.read_text()):
+                with self.subTest(path=path.name, tag=tag[:60]):
+                    self.assertRegex(tag, r'aria-hidden="true"|aria-label=|role="')
+
+    def test_drawer_cards_are_named_by_their_text(self):
+        landing = (ROOT / "templates/pages/landing.html").read_text()
+        cards = re.findall(r'<button type="button" class="dcard[^>]*>', landing)
+        self.assertEqual(len(cards), 6)
+        self.assertFalse([c for c in cards if "aria-label" in c])
+
+    def test_the_faint_grey_is_not_used_for_the_drawings_text(self):
+        css = (ROOT / "static/css/landing.css").read_text()
+        for selector in (".drow.tk .dtxt", ".tt-times"):
+            rule = re.search(re.escape(selector) + r" \{[^}]*\}", css)[0]
+            self.assertNotIn("--faint", rule, selector)

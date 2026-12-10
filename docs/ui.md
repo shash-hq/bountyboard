@@ -33,6 +33,12 @@ Type: Eczar 700/800 for headlines, the wordmark and prices; Anek Latin 400/500/6
 else. Both are self-hosted (`static/fonts/README.md`). Neither covers Indian scripts, so a name in
 Devanagari is drawn in the system's font.
 
+## Accessibility rules
+
+- Icon SVGs carry `aria-hidden="true"`; the control around them has the name.
+- An `aria-label` includes the text the control shows.
+- `#8E8E89` is not used for any text, including struck-through text in drawings.
+
 ## Components
 
 - **Buttons:** pill, at least 44px (52px on phones). `.btn-main` is lime, `.btn` is outlined.
@@ -91,8 +97,9 @@ background notices only at 3. Anything illustrative is labelled as an example. N
 | `scripts/verify_ui.py` | Landing and four app screens: errors, scroll, reduced motion, no-JS links and forms, keyboard focus, FAQ keys, text contrast |
 | `scripts/verify_app.py` | Post-form steps, tabs, confirmations, pitch bar, tab-bar clearance |
 | `scripts/verify_landing.py` | FAQ focus, header wrapping, hero states, board fit, sound default |
+| `scripts/verify_a11y.py` | axe-core (no serious or critical findings) on the landing page and app screens, a keyboard pass, screen-reader names and hidden decoration |
 
-CI runs all three in its `browser` job, so a broken page fails the pull request.
+CI runs all four in its `browser` job, so a broken page fails the pull request.
 
 ## Contrast (WCAG AA)
 
