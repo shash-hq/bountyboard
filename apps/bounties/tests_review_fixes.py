@@ -150,3 +150,34 @@ class NameTests(TestCase):
             self.assertTrue(r.context["form"].errors["first_name"], bad)
         self.plain.refresh_from_db()
         self.assertEqual(self.plain.first_name, "")
+
+
+class InboxTests(TestCase):
+    def setUp(self):
+        self.poster = person("inbox_poster")
+        self.client.force_login(self.poster)
+
+    def pitch(self, title, count=1):
+        b = task(self.poster, title)
+        for i in range(count):
+            services.create_claim(b.pk, person(f"pitcher{b.pk}_{i}"), "I can do this one this week.")
+        return b
+
+    def inbox(self):
+        html = self.client.get(reverse("me")).content.decode()
+        return html[html.index('id="inbox"'):html.index('id="account-h"') if 'id="account-h"' in html else None]
+
+    def test_the_title_is_the_link_in_curly_quotes(self):
+        b = self.pitch("Fix Alice's <b>poster</b> 'draft'")
+        html = self.inbox()
+        self.assertIn(f'\u201c<a href="{b.get_absolute_url()}">Fix Alice&#x27;s &lt;b&gt;poster&lt;/b&gt; &#x27;draft&#x27;</a>\u201d', html)
+        self.assertNotIn("View task", html)
+        self.assertNotIn("New:", html)
+        self.assertIn('<span class="sr">Unread: </span>', html)
+        self.assertIn('class="unread-dot"', html)
+
+    def test_the_tab_badge_stops_at_nine(self):
+        self.pitch("Nine pitches on this one", 9)
+        self.assertContains(self.client.get(reverse("board")), '<span class="count-dot">9<span class="sr"> unread')
+        self.pitch("Two more on this one", 2)
+        self.assertContains(self.client.get(reverse("board")), '<span class="count-dot">9+<span class="sr"> unread', count=2)
