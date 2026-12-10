@@ -65,7 +65,7 @@ class DateFormatTests(SimpleTestCase):
         self.assertEqual(self.when(2026, 12, 9, 21, 0), "Tonight 9 pm")
         self.assertEqual(self.when(2026, 12, 10, 16, 59), "Tomorrow 4:59 pm")
         self.assertEqual(self.when(2026, 12, 11, 14, 59), "Fri, 2:59 pm")
-        self.assertEqual(self.when(2026, 12, 20, 9, 0), "20 Dec, 9 am")
+        self.assertEqual(self.when(2026, 12, 20, 9, 0), "20 Dec")
 
     def test_the_past(self):
         self.assertEqual(self.when(2026, 12, 9, 11, 59), "just now")

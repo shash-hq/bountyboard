@@ -53,7 +53,7 @@ def day_time(value, now=None):
 def when(value, now=None):
     """Relative to now.
 
-    Ahead: 'Today 3 pm', 'Tonight 9 pm' (from 5 pm), 'Tomorrow 4:59 pm', 'Fri, 2:59 pm', '13 Dec, 9 am'.
+    Ahead: 'Today 3 pm', 'Tonight 9 pm' (from 5 pm), 'Tomorrow 4:59 pm', 'Fri, 2:59 pm', '13 Dec'.
     Past: 'just now', '5m ago', '2h ago', '3d ago', then the date.
     """
     now = now or timezone.now()
@@ -76,7 +76,7 @@ def when(value, now=None):
         return f"Tomorrow {clock(value)}"
     if days < 7:
         return f"{local.strftime('%a')}, {clock(value)}"
-    return day_time(value, now)
+    return day(value, now)
 
 
 def due_label(deadline, now=None):

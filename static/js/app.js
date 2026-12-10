@@ -233,7 +233,7 @@
       if (days <= 0) return (d.getHours() >= 17 ? 'Tonight ' : 'Today ') + clock(d);
       if (days === 1) return 'Tomorrow ' + clock(d);
       if (days < 7) return weekdays[d.getDay()] + ', ' + clock(d);
-      return d.getDate() + ' ' + months[d.getMonth()] + (d.getFullYear() === now.getFullYear() ? '' : ' ' + d.getFullYear()) + ', ' + clock(d);
+      return d.getDate() + ' ' + months[d.getMonth()] + (d.getFullYear() === now.getFullYear() ? '' : ' ' + d.getFullYear());
     }
     function paint() {
       var tab = $('[data-preview-cat]', root), n = parseInt(reward.value, 10);
