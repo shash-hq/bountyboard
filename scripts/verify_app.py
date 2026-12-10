@@ -169,6 +169,26 @@ def sticky_pitch_bar(browser, base, cookie, path):
         ctx.close()
 
 
+def tab_bar_covers_nothing(browser, base, cookie, paths):
+    """Scrolled to the end, the last thing on the page sits above the tab bar, with and without an inset."""
+    for inset in (0, 34):
+        ctx = browser.new_context(viewport={"width": 390, "height": 664})
+        ctx.add_cookies([cookie])
+        page = ctx.new_page()
+        ctx.new_cdp_session(page).send("Emulation.setSafeAreaInsetsOverride", {"insets": {"bottom": inset}})
+        for path in paths:
+            page.goto(base + path, wait_until="networkidle")
+            page.evaluate("() => window.scrollTo(0, document.body.scrollHeight)")
+            bar_top, bar_height, end = page.evaluate("""() => {
+                const bar = document.querySelector('.tabbar').getBoundingClientRect();
+                const kids = [...document.querySelectorAll('.app-wrap *')].filter(e => e.getClientRects().length);
+                return [bar.top, bar.height, Math.max(...kids.map(e => e.getBoundingClientRect().bottom))];
+            }""")
+            check(bar_height == 84 + inset and end <= bar_top,
+                  f"tab bar (inset {inset}px) on {path}: height {bar_height}, content ends {end:.0f}, bar starts {bar_top:.0f}")
+        ctx.close()
+
+
 def no_sideways_scroll(browser, base, cookie, paths):
     bad = []
     for w in (360, 390, 768, 900, 1280):
@@ -214,6 +234,7 @@ def main():
             post_form_without_js(browser, base, cookie)
             me_tabs_and_confirm(browser, base, cookie)
             sticky_pitch_bar(browser, base, cookie, t.get_absolute_url())
+            tab_bar_covers_nothing(browser, base, cookie, ["/board/", "/me/"])
             no_sideways_scroll(browser, base, cookie, ["/board/", t.get_absolute_url(), "/bounties/new/", "/me/"])
             browser.close()
         server.shutdown()
