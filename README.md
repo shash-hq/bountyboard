@@ -7,7 +7,6 @@
 [![Django 5.2 LTS](https://img.shields.io/badge/django-5.2%20LTS-092E20.svg)](https://www.djangoproject.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/shash-hq/bountyboard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shash-hq/bountyboard/actions/workflows/ci.yml)
-[![Style: Neo-Brutalist](https://img.shields.io/badge/style-neo--brutalism-FF5FA2.svg)](static/css/tokens.css)
 
 ---
 
@@ -17,7 +16,7 @@
 | :---: | :---: |
 | ![Desktop Live Board](docs/screenshots/board-desktop.png) | ![Mobile Live Board](docs/screenshots/mobile-board.png) |
 
-| Bounty Detail & Pitch Form | Neo-Brutalist Component Styleguide |
+| Task page and pitch form | Component styleguide |
 | :---: | :---: |
 | ![Bounty Detail Page](docs/screenshots/bounty-detail.png) | ![Styleguide](docs/screenshots/styleguide.png) |
 
@@ -55,21 +54,12 @@ outbox) is described in [docs/design.md](docs/design.md).
 
 ---
 
-##  Hand-Crafted Neo-Brutalist Design System
+##  Interface
 
-Bounty Board features an authentic, hand-coded neo-brutalist aesthetic with zero bloated front-end frameworks (no React, Tailwind, or Bootstrap):
-
-- **Palette**:
-  - Cream Background: `var(--cream)` (`#FFF6DC`)
-  - Deep Ink: `var(--ink)` (`#111111`)
-  - Accent Yellow: `var(--yellow)` (`#FFD60A`)
-  - Punch Pink: `var(--pink)` (`#FF5FA2`)
-  - Mint Green: `var(--mint)` (`#5CE1A8`)
-  - Clean White: `var(--white)` (`#FFFFFF`)
-- **Borders & Shadows**: Every container, card, and input features a `3px solid var(--ink)` border with a `0px` border radius and a hard `6px 6px 0 var(--ink)` drop shadow (expands to `8px` on hover; translates `4px 4px` with `0px` shadow when pressed active).
-- **Typography**: Fluid headlines in **Bricolage Grotesque** (display 800) paired with legible body text in **Archivo**.
-- **Accents**: Bounty rewards are tilted stickers (`-3deg`), and statuses are rendered as authentic stamped badges.
-- **Zero-JS Resilient**: 100% of user flows (filtering, searching, posting, claiming, layout switching, moderation) function identically with JavaScript turned off.
+Server-rendered templates with plain CSS and JavaScript, no front-end framework and no build step.
+Searching, posting, pitching, accepting and moderating are plain links and forms, so they work with
+JavaScript off. Tokens, components, motion, sound and the landing page's data rules are in
+[docs/ui.md](docs/ui.md).
 
 ---
 
@@ -83,8 +73,8 @@ This repository serves as a reference implementation mapping every core concept 
 | **Unit I** | Custom Management Commands | [`apps/bounties/management/commands/seed_demo.py`](apps/bounties/management/commands/seed_demo.py) | `python manage.py seed_demo` populates realistic non-lorem campus data with users and claims. |
 | **Unit II** | Views & HTTP Methods | [`apps/bounties/views.py`](apps/bounties/views.py) | View functions enforcing strict `@require_http_methods(["GET", "POST"])` and `@require_POST`. |
 | **Unit II** | URL Routing & Path Converters | [`apps/bounties/urls.py`](apps/bounties/urls.py), [`config/urls.py`](config/urls.py) | Namespaced routes with `<int:pk>` and `<slug:slug>` converters; strict route precedence. |
-| **Unit II** | Custom Error Handlers | [`apps/pages/views.py`](apps/pages/views.py) | Custom handlers for HTTP 400, 403, 404, and 500 error pages with neo-brutalist templates. |
-| **Unit III** | Template Inheritance & Layout | [`templates/base.html`](templates/base.html) | Root layout with accessible skip link, announcement ticker, responsive nav, and message blocks. |
+| **Unit II** | Custom Error Handlers | [`apps/pages/views.py`](apps/pages/views.py) | Custom handlers for HTTP 400, 403, 404, and 500 error pages with their own templates. |
+| **Unit III** | Template Inheritance & Layout | [`templates/base.html`](templates/base.html) | Root layout with accessible skip link, responsive nav, phone tab bar and message blocks. |
 | **Unit III** | Custom Template Tags & Filters | [`apps/bounties/templatetags/bounty_tags.py`](apps/bounties/templatetags/bounty_tags.py) | Filters `inr_format` (Indian numbering system) and `time_left` (humanized relative deadlines). |
 | **Unit III** | Debugging & Automated Testing | [`apps/bounties/tests.py`](apps/bounties/tests.py) | Django Debug Toolbar integration in dev; Unit, transaction and concurrency tests, run in CI on PostgreSQL. |
 | **Unit IV** | Forms & Post-Redirect-Get (PRG) | [`apps/bounties/forms.py`](apps/bounties/forms.py) | ModelForms with field cleaning, CSRF verification, and PRG with `django.contrib.messages`. |

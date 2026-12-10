@@ -84,7 +84,7 @@ class ReminderDateTests(TestCase):
         user = create_verified_user("dated", "dated@gmail.com", PW)
         campus_verify(user, verified_at=now - TTL + timedelta(days=5))
         expiry.remind_expiring(now)
-        self.assertIn("expires on Mar 07, 2027", Notification.objects.get().message)
+        self.assertIn("expires on 7 Mar 2027", Notification.objects.get().message)
 
 
 class ReminderDeliveryTests(TestCase):

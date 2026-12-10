@@ -125,7 +125,7 @@ def mod_revoke_view(request, pk):
     if form.is_valid():
         try:
             moderation.revoke_verification(request.user.pk, subject.pk, form.cleaned_data["reason_code"], form.cleaned_data["note"])
-            messages.success(request, f"{subject.username}'s verification was revoked.")
+            messages.success(request, f"{subject.staff_name}'s verification was revoked.")
         except DomainError as e:
             messages.error(request, e.messages[0])
     else:
@@ -142,7 +142,7 @@ def mod_clear_block_view(request, pk):
     if form.is_valid():
         try:
             moderation.clear_verification_block(request.user.pk, subject.pk, form.cleaned_data["note"])
-            messages.success(request, f"{subject.username} may verify again.")
+            messages.success(request, f"{subject.staff_name} may verify again.")
         except DomainError as e:
             messages.error(request, e.messages[0])
     else:
@@ -206,7 +206,7 @@ def _staff_action(request, pk, service, done):
     if form.is_valid():
         try:
             service(request.user.pk, subject.pk, form.cleaned_data["note"])
-            messages.success(request, done.format(user=subject.username))
+            messages.success(request, done.format(user=subject.staff_name))
         except DomainError as e:
             messages.error(request, e.messages[0])
     else:

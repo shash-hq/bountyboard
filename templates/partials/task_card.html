@@ -1,0 +1,23 @@
+{% load bounty_tags %}
+{# One task on the board. The whole card is one link; the footer is plain text, so nothing interactive is nested. #}
+<a class="task-card" href="{{ b.get_absolute_url }}" data-own-sound="{% own_pitch 2300 260 index %}">
+  <span class="task-tab" data-cat="{{ b.category }}">{{ b.category }}</span>
+  <span class="task-body">
+    <span class="task-row">
+      <span class="price">{{ b.reward|inr_format }}</span>
+      {% if b.is_expired %}<span class="stamp-badge stamp-expired">EXPIRED</span>
+      {% elif b.status == 'OPEN' %}{% due_chip b.deadline as label %}{% due_urgent b.deadline as urgent %}<span class="due-chip num{% if urgent %} urgent{% endif %}">{{ label }}</span>
+      {% elif b.status == 'CLAIMED' %}<span class="stamp-badge stamp-claimed">CLAIMED</span>
+      {% elif b.status == 'DONE' %}<span class="stamp-badge stamp-done">DONE</span>
+      {% else %}<span class="stamp-badge stamp-cancelled">CANCELLED</span>{% endif %}
+    </span>
+    <span class="task-title">{{ b.title }}</span>
+    <span class="task-foot num">
+      {% include "partials/avatar.html" with who=b.poster size="sm" %}
+      <span class="task-by">{{ b.poster.card_name }}</span>
+      {% include "partials/verified.html" with verified=b.poster_verified staff=b.poster_staff %}
+      <span class="task-ago">{{ b.created_at|when }}</span>
+      <span class="task-pitches">{{ b.claim_count }} pitch{{ b.claim_count|pluralize:",es" }}</span>
+    </span>
+  </span>
+</a>

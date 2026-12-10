@@ -7,6 +7,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.bounties.ui import day
+
 from . import desk
 from .models import CampusVerification, RevokeReason, VerificationMethod
 from .testing import create_verified_user
@@ -18,7 +20,7 @@ CARD_NAME = "Asha Verma Quillfeather"
 
 def local_date(dt):
     """How the page renders a datetime: in the active timezone (Asia/Kolkata), not UTC."""
-    return timezone.localtime(dt).strftime("%b %d, %Y")
+    return day(dt)
 
 
 def mk(name):

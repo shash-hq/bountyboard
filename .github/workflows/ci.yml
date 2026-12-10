@@ -99,6 +99,54 @@ jobs:
     - name: Mutation check (removing a lock, constraint or limit must fail the tests)
       run: make mutation
 
+  # The pages in a real browser. Each script serves the app itself against a throwaway database on
+  # this PostgreSQL and exits non-zero if a check fails, so a broken page fails the pull request.
+  browser:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bountyboard
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/bountyboard
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+        cache: 'pip'
+        cache-dependency-path: '*.lock'
+
+    - name: Install dependencies and Chromium
+      run: |
+        python -m pip install --upgrade pip
+        pip install --require-hashes -r requirements-dev.lock
+        python -m playwright install --with-deps chromium
+
+    - name: Landing and app screens
+      run: python scripts/verify_ui.py
+
+    - name: App screen behaviour
+      if: ${{ !cancelled() }}
+      run: python scripts/verify_app.py
+
+    - name: Landing page behaviour
+      if: ${{ !cancelled() }}
+      run: python scripts/verify_landing.py
+
   # The backup path end to end, on throwaway data: the read-only role from docs/ops/backup-role.sql, the
   # dump and encryption the nightly workflow runs, and the restore drill.
   backup-drill:

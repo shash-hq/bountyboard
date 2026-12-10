@@ -256,7 +256,7 @@ class FriendlyErrorViewTests(TestCase):
         self.client.post(reverse("claim_accept", args=[self.claim1.pk]))
         r = self.client.post(reverse("bounties:cancel", args=[self.bounty.pk]), follow=True)
         self.assertEqual(r.status_code, 200)
-        self.assertIn("Only OPEN bounties can be cancelled.", self.flashes(r))
+        self.assertIn("Only open tasks can be cancelled.", self.flashes(r))
         self.bounty.refresh_from_db()
         self.assertEqual(self.bounty.status, BountyStatus.CLAIMED)
 

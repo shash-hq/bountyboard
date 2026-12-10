@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Interface redesign
+- New design system (off-white, ink and one lime accent; Eczar and Anek Latin, self-hosted) in place of the neo-brutalist look. Rules in `docs/ui.md`.
+- Landing page rebuilt. It reads only the category, reward and deadline of open tasks.
+- Board, task, post and profile screens rebuilt, with a phone tab bar, confirmations that work without JavaScript, and a price hint from finished tasks.
+- Optional first and last names; the username is shown when there is none.
+- One date and time format; deadline countdowns under 12 hours.
+- New notifications and their emails say "task" and "pitch". Stored messages are unchanged.
+- New link preview image, description text and screenshots. `scripts/verify_ui.py` rewritten; CI runs it with `verify_app.py` and `verify_landing.py` in a real browser.
+- "Task" and "pitch" replace "bounty" and "claim" in every page, message and email; the About page is rewritten.
+
 ### Added
 - **Accounts:** custom user model with case-insensitive unique email and username, email verification by link, and login required outside the public pages.
 - **Campus verification:** by campus email or at an in-person desk, with expiry, renewal reminders, revocation, a block after revocation for cause, and a moderator review queue for duplicate registration numbers.

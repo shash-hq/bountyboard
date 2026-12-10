@@ -176,7 +176,7 @@ six an hour.
 
 **Decided 9 Dec 2026: no hosted demo.** The application is shown running locally with demo data
 (`python manage.py seed_demo` on a development database), with the screenshots in
-`docs/screenshots/demo/` (taken 9 Dec). A recorded walkthrough is optional: no evidence row needs one.
+`docs/screenshots/demo/` (retaken 10 Dec in the new design with `scripts/capture_screenshots.py`). A recorded walkthrough is optional: no evidence row needs one.
 
 Why: a second free Render service would share the monthly instance hours with the live site, which uses
 nearly all of them when kept awake, and demo accounts do not belong in the production database. A demo

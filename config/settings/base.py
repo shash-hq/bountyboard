@@ -58,6 +58,9 @@ VERIFIER_LIMIT_DAILY = env.int("VERIFIER_LIMIT_DAILY", default=150)
 # count). A lapsed or revoked verification drops back to the lower cap; bounties above it are left alone.
 OPEN_BOUNTY_CAP_EMAIL_VERIFIED = env.int("OPEN_BOUNTY_CAP_EMAIL_VERIFIED", default=1)
 OPEN_BOUNTY_CAP_CAMPUS_VERIFIED = env.int("OPEN_BOUNTY_CAP_CAMPUS_VERIFIED", default=5)
+# The landing page's live board of blocks needs at least this many open tasks; below it the section and
+# its "Open tasks" nav link are not rendered at all.
+LANDING_BOARD_MIN_OPEN = env.int("LANDING_BOARD_MIN_OPEN", default=30)
 # How long a campus verification stays active before it must be renewed.
 VERIFICATION_TTL_DAYS = env.int("VERIFICATION_TTL_DAYS", default=365)
 # Renewal reminders: sent once per verification this many days before it lapses, at most this many per

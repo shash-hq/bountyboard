@@ -1,100 +1,102 @@
 {% extends "base.html" %}
+{% load bounty_tags %}
 
-{% block title %}
-  {% if action == 'edit' %}Edit Bounty: {{ bounty.title }}{% else %}Post a New Bounty{% endif %} | Bounty Board
-{% endblock %}
+{% block title %}{% if action == 'edit' %}Edit task{% else %}New task{% endif %} | Bounty Board{% endblock %}
+{% block body_class %}app-screen app-pushed{% endblock %}
 
 {% block content %}
-<div class="form-center-container" style="max-width: 680px;">
-  <div class="brutal-card brutal-card--yellow">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--spacing-4);">
-      <div>
-        <h1 class="page-title" style="margin: 0;">
-          {% if action == 'edit' %}EDIT BOUNTY{% else %}POST A BOUNTY{% endif %}
-        </h1>
-        <p style="font-size: var(--text-sm); margin: var(--spacing-1) 0 0 0; color: var(--muted-ink);">
-          Be specific about inputs, expected deliverables, and time required.
-        </p>
-      </div>
-      <span class="stamp-badge stamp-open">₹ REWARD</span>
-    </div>
-
-    {% if has_claims %}
-      <div class="brutal-card brutal-card--yellow">
-        <p>This bounty already has claims. You can raise the reward or extend the deadline, but the title, description and category are locked so people aren't claiming one thing and getting another. To change the scope, cancel this bounty and post a new one.</p>
-      </div>
-    {% endif %}
-
-    {% if form.non_field_errors %}
-      <div class="field-error" style="margin-bottom: var(--spacing-4);">
-        {% for error in form.non_field_errors %}
-          <div>{{ error }}</div>
-        {% endfor %}
-      </div>
-    {% endif %}
-
-    <form method="post" novalidate>
-      {% csrf_token %}
-
-      <div class="form-group">
-        <label class="form-label" for="id_title">Bounty Title (8-80 chars)</label>
-        {{ form.title }}
-        {% if form.title.help_text %}<div class="field-help">{{ form.title.help_text }}</div>{% endif %}
-        {% for error in form.title.errors %}
-          <div class="field-error">{{ error }}</div>
-        {% endfor %}
-      </div>
-
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-4);">
-        <div class="form-group">
-          <label class="form-label" for="id_category">Category</label>
-          {{ form.category }}
-          {% for error in form.category.errors %}
-            <div class="field-error">{{ error }}</div>
-          {% endfor %}
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="id_reward">Reward (₹10 - ₹10,000)</label>
-          {{ form.reward }}
-          {% if form.reward.help_text %}<div class="field-help">{{ form.reward.help_text }}</div>{% endif %}
-          {% for error in form.reward.errors %}
-            <div class="field-error">{{ error }}</div>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="id_deadline">Completion Deadline (Must be future)</label>
-        {{ form.deadline }}
-        {% if form.deadline.help_text %}<div class="field-help">{{ form.deadline.help_text }}</div>{% endif %}
-        {% for error in form.deadline.errors %}
-          <div class="field-error">{{ error }}</div>
-        {% endfor %}
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="id_description">Task Description &amp; Deliverables (20-1000 chars)</label>
-        {{ form.description }}
-        {% if form.description.help_text %}<div class="field-help">{{ form.description.help_text }}</div>{% endif %}
-        {% for error in form.description.errors %}
-          <div class="field-error">{{ error }}</div>
-        {% endfor %}
-      </div>
-
-      <div style="background-color: var(--white); border: 2px solid var(--ink); padding: var(--spacing-3); font-size: var(--text-xs); margin-bottom: var(--spacing-5); font-weight: 700;">
-        ⚠️ IMPORTANT: When work is delivered by your accepted claimant, you must pay the agreed reward offline in Cash or UPI. No payments occur through this website.
-      </div>
-
-      <div style="display: flex; gap: var(--spacing-3);">
-        <button type="submit" class="btn btn-primary" style="flex: 2;">
-          {% if action == 'edit' %}SAVE CHANGES &rarr;{% else %}PUBLISH BOUNTY &rarr;{% endif %}
-        </button>
-        <a href="{% if action == 'edit' %}/bounties/{{ bounty.pk }}/{{ bounty.slug }}/{% else %}/{% endif %}" class="btn" style="flex: 1;">
-          CANCEL
-        </a>
-      </div>
-    </form>
+<div class="app-wrap postform" data-postform>
+  <div class="app-bar">
+    <a class="icon-link" href="{% if action == 'edit' %}{{ bounty.get_absolute_url }}{% else %}{% url 'board' %}{% endif %}" aria-label="{% if action == 'edit' %}Close and go back to the task{% else %}Close and go back to the board{% endif %}"><svg class="i"><use href="#i-x"></use></svg></a>
+    <span class="app-bar-title">{% if action == 'edit' %}Edit task{% else %}New task{% endif %}</span>
+    <span class="step-count num js-only" data-step-count aria-live="polite"></span>
   </div>
+  <div class="step-bars js-only" aria-hidden="true"><i></i><i></i><i></i></div>
+  <h1 class="sr">{% if action == 'edit' %}Edit task{% else %}Post a new task{% endif %}</h1>
+
+  <form method="post" novalidate data-form>
+    {% csrf_token %}
+    {% if has_claims %}
+      <p class="card-note">This task already has pitches. You can raise the reward or extend the deadline, but the title, description and category are locked so nobody pitches for one thing and gets another. To change the scope, cancel this task and post a new one.</p>
+    {% endif %}
+    {% if form.non_field_errors %}
+      <div class="field-error" role="alert"><span class="sr">Error: </span>{% for error in form.non_field_errors %}{{ error }} {% endfor %}</div>
+    {% endif %}
+
+    <section class="step" data-step="1" aria-labelledby="step-1-h">
+      <p class="step-eyebrow num nojs-only">Step 1 of 3</p>
+      <h2 class="ez step-h" id="step-1-h">What do you need?</h2>
+      <p class="step-sub">A short title people can read in a second.</p>
+      <div class="form-group">
+        <label class="form-label" for="id_title">Title</label>
+        {{ form.title }}
+        <div class="field-help">8 to 80 characters.</div>
+        {% for error in form.title.errors %}<div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>{% endfor %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_category">Category</label>
+        {{ form.category }}
+        {% for error in form.category.errors %}<div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>{% endfor %}
+      </div>
+    </section>
+
+    <section class="step" data-step="2" aria-labelledby="step-2-h">
+      <p class="step-eyebrow num nojs-only">Step 2 of 3</p>
+      <h2 class="ez step-h" id="step-2-h">Say what it takes.</h2>
+      <p class="step-sub">What is needed, what you will hand over and how long it should take. People pitch from this.</p>
+      <div class="form-group">
+        <label class="form-label" for="id_description">Description</label>
+        {{ form.description }}
+        <div class="field-help">20 to 1,000 characters.</div>
+        {% for error in form.description.errors %}<div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>{% endfor %}
+      </div>
+    </section>
+
+    <section class="step" data-step="3" aria-labelledby="step-3-h">
+      <p class="step-eyebrow num nojs-only">Step 3 of 3</p>
+      <h2 class="ez step-h" id="step-3-h">Set the price.</h2>
+      <p class="step-sub">It’s the first thing people see. Once someone pitches, you can raise it but not lower it.</p>
+
+      <div class="form-group">
+        <label class="form-label quiet-label num" for="id_reward">Reward (₹10 to ₹10,000)</label>
+        <div class="reward-field"><span class="ez reward-sign" aria-hidden="true">₹</span>{{ form.reward }}</div>
+        <div class="quick js-only" role="group" aria-label="Quick amounts">
+          {% for amount in "100,250,400,600,1000"|make_list_csv %}<button type="button" class="chip" data-amount="{{ amount }}" aria-pressed="false">₹{{ amount|inr_plain }}</button>{% endfor %}
+        </div>
+        <p class="hint num" data-hint>{% price_hint price_hints form.category.value as hint_text %}{{ hint_text }}</p>
+        {% for error in form.reward.errors %}<div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label quiet-label" for="id_deadline">Due</label>
+        <div class="quick js-only" role="group" aria-label="Deadline">
+          <button type="button" class="chip" data-due="tonight" aria-pressed="false">Tonight</button>
+          <button type="button" class="chip" data-due="tomorrow" aria-pressed="false">Tomorrow</button>
+          <button type="button" class="chip" data-due="week" aria-pressed="false">This week</button>
+          <button type="button" class="chip" data-due="date" aria-pressed="false">Pick a date</button>
+        </div>
+        <div data-deadline-field>{{ form.deadline }}<div class="field-help">It must be in the future.</div></div>
+        {% for error in form.deadline.errors %}<div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>{% endfor %}
+      </div>
+
+      <div class="preview js-only" aria-hidden="true">
+        <p class="eyebrow num">How it looks on the board</p>
+        <span class="task-tab" data-cat="Tech" data-preview-cat>Tech</span>
+        <div class="task-body">
+          <span class="task-row"><span class="price" data-preview-price>₹0</span><span class="due-chip num" data-preview-due>Tomorrow</span></span>
+          <span class="task-title" data-preview-title>Your title appears here</span>
+        </div>
+      </div>
+
+      <p class="detail-note"><svg class="i i-sm" aria-hidden="true"><use href="#i-wallet"></use></svg>You pay the person you pick yourself, in cash or UPI. Nothing goes through this site.</p>
+    </section>
+
+    <div class="bottom-bar post-actions">
+      <button type="button" class="btn bar-back js-only" data-back hidden>Back</button>
+      <button type="button" class="btn-main bar-cta js-only" data-next>Next</button>
+      <button type="submit" class="btn-main bar-cta" data-submit>{% if action == 'edit' %}Save changes{% else %}Post this task{% endif %}</button>
+    </div>
+  </form>
+  {{ price_hints|json_script:"price-hints" }}
 </div>
 {% endblock %}

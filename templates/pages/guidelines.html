@@ -1,32 +1,42 @@
 {% extends "base.html" %}
 
-{% block title %}Campus Guidelines | Bounty Board{% endblock %}
+{% block title %}Campus guidelines | Bounty Board{% endblock %}
 
 {% block content %}
-<div style="max-width: 800px; margin: var(--spacing-8) auto;">
-  <div class="brutal-card brutal-card--yellow">
-    <span class="stamp-badge stamp-claimed" style="margin-bottom: var(--spacing-4);">RULES OF ENGAGEMENT</span>
-    <h1 class="page-title">CAMPUS CODE OF HONOR</h1>
+<div class="legal">
+  <div class="card card-soft">
+    <span class="eyebrow" style="margin-bottom: var(--spacing-4);">Rules of engagement</span>
+    <h1 class="page-title">Campus code of honor</h1>
     
-    <div style="display: flex; flex-direction: column; gap: var(--spacing-4); font-size: var(--text-base); line-height: 1.6;">
-      <div style="background-color: var(--white); border: var(--border-thick); padding: var(--spacing-4);">
-        <strong>1. NO ACADEMIC DISHONESTY:</strong>
-        <p style="margin: 0.25rem 0 0 0;">Do not post requests for live exam assistance, proxy attendance, or graded quiz submissions. Homework debugging, tutoring, and proofreading are permitted.</p>
+    <div class="legal-list">
+      <div class="rule-card">
+        <strong>1. No academic dishonesty:</strong>
+        <p>Do not post requests for live exam assistance, proxy attendance, or graded quiz submissions. Homework debugging, tutoring, and proofreading are permitted.</p>
       </div>
 
-      <div style="background-color: var(--white); border: var(--border-thick); padding: var(--spacing-4);">
-        <strong>2. HONOR THE REWARD:</strong>
-        <p style="margin: 0.25rem 0 0 0;">When a peer completes work meeting the agreed bounty description, pay the promised reward via UPI or cash immediately upon completion.</p>
+      <div class="rule-card">
+        <strong>2. Honor the reward:</strong>
+        <p>When a peer completes work meeting the agreed task description, pay the promised reward via UPI or cash immediately upon completion.</p>
       </div>
 
-      <div style="background-color: var(--white); border: var(--border-thick); padding: var(--spacing-4);">
-        <strong>3. DELIVER ON TIME:</strong>
-        <p style="margin: 0.25rem 0 0 0;">If you claim a bounty and get accepted, prioritize it before the posted deadline. If you cannot finish, notify the poster promptly.</p>
+      <div class="rule-card">
+        <strong>3. Deliver on time:</strong>
+        <p>If you pitch for a task and get accepted, prioritize it before the posted deadline. If you cannot finish, notify the poster promptly.</p>
       </div>
 
-      <div style="background-color: var(--white); border: var(--border-thick); padding: var(--spacing-4);">
-        <strong>4. SAFE CAMPUS MEETUPS:</strong>
-        <p style="margin: 0.25rem 0 0 0;">For offline handoffs (hardware, notes, campus errands), meet in well-lit public campus spaces (library, cafeteria, student activity center).</p>
+      <div class="rule-card">
+        <strong>4. Safe campus meetups:</strong>
+        <p>For offline handoffs (hardware, notes, campus errands), meet in well-lit public campus spaces (library, cafeteria, student activity center).</p>
+      </div>
+
+      <div class="rule-card">
+        <strong>5. Nothing illegal:</strong>
+        <p>Do not post or ask for anything that breaks the law. Moderators take those posts down.</p>
+      </div>
+
+      <div class="rule-card">
+        <strong>6. No ads or promotions:</strong>
+        <p>Every post must be a real task someone needs done. Advertising, promotions and other spam come down.</p>
       </div>
     </div>
   </div>

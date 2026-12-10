@@ -74,6 +74,6 @@ class CanModerateTests(TestCase):
         self.bounty.save(update_fields=["is_hidden"])
         url = reverse("bounties:detail", kwargs={"pk": self.bounty.pk, "slug": self.bounty.slug})
         self.client.force_login(self.staff_only)
-        self.assertNotContains(self.client.get(url), "MODERATOR TOOLS")
+        self.assertNotContains(self.client.get(url), "Moderator tools")
         self.client.force_login(self.moderator)
-        self.assertContains(self.client.get(url), "MODERATOR TOOLS")
+        self.assertContains(self.client.get(url), "Moderator tools")

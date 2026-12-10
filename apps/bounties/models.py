@@ -213,12 +213,12 @@ class Claim(models.Model):
 
         # Cannot claim own bounty
         if self.bounty_id and self.claimant_id and self.bounty.poster_id == self.claimant_id:
-            raise ValidationError("You cannot claim your own bounty.")
+            raise ValidationError("You can't pitch for your own task.")
 
         # Cannot claim non-open or expired bounty
         if self.pk is None and self.bounty_id:
             if self.bounty.status != BountyStatus.OPEN or self.bounty.is_expired or self.bounty.is_hidden:
-                raise ValidationError("This bounty is no longer accepting claims.")
+                raise ValidationError("This task is no longer taking pitches.")
 
     def save(self, *args, **kwargs):
         self.full_clean()
