@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Accessibility
+- Icons are hidden from screen readers, drawer cards and the avatar link are named by what they show, the block board is a named group, and two drawings use darker text.
+- CI checks the landing page and app screens with axe-core, a keyboard pass and screen-reader checks.
+
 ### Login
 - A login hashes the password once, by username or email (it was twice by email). The button shows “Logging in…” while it waits.
 
