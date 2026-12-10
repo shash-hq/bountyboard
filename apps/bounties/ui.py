@@ -80,9 +80,22 @@ def when(value, now=None):
 
 
 def due_label(deadline, now=None):
-    """(label, urgent) for a card's deadline chip. Urgent (under six hours) chips are drawn black."""
+    """(label, urgent) for a card's deadline chip.
+
+    Under 12 hours it counts down ('3 hours left', '40 min left') and is drawn black. Later it reads as
+    `when` does: 'Tonight 9 pm', 'Tomorrow 4:59 pm', 'Fri, 2:59 pm', '20 Dec'. The countdown rounds
+    down, so it never promises more time than there is.
+    """
     now = now or timezone.now()
-    return when(deadline, now), deadline - now <= timedelta(hours=6)
+    seconds = (deadline - now).total_seconds()
+    if seconds <= 0:
+        return when(deadline, now), True
+    if seconds >= 12 * 3600:
+        return when(deadline, now), False
+    if seconds < 3600:
+        return f"{max(1, int(seconds // 60))} min left", True
+    hours = int(seconds // 3600)
+    return f"{hours} hour{'s' if hours > 1 else ''} left", True
 
 
 def _percentile(values, q):

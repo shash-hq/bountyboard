@@ -3,10 +3,12 @@ import re
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth.models import Group
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts.forms import ContactHandleForm
 from apps.accounts.testing import create_verified_user
 from apps.bounties import services, ui
 from apps.bounties.models import Bounty
@@ -131,7 +133,7 @@ class NameTests(TestCase):
     def test_notifications_use_the_name(self):
         b = task(self.plain)
         services.create_claim(b.pk, self.named, "I can do this one this week.")
-        self.assertTrue(self.plain.notifications.get().message.startswith("Meera Nair claimed"))
+        self.assertTrue(self.plain.notifications.get().message.startswith("Meera N. pitched for"))
 
     def test_the_settings_form_saves_names(self):
         self.client.force_login(self.plain)
@@ -248,3 +250,82 @@ class SafeAreaTests(TestCase):
         self.assertIn(".has-tabbar { padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom)); }", css)
         self.assertIn("height: calc(var(--tabbar-h) + var(--safe-bottom))", css)
         self.assertContains(self.client.get(reverse("pages:about")), "viewport-fit=cover")
+
+
+class NameRuleTests(TestCase):
+    def setUp(self):
+        self.user = person("rules_user")
+
+    def errors(self, value, field="first_name"):
+        form = ContactHandleForm({field: value}, instance=self.user)
+        form.is_valid()
+        return form.errors.get(field), form.cleaned_data.get(field)
+
+    def test_real_names_are_accepted(self):
+        for name in ("K. Ramesh", "D'Souza", "D’Souza", "Mary-Ann", "शशांक रंजन", "கார்த்திக்", "K.Ramesh", "Zöe"):
+            self.assertEqual(self.errors(name), (None, name), name)
+
+    def test_spaces_are_trimmed_and_collapsed(self):
+        self.assertEqual(self.errors("  Mary    Ann  ")[1], "Mary Ann")
+
+    def test_contact_details_are_rejected(self):
+        for bad in ("9876543210", "+91 98765 43210", "९८७६", "me@example.org", "@handle",
+                    "https://example.com", "www.example", "example.com", "t.me", "Ramesh+"):
+            self.assertTrue(self.errors(bad)[0], bad)
+
+    def test_forty_characters_per_field(self):
+        for field in ("first_name", "last_name"):
+            self.assertIsNone(self.errors("a" * 40, field)[0])
+            self.assertTrue(self.errors("a" * 41, field)[0])
+
+    def test_a_card_initial_keeps_its_vowel_sign(self):
+        self.user.first_name, self.user.last_name = "अमन", "सिंह"
+        self.assertEqual(self.user.card_name, "अमन सिं.")
+
+
+class NotificationWordingTests(TestCase):
+    """New messages use the app's words (task, pitch). Stored rows are never rewritten."""
+
+    def test_every_kind_a_task_can_produce(self):
+        poster = person("word_poster", first_name="Meera", last_name="Nair")
+        dev = person("word_dev", first_name="Dev", last_name="Sharma")
+        other = person("word_other")
+        b = task(poster, "Clean up slides")
+        services.create_claim(b.pk, dev, "I can do this one this week.")
+        self.assertEqual(poster.notifications.get().message,
+                         "Dev S. pitched for “Clean up slides”. Open the task to review pitches.")
+        mine = services.create_claim(b.pk, other, "I can do this one this week.")
+        services.withdraw_claim(mine.pk, other)
+        claim = b.claims.get(claimant=dev)
+        services.accept_claim(claim.pk, poster)
+        services.mark_bounty_done(b.pk, poster)
+        cancelled = task(poster, "Print a record")
+        services.create_claim(cancelled.pk, dev, "I can do this one this week.")
+        services.cancel_bounty(cancelled.pk, poster)
+        lapsed = task(poster, "Lapsed one")
+        services.create_claim(lapsed.pk, dev, "I can do this one this week.")
+        services.expire_bounty(lapsed.pk, now=timezone.now() + timedelta(days=30))
+        messages = [n.message for u in (poster, dev) for n in u.notifications.all()]
+        self.assertGreater(len(messages), 6)
+        for message in messages:
+            self.assertNotRegex(message, r"(?i)\b(claim|claimed|bounty|bounties)\b")
+
+
+class PhoneHeaderTests(TestCase):
+    """Below 900px a signed-in page has the wordmark and speaker in the header and the tab bar, nothing else."""
+
+    def test_the_header_hides_its_links_and_button_on_phones(self):
+        self.assertIn(".app-header .nav-links, .app-header .nav-actions > a { display: none; }", static("css/pages.css"))
+        self.client.force_login(person("phone_user"))
+        for name in ("accounts:contact_handle", "pages:about", "accounts:renew"):
+            html = self.client.get(reverse(name)).content.decode()
+            self.assertIn('class="site-header app-header"', html, name)
+            self.assertIn('class="tabbar"', html, name)
+
+    def test_desk_and_identity_stay_reachable_from_me(self):
+        verifier = person("phone_verifier")
+        verifier.groups.add(Group.objects.get(name="Verifiers"))
+        self.client.force_login(verifier)
+        account = self.client.get(reverse("me")).content.decode().split('id="account-h"')[1].split("</section>")[0]
+        self.assertIn(reverse("accounts:desk"), account)
+        self.assertNotIn(reverse("accounts:mod_index"), account)

@@ -130,7 +130,8 @@ def inr_plain(value):
 
 
 # A quoted task title: the quotes must not touch a letter outside, so "Alice's" is left alone.
-_QUOTED = re.compile(r"(?<!\w)'(.+)'(?!\w)")
+# New messages store curly quotes; rows written before that have straight ones.
+_QUOTED = re.compile(r"“(.+)”|(?<!\w)'(.+)'(?!\w)")
 
 
 @register.filter
@@ -142,7 +143,7 @@ def notice_text(n):
         if not url:
             return n.message
         return format_html('{} <a href="{}">“{}”</a>', n.message, url, n.bounty.title)
-    before, title, after = n.message[:found.start()], found.group(1), n.message[found.end():]
+    before, title, after = n.message[:found.start()], found.group(1) or found.group(2), n.message[found.end():]
     if not url:
         return f"{before}“{title}”{after}"
     return format_html('{}“<a href="{}">{}</a>”{}', before, url, title, after)

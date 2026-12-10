@@ -129,6 +129,9 @@
     <div class="action-row">
       <a href="{% url 'accounts:contact_handle' %}" class="btn btn-sm">Name and contact</a>
       {% if is_moderator %}<a href="{% url 'bounties:mod_queue' %}" class="btn btn-sm">Moderation queue</a>{% endif %}
+      {# The header's staff links are not shown on phones, and desks are run from phones #}
+      {% if can_moderate %}<a href="{% url 'accounts:mod_index' %}" class="btn btn-sm">Identity</a>{% endif %}
+      {% if can_verify_students %}<a href="{% url 'accounts:desk' %}" class="btn btn-sm">Verify desk</a>{% endif %}
       <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button type="submit" class="btn btn-sm">Log out</button></form>
     </div>
     <p class="field-help">Open slots: {{ open_bounties_count }} of {{ open_bounty_cap }} used.</p>
