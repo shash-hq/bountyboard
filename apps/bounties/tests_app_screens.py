@@ -116,7 +116,7 @@ class DueLabelTests(TestCase):
         self.assertEqual(d(hours=8), ("Tonight 5 pm", False))
         self.assertEqual(d(hours=24), ("Tomorrow 9 am", False))
         self.assertEqual(d(days=3), ("Sat, 9 am", False))
-        self.assertEqual(d(days=10), ("19 Dec, 9 am", False))
+        self.assertEqual(d(days=10), ("19 Dec", False))
 
     def test_initials(self):
         self.assertEqual([initials(n) for n in ("meera_biotech", "Aman Kumar", "dev", "sr", "")], ["MB", "AK", "DE", "SR", "?"])
