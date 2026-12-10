@@ -81,3 +81,11 @@ class LoginHashCountTests(TestCase):
             self.login("hasher@example.org")
         self.assertRegex(logs.output[0], r"login password check took \d+ ms$")
         self.assertNotIn("hasher", logs.output[0].split(":", 2)[2])
+
+
+class PendingButtonTests(TestCase):
+    def test_the_login_form_is_a_plain_post_marked_as_slow(self):
+        response = self.client.get(reverse("accounts:login"))
+        self.assertContains(response, 'data-pending="Logging in…"')
+        self.assertContains(response, 'method="post"')
+        self.assertNotContains(response, "disabled")
