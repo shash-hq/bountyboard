@@ -1,4 +1,4 @@
-"""Take the four README screenshots: seeded demo data, logged in, no debug toolbar.
+"""Take the screenshots in docs/screenshots/: seeded demo data, no debug toolbar.
 
     DATABASE_URL=postgres://localhost/bountyboard python scripts/capture_screenshots.py
 
@@ -65,17 +65,24 @@ def shoot(base, session, detail_path, directory):
         ("mobile-board.png", MOBILE, board),
         ("bounty-detail.png", DESKTOP, detail_path),
         ("styleguide.png", DESKTOP, "/styleguide/"),
+        ("landing-desktop.png", DESKTOP, "/"),
+        ("landing-mobile.png", MOBILE, "/"),
+        ("mobile-task.png", MOBILE, detail_path),
+        ("mobile-post.png", MOBILE, reverse("bounties:create")),
+        ("mobile-me.png", MOBILE, reverse("me")),
     )
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         for name, viewport, path in shots:
             context = browser.new_context(viewport=viewport)
-            context.add_cookies([{"name": settings.SESSION_COOKIE_NAME, "value": session, "url": base}])
+            if path != "/":  # the landing page is what a visitor without a session sees
+                context.add_cookies([{"name": settings.SESSION_COOKIE_NAME, "value": session, "url": base}])
             page = context.new_page()
             response = page.goto(base + path, wait_until="networkidle")
             # A redirect to the login page would otherwise be saved as the screenshot.
             if response.status != 200 or page.url != base + path:
                 sys.exit(f"{path}: got {response.status} at {page.url}")
+            page.wait_for_timeout(4500)  # the landing hero plays once on load; wait until it rests
             page.screenshot(path=str(directory / name))
             print(f"captured {name}")
             context.close()
