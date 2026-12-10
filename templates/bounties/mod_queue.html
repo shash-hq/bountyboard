@@ -8,7 +8,7 @@
   <header class="plain-head">
     <div>
       <h1 class="page-title">Campus moderation queue</h1>
-      <p class="quiet">Review reported tasks and manage board safety. You hold the <strong>bounties.moderate</strong> permission.</p>
+      <p class="quiet">Review reported tasks and manage board safety. You have moderator access.</p>
     </div>
     <div class="action-row">
       <a href="/admin/bounties/report/" class="btn btn-sm">Open Django admin</a>
@@ -22,7 +22,7 @@
       <article class="card queue-item">
         <header class="claim-head">
           <span class="task-tab" data-cat="{{ r.bounty.category }}">{{ r.bounty.category }}</span>
-          <span class="tag">{{ r.get_reason_display }}</span>
+          <span class="tag">{{ r.reason|label }}</span>
           <span class="price push">{{ r.bounty.reward|inr_format }}</span>
         </header>
         <p><a class="queue-title" href="{{ r.bounty.get_absolute_url }}">{{ r.bounty.title }}</a></p>

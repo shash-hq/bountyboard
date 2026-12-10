@@ -186,7 +186,7 @@
       steps.forEach(function (li, j) { li.classList.toggle('on', j === i); li.classList.toggle('done', j <= i); });
       if (track) track.style.setProperty('--hs', String(i));
       nodes.forEach(function (n, j) { n.classList.toggle('pass', j <= i); });
-      if (pill) { pill.textContent = labels[i]; pill.classList.toggle('paid', i === 3); }
+      if (pill) { pill.textContent = labels[i]; pill.classList.toggle('paid', i === 3); pill.classList.toggle('count', i === 1); }
       if (chip) { chip.classList.remove('ca', 'cb'); chip.classList.add(hn % 2 ? 'ca' : 'cb'); }
     };
     var pickHow = function (i) {

@@ -83,7 +83,7 @@
           <h2 class="ez side-h">Pitches ({{ claims|length }})</h2>
           {# Said once for the whole list, not under every pitch #}
           {% if is_poster and pending_count %}
-            <p class="field-help pitches-note">Contact details are shared with both of you only after you accept a pitch. Accepting needs you and the claimant to be campus-verified.</p>
+            <p class="field-help pitches-note">Contact details are shared with both of you only after you accept a pitch. Accepting needs you and the person who pitched to be campus-verified.</p>
             {% if not poster_verified and bounty.status == 'OPEN' and not bounty.is_expired %}
               <p class="field-help pitches-note">You can accept pitches once your campus identity is verified. It protects both of you before contact details are shared.</p>
             {% endif %}
@@ -115,7 +115,7 @@
 
               {% if is_poster and bounty.status == 'OPEN' and not bounty.is_expired and c.status == 'PENDING' %}
                 {% if poster_verified and not c.claimant_verified %}
-                  <p class="field-help">This claimant hasn't verified their campus identity yet, so they can't be accepted. You can reject them, or wait for them to verify.</p>
+                  <p class="field-help">The person who pitched hasn't verified their campus identity yet, so they can't be accepted. You can reject them, or wait for them to verify.</p>
                 {% endif %}
                 <div class="action-row">
                   {% if poster_verified and c.claimant_verified %}

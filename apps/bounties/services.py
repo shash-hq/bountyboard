@@ -34,7 +34,7 @@ def _lock_bounty(bounty_id: int) -> Bounty:
     try:
         return Bounty.objects.select_for_update(no_key=True).get(id=bounty_id)
     except Bounty.DoesNotExist:
-        raise InvalidTransition("Bounty does not exist.")
+        raise InvalidTransition("That task does not exist.")
 
 
 def _lock_claim(claim_id: int) -> Claim:
@@ -42,7 +42,7 @@ def _lock_claim(claim_id: int) -> Claim:
     try:
         return Claim.objects.select_for_update().get(id=claim_id)
     except Claim.DoesNotExist:
-        raise InvalidTransition("Claim does not exist.")
+        raise InvalidTransition("That pitch does not exist.")
 
 
 def _bounty_id_of_claim(claim_id: int) -> int:
@@ -50,7 +50,7 @@ def _bounty_id_of_claim(claim_id: int) -> int:
     it only tells us WHICH bounty to lock first (the claim is re-read under the lock)."""
     bounty_id = Claim.objects.filter(id=claim_id).values_list("bounty_id", flat=True).first()
     if bounty_id is None:
-        raise InvalidTransition("Claim does not exist.")
+        raise InvalidTransition("That pitch does not exist.")
     return bounty_id
 
 
@@ -110,18 +110,18 @@ def _require_terms_not_worsened(bounty, fields) -> None:
         # untouched field must not look like an edit.
         if name in fields and str(fields[name]).strip() != str(getattr(bounty, name)).strip():
             raise InvalidTransition(
-                "This bounty already has claims, so its title, description and category can't change. "
+                "This task already has pitches, so its title, description and category can't change. "
                 "Cancel it and post a new one if the scope was wrong."
             )
     if "reward" in fields and fields["reward"] < bounty.reward:
-        raise InvalidTransition("This bounty already has claims, so the reward can only go up.")
+        raise InvalidTransition("This task already has pitches, so the reward can only go up.")
     if "deadline" in fields:
         # The edit form shows the deadline to the minute, so an untouched field comes back up to 59 s
         # earlier than the stored value. Keep the stored value then: saving the cut one would shorten it.
         if bounty.deadline.replace(second=0, microsecond=0) <= fields["deadline"] < bounty.deadline:
             fields["deadline"] = bounty.deadline
         if fields["deadline"] < bounty.deadline:
-            raise InvalidTransition("This bounty already has claims, so the deadline can only be extended.")
+            raise InvalidTransition("This task already has pitches, so the deadline can only be extended.")
 
 
 def update_bounty_details(bounty_id: int, user, **fields) -> Bounty:
@@ -138,13 +138,13 @@ def update_bounty_details(bounty_id: int, user, **fields) -> Bounty:
         bounty = _lock_bounty(bounty_id)
 
         if user != bounty.poster:
-            raise NotPermitted("You do not have permission to edit this bounty.")
+            raise NotPermitted("You do not have permission to edit this task.")
         # create_bounty counts live bounties under this lock. Take it before reading the clock, so an
         # edit can't extend a deadline that a concurrent create has already counted as expired (I4).
         User = get_user_model()
         User.objects.select_for_update(no_key=True).get(pk=bounty.poster_id)
         if bounty.status != BountyStatus.OPEN or bounty.is_expired:
-            raise InvalidTransition("Only active OPEN bounties can be edited.")
+            raise InvalidTransition("Only open tasks can be edited.")
 
         # Read under the bounty lock, which create_claim also takes, so no claim can appear between
         # this check and the write: what a claimant pitched on can't be changed out from under them.
@@ -165,18 +165,18 @@ def create_claim(bounty_id: int, claimant, message: str) -> Claim:
         bounty = _lock_bounty(bounty_id)
 
         if bounty.poster_id == claimant.id:
-            raise InvalidTransition("You cannot claim your own bounty.")
+            raise InvalidTransition("You can't pitch for your own task.")
         if bounty.status != BountyStatus.OPEN or bounty.is_expired or bounty.is_hidden:
-            raise InvalidTransition("This bounty is no longer accepting claims.")
+            raise InvalidTransition("This task is no longer taking pitches.")
         if Claim.objects.filter(bounty=bounty, claimant=claimant).exists():
-            raise InvalidTransition("You have already submitted a claim on this bounty.")
+            raise InvalidTransition("You have already pitched for this task.")
 
         claim = Claim(bounty=bounty, claimant=claimant, message=message)
         try:
             claim.save()  # full_clean() looks at the clock again
         except ValidationError:
             if bounty.is_expired:  # the deadline passed since the check above
-                raise InvalidTransition("This bounty is no longer accepting claims.")
+                raise InvalidTransition("This task is no longer taking pitches.")
             raise
         # No claimant contact in the text: nothing is revealed before acceptance.
         inbox.notify(
@@ -202,13 +202,13 @@ def _require_both_campus_verified(poster_id: int, claimant_id: int) -> None:
     now = timezone.now()
     if poster is None or not poster.is_active or not is_campus_verified(poster, now):
         raise NotPermitted(
-            "Verify your campus identity before accepting a claim: it protects both of you before "
+            "Verify your campus identity before accepting a pitch: it protects both of you before "
             "contact details are shared."
         )
     if claimant is None or not claimant.is_active or not is_campus_verified(claimant, now):
         raise NotPermitted(
-            "This claimant hasn't verified their campus identity yet, so you can't accept them. "
-            "Pick another claim, or ask them to verify first."
+            "The person who pitched hasn't verified their campus identity yet, so you can't accept them. "
+            "Pick another pitch, or ask them to verify first."
         )
 
 
@@ -223,17 +223,17 @@ def accept_claim(claim_id: int, user) -> Claim:
 
         # Permission check: Only the poster can accept claims
         if user != bounty.poster:
-            raise NotPermitted("Only the bounty poster can accept claims.")
+            raise NotPermitted("Only the person who posted the task can accept pitches.")
 
         # Status checks, on the freshly locked rows
         if bounty.status != BountyStatus.OPEN:
-            raise InvalidTransition(f"Cannot accept claims on a bounty with status '{bounty.status}'.")
+            raise InvalidTransition("You can't accept pitches on a task that isn't open.")
 
         if bounty.is_expired:
-            raise InvalidTransition("Cannot accept claims on an expired bounty.")
+            raise InvalidTransition("You can't accept pitches on an expired task.")
 
         if claim.status != ClaimStatus.PENDING:
-            raise InvalidTransition(f"Cannot accept a claim with status '{claim.status}'.")
+            raise InvalidTransition(f"You can't accept a pitch that is {claim.status.lower()}.")
 
         # Lock the other PENDING claims now (in id order), BEFORE the user rows: claims come before
         # users in the fixed lock order.
@@ -285,10 +285,10 @@ def reject_claim(claim_id: int, user) -> Claim:
         claim = _lock_claim(claim_id)
 
         if user != bounty.poster:
-            raise NotPermitted("Only the bounty poster can reject claims.")
+            raise NotPermitted("Only the person who posted the task can reject pitches.")
 
         if claim.status != ClaimStatus.PENDING:
-            raise InvalidTransition(f"Cannot reject a claim that is already '{claim.status}'.")
+            raise InvalidTransition(f"You can't reject a pitch that is already {claim.status.lower()}.")
 
         claim.status = ClaimStatus.REJECTED
         claim.save(update_fields=["status", "updated_at"])
@@ -307,10 +307,10 @@ def withdraw_claim(claim_id: int, user) -> Claim:
         claim = _lock_claim(claim_id)
 
         if user.id != claim.claimant_id:
-            raise NotPermitted("You can only withdraw your own claims.")
+            raise NotPermitted("You can only withdraw your own pitches.")
 
         if claim.status != ClaimStatus.PENDING:
-            raise InvalidTransition(f"Cannot withdraw a claim that is '{claim.status}'.")
+            raise InvalidTransition(f"You can't withdraw a pitch that is {claim.status.lower()}.")
 
         claim.status = ClaimStatus.WITHDRAWN
         claim.save(update_fields=["status", "updated_at"])
@@ -328,10 +328,10 @@ def mark_bounty_done(bounty_id: int, user) -> Bounty:
         bounty = _lock_bounty(bounty_id)
 
         if user != bounty.poster:
-            raise NotPermitted("Only the bounty poster can mark a bounty as done.")
+            raise NotPermitted("Only the person who posted the task can mark it done.")
 
         if bounty.status != BountyStatus.CLAIMED:
-            raise InvalidTransition("Only claimed bounties can be marked done.")
+            raise InvalidTransition("Only a task with an accepted pitch can be marked done.")
 
         bounty.status = BountyStatus.DONE
         bounty.save(update_fields=["status", "updated_at"])
@@ -351,10 +351,10 @@ def cancel_bounty(bounty_id: int, user) -> Bounty:
         bounty = _lock_bounty(bounty_id)
 
         if user != bounty.poster:
-            raise NotPermitted("Only the bounty poster can cancel a bounty.")
+            raise NotPermitted("Only the person who posted the task can cancel it.")
 
         if bounty.status != BountyStatus.OPEN:
-            raise InvalidTransition("Only OPEN bounties can be cancelled.")
+            raise InvalidTransition("Only open tasks can be cancelled.")
 
         bounty.status = BountyStatus.CANCELLED
         bounty.save(update_fields=["status", "updated_at"])
@@ -386,12 +386,12 @@ def cancel_after_counterparty_revocation(bounty_id: int, user) -> Bounty:
     with transaction.atomic():
         bounty = _lock_bounty(bounty_id)
         if bounty.status != BountyStatus.CLAIMED or bounty.accepted_claim_id is None:
-            raise InvalidTransition("Only a claimed bounty can be cancelled this way.")
+            raise InvalidTransition("Only a task with an accepted pitch can be cancelled this way.")
         claim = _lock_claim(bounty.accepted_claim_id)
         if claim.status != ClaimStatus.ACCEPTED:
-            raise InvalidTransition("This bounty has no accepted claim to cancel.")
+            raise InvalidTransition("This task has no accepted pitch to cancel.")
         if user.id not in (bounty.poster_id, claim.claimant_id):
-            raise NotPermitted("Only the two parties to this bounty can cancel it.")
+            raise NotPermitted("Only the two people on this task can cancel it.")
 
         # Users last, ascending id. The returned rows are the locked, fresh ones.
         User = get_user_model()
@@ -482,12 +482,12 @@ def sweep_expired(now=None, limit=50) -> int:
 def hide_bounty(bounty_id: int, user, is_hidden: bool = True) -> Bounty:
     """Moderator toggles visibility of a bounty."""
     if not can_moderate(user):
-        raise NotPermitted("You do not have permission to moderate bounties.")
+        raise NotPermitted("You do not have permission to moderate tasks.")
 
     try:
         bounty = Bounty.objects.get(id=bounty_id)
     except Bounty.DoesNotExist:
-        raise InvalidTransition("Bounty does not exist.")
+        raise InvalidTransition("That task does not exist.")
 
     bounty.is_hidden = is_hidden
     bounty.save(update_fields=["is_hidden", "updated_at"])

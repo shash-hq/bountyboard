@@ -5,30 +5,23 @@
 {% block content %}
 <div class="legal">
   <div class="card">
-    <span class="eyebrow" style="margin-bottom: var(--spacing-4);">Campus exchange</span>
-    <h1 class="page-title" style="font-size: var(--text-3xl);">What is Bounty Board?</h1>
-    
-    <p style="font-size: var(--text-lg); line-height: 1.6;">
-      Bounty Board connects university students who need quick tasks solved with peers who have the skills and time.
-      No middlemen. No transaction fees. No corporate fluff.
-    </p>
+    <h1 class="page-title">What is Bounty Board?</h1>
+    <p>Post what you need done and what you’ll pay. People pitch for it. You pick one and pay them when it’s done.</p>
 
     <div class="callout">
-      <h2 style="font-family: var(--font-display); font-size: var(--text-xl); margin: 0 0 var(--spacing-2) 0;">
-        How it works
-      </h2>
-      <ol style="margin: 0; padding-left: var(--spacing-5); font-weight: 700; line-height: 1.8;">
-        <li><strong>Post a Bounty:</strong> Describe the task, set a reward (₹10 to ₹10,000) and pick a strict deadline.</li>
-        <li><strong>Review Claims:</strong> Classmates send a short pitch and offer to help.</li>
-        <li><strong>Accept One:</strong> The poster picks exactly ONE claimant. Other pending claims get rejected automatically.</li>
-        <li><strong>Settle Offline:</strong> Connect via WhatsApp/email, finish the work in person or online, and pay via UPI or cash.</li>
-        <li><strong>Mark Done:</strong> The poster marks the bounty complete.</li>
+      <h2 class="ez side-h">How it works</h2>
+      <ol class="legal-list">
+        <li><strong>Post it.</strong> Write what you need, set a price and pick a deadline.</li>
+        <li><strong>Read the pitches.</strong> People say how they’d do it. You see who’s been checked on campus, but not their contact details.</li>
+        <li><strong>Pick one.</strong> You both get each other’s contact details. Everyone else hears the task is taken.</li>
+        <li><strong>Pay, then mark it done.</strong> Cash or UPI once it’s done. Then the poster marks the task done.</li>
       </ol>
     </div>
 
-    <div style="display: flex; gap: var(--spacing-4); flex-wrap: wrap;">
-      <a href="{% url 'board' %}" class="btn btn-primary">Explore bounties</a>
-      <a href="/bounties/new/" class="btn">+ Post a task</a>
+    <p>You pay in cash or UPI, and we take nothing.</p>
+    <div class="action-row">
+      <a href="{% url 'board' %}" class="btn-main">Find work</a>
+      <a href="{% url 'bounties:create' %}" class="btn">Post a task</a>
     </div>
   </div>
 </div>

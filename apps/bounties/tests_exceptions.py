@@ -42,14 +42,14 @@ class ServiceErrorsReachUsersAsPlainTextTests(TestCase):
         self.client.force_login(self.poster)
         resp = self.client.post(reverse("bounties:done", args=[self.bounty.pk]), follow=True)  # OPEN: not doable
         shown = [str(m) for m in resp.context["messages"]]
-        self.assertIn("Only claimed bounties can be marked done.", shown)
+        self.assertIn("Only a task with an accepted pitch can be marked done.", shown)
         self.assertFalse(any("['" in t for t in shown), shown)
 
     def test_not_permitted_message_is_shown_not_a_500(self):
         self.client.force_login(self.other)
         resp = self.client.post(reverse("bounties:cancel", args=[self.bounty.pk]), follow=True)
         shown = [str(m) for m in resp.context["messages"]]
-        self.assertIn("Only the bounty poster can cancel a bounty.", shown)
+        self.assertIn("Only the person who posted the task can cancel it.", shown)
         self.bounty.refresh_from_db()
         self.assertEqual(self.bounty.status, "OPEN")
 

@@ -13,6 +13,29 @@ CATEGORY_COLORS = {
 }
 
 
+# Sentence-case words for stored choice values whose model labels are Title Case or jargon. The labels
+# live in migrations, so they are replaced where they are shown instead.
+REPORT_REASON_LABELS = {
+    "ACADEMIC_DISHONESTY": "Academic dishonesty",
+    "SCAM": "Scam or fake task",
+    "HARASSMENT": "Harassment or offensive",
+    "COMMERCIAL_SPAM": "Commercial spam",
+    "OTHER": "Other",
+}
+LABELS = REPORT_REASON_LABELS | {
+    "ALLOWLIST": "On the staff address list",
+    "MODERATOR": "Granted by a moderator",
+    "VERIFIED": "Verified",
+    "REVOKED": "Revoked",
+    "IDENTITY_RELEASED": "Identity released",
+    "STAFF_GRANTED": "Staff role granted",
+    "STAFF_REVOKED": "Staff role removed",
+    "CONTACT_VIEWED": "Contact viewed",
+    "CARD_NAME_VIEWED": "Card name viewed",
+    "REG_NO_LOOKUP": "Registration number lookup",
+}
+
+
 # ---- Read-only helpers for the app screens (no state is written here) ----------------------------------
 
 import math  # noqa: E402
