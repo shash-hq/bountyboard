@@ -1,4 +1,6 @@
+import logging
 import re
+import time
 import unicodedata
 
 from django import forms
@@ -6,10 +8,12 @@ from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
+from .identifiers import account_for_identifier
 from .models import RevokeReason
 from .services import username_available
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 # A web address made of letters alone: "www.", or a dot before a common ending ("example.com", "t.me").
 _LINK = re.compile(r"www\.|\.(com|in|org|net|edu|ac|co|me|io|ly|gg|app|dev|xyz|info|link)(?![^\W\d_])", re.I)
@@ -139,14 +143,14 @@ class LoginForm(forms.Form):
         password = cleaned_data.get("password", "")
 
         if login_input and password:
-            user = authenticate(username=login_input, password=password)
-            if not user:
-                # Try finding user by email
-                try:
-                    user_obj = User.objects.get(email__iexact=login_input)
-                    user = authenticate(username=user_obj.username, password=password)
-                except (User.DoesNotExist, User.MultipleObjectsReturned):
-                    user = None
+            # Exactly one password hash on every path: find the account first, then authenticate
+            # once. For an unknown identifier ModelBackend hashes a dummy, so timing does not say
+            # which accounts exist.
+            account = account_for_identifier(login_input)
+            started = time.perf_counter()
+            user = authenticate(username=account.username if account else login_input, password=password)
+            # Duration only: never who. Read from the host's logs to size the password hasher.
+            logger.info("login password check took %.0f ms", (time.perf_counter() - started) * 1000)
 
             if not user:
                 raise ValidationError("Invalid username/email or password.")
