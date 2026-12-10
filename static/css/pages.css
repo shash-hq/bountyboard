@@ -267,11 +267,15 @@ html:not(.js) .step-eyebrow + .step-h { margin-top: 6px; }
 .jobcount { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; }
 .jobcount .num { background: var(--ground); color: var(--ink); padding: 5px 12px; border-radius: 4px; font-size: 13px; }
 .jobhandle { width: 72px; height: 6px; border-radius: 3px; background: #3A3A3D; }
-.notice-list { list-style: none; margin: 0 0 14px; padding: 0; }
-.notice-list li { padding: 12px 0; border-bottom: 1px solid var(--hair-soft); }
-.notice-list li p { margin: 0; font-size: 15px; }
-.notice-list li .num { font-size: 13px; margin-top: 2px; }
+.notice-list { list-style: none; margin: 0 0 14px; padding: 0; background: var(--card); border: 1px solid var(--hair); border-radius: 14px; }
+.notice-list li { display: flex; gap: 10px; padding: 12px 14px; }
+.notice-list li + li { border-top: 1px solid var(--hair); }
+.notice-list li p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--body); overflow-wrap: anywhere; }
+.notice-list li .num { font-size: 13px; margin-top: 3px; color: var(--quiet); }
 .notice-list li.unread p:first-child { color: var(--ink); }
+.notice-list a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.unread-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; }
+.unread .unread-dot { background: var(--ink); }
 .presence-code { font-size: 40px; letter-spacing: 0.2em; margin: 8px 0; font-weight: 700; }
 
 /* ---- Plain pages -------------------------------------------------------- */

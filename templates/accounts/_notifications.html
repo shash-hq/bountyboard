@@ -4,10 +4,12 @@
   {% if notifications %}
     <ul class="notice-list">
       {% for n in notifications %}
-        <li class="{% if not n.read_at %}unread{% endif %}">
-          <p>{% if not n.read_at %}<strong>New:</strong> {% endif %}{{ n.message }}
-            {% if n.bounty %}<a href="{{ n.bounty.get_absolute_url }}">View task</a>{% endif %}</p>
-          <p class="num quiet">{{ n.created_at|when }}</p>
+        <li{% if not n.read_at %} class="unread"{% endif %}>
+          <span class="unread-dot" aria-hidden="true"></span>
+          <div>
+            <p>{% if not n.read_at %}<span class="sr">Unread: </span>{% endif %}{{ n|notice_text }}</p>
+            <p class="num quiet">{{ n.created_at|when }}</p>
+          </div>
         </li>
       {% endfor %}
     </ul>

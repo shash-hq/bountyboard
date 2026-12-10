@@ -1,4 +1,4 @@
-{% load static %}
+{% load static bounty_tags %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,7 +42,7 @@
           {% with current=request.resolver_match.url_name %}
           <a class="bn" href="{% url 'board' %}"{% if current == 'board' or current == 'detail' %} aria-current="page"{% endif %}>Board</a>
           <a class="bn" href="{% url 'me' %}#tasks">My tasks</a>
-          <a class="bn" href="{% url 'me' %}#inbox">Inbox{% if nav_unread %} <span class="count-dot">{{ nav_unread }}<span class="sr"> unread</span></span>{% endif %}</a>
+          <a class="bn" href="{% url 'me' %}#inbox">Inbox{% if nav_unread %} <span class="count-dot">{{ nav_unread|badge_count }}<span class="sr"> unread</span></span>{% endif %}</a>
           <a class="bn" href="{% url 'me' %}"{% if current == 'me' %} aria-current="page"{% endif %}>Me</a>
           {% if can_moderate %}
             <a class="bn" href="{% url 'bounties:mod_queue' %}">Moderation</a>
@@ -88,7 +88,7 @@
     <a href="{% url 'board' %}"{% if current == 'board' or current == 'detail' %} aria-current="page"{% endif %}><svg class="i"><use href="#i-board"></use></svg>Board</a>
     <a href="{% url 'me' %}#tasks"><svg class="i"><use href="#i-tasks"></use></svg>My tasks</a>
     <a class="tab-post" href="{% url 'bounties:create' %}" aria-label="Post a task"><svg class="i i-lg"><use href="#i-plus"></use></svg></a>
-    <a href="{% url 'me' %}#inbox" class="tab-inbox"><svg class="i"><use href="#i-inbox"></use></svg>{% if nav_unread %}<span class="count-dot">{{ nav_unread }}<span class="sr"> unread</span></span>{% endif %}Inbox</a>
+    <a href="{% url 'me' %}#inbox" class="tab-inbox"><svg class="i"><use href="#i-inbox"></use></svg>{% if nav_unread %}<span class="count-dot">{{ nav_unread|badge_count }}<span class="sr"> unread</span></span>{% endif %}Inbox</a>
     <a href="{% url 'me' %}"{% if current == 'me' %} aria-current="page"{% endif %}><svg class="i"><use href="#i-me"></use></svg>Me</a>
   </nav>
   {% endwith %}

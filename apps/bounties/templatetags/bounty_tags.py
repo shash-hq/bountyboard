@@ -1,5 +1,8 @@
+import re
+
 from django import template
 from django.utils import timezone
+from django.utils.html import format_html
 
 register = template.Library()
 
@@ -124,3 +127,28 @@ def make_list_csv(value):
 def inr_plain(value):
     """'1000' -> '1,000' (Indian grouping, no symbol)."""
     return inr_format(value).lstrip("₹")
+
+
+# A quoted task title: the quotes must not touch a letter outside, so "Alice's" is left alone.
+_QUOTED = re.compile(r"(?<!\w)'(.+)'(?!\w)")
+
+
+@register.filter
+def notice_text(n):
+    """A notification's message with curly quotes around the task title, which is the link to the task."""
+    url = n.bounty.get_absolute_url() if n.bounty else None
+    found = _QUOTED.search(n.message)
+    if not found:
+        if not url:
+            return n.message
+        return format_html('{} <a href="{}">“{}”</a>', n.message, url, n.bounty.title)
+    before, title, after = n.message[:found.start()], found.group(1), n.message[found.end():]
+    if not url:
+        return f"{before}“{title}”{after}"
+    return format_html('{}“<a href="{}">{}</a>”{}', before, url, title, after)
+
+
+@register.filter
+def badge_count(count):
+    """The tab badge: at most '9+'."""
+    return "9+" if count > 9 else count
