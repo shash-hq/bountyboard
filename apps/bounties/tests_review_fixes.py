@@ -3,7 +3,7 @@ import re
 from datetime import timedelta
 
 from django.conf import settings
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -181,3 +181,37 @@ class InboxTests(TestCase):
         self.assertContains(self.client.get(reverse("board")), '<span class="count-dot">9<span class="sr"> unread')
         self.pitch("Two more on this one", 2)
         self.assertContains(self.client.get(reverse("board")), '<span class="count-dot">9+<span class="sr"> unread', count=2)
+
+
+class HeaderTests(TestCase):
+    def setUp(self):
+        self.user = person("header_user")
+        self.client.force_login(self.user)
+
+    def header(self, url):
+        html = self.client.get(url).content.decode()
+        return html[html.index("<header class=\"site-header"):html.index("</header>", html.index("<header class=\"site-header"))]
+
+    def test_the_header_has_the_sound_toggle_and_no_log_out(self):
+        head = self.header(reverse("board"))
+        self.assertIn("data-sound-toggle", head)
+        self.assertNotIn("Log out", head)
+        self.assertNotIn(reverse("accounts:logout"), head)
+
+    def test_log_out_lives_on_me(self):
+        self.assertContains(self.client.get(reverse("me")), f'action="{reverse("accounts:logout")}"')
+
+    def test_the_boards_own_speaker_and_avatar_are_phone_only(self):
+        self.assertContains(self.client.get(reverse("board")), '<div class="app-top-actions bar-mobile-only">')
+
+    @override_settings(DEBUG=False)
+    def test_no_styleguide_link_without_debug(self):
+        for url in (reverse("board"), reverse("me"), reverse("pages:about")):
+            self.assertNotContains(self.client.get(url), "Styleguide")
+        self.client.logout()
+        for url in (reverse("pages:about"), reverse("landing")):
+            self.assertNotContains(self.client.get(url), "Styleguide")
+
+    @override_settings(DEBUG=True)
+    def test_the_styleguide_link_shows_in_debug(self):
+        self.assertContains(self.client.get(reverse("pages:about")), ">Styleguide</a>")

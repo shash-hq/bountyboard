@@ -8,6 +8,9 @@
 @media (min-width: 900px) { .app-wrap { padding: 32px 32px 64px; } }
 .app-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .app-top-actions { display: flex; gap: 8px; align-items: center; }
+/* The header carries the sound toggle from 900px; below that the board heading does */
+.header-sound { display: none; }
+@media (min-width: 900px) { .header-sound { display: contents; } }
 .screen-title { font-size: var(--ez-40); font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
 .screen-sub { margin: 6px 0 0; font-size: 13px; color: var(--quiet); }
 .app-bar { display: flex; align-items: center; gap: 4px; margin: -12px -8px 0; }
