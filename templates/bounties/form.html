@@ -7,7 +7,7 @@
 {% block content %}
 <div class="app-wrap postform" data-postform>
   <div class="app-bar">
-    <a class="icon-link" href="{% if action == 'edit' %}{{ bounty.get_absolute_url }}{% else %}{% url 'board' %}{% endif %}" aria-label="{% if action == 'edit' %}Close and go back to the task{% else %}Close and go back to the board{% endif %}"><svg class="i"><use href="#i-x"></use></svg></a>
+    <a class="icon-link" href="{% if action == 'edit' %}{{ bounty.get_absolute_url }}{% else %}{% url 'board' %}{% endif %}" aria-label="{% if action == 'edit' %}Close and go back to the task{% else %}Close and go back to the board{% endif %}"><svg aria-hidden="true" focusable="false" class="i"><use href="#i-x"></use></svg></a>
     <span class="app-bar-title">{% if action == 'edit' %}Edit task{% else %}New task{% endif %}</span>
     <span class="step-count num js-only" data-step-count aria-live="polite"></span>
   </div>

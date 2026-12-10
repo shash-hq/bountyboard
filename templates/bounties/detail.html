@@ -7,10 +7,10 @@
 {% block content %}
 <div class="app-wrap detail">
   <div class="app-bar">
-    <a class="icon-link" href="{% url 'board' %}" aria-label="Back to the board"><svg class="i"><use href="#i-back"></use></svg></a>
+    <a class="icon-link" href="{% url 'board' %}" aria-label="Back to the board"><svg aria-hidden="true" focusable="false" class="i"><use href="#i-back"></use></svg></a>
     <span class="push"></span>
-    <button type="button" class="icon-link" data-share aria-label="Share this task" hidden><svg class="i"><use href="#i-share"></use></svg></button>
-    {% if report_form %}<a class="icon-link" href="#report" aria-label="Report this task"><svg class="i"><use href="#i-flag"></use></svg></a>{% endif %}
+    <button type="button" class="icon-link" data-share aria-label="Share this task" hidden><svg aria-hidden="true" focusable="false" class="i"><use href="#i-share"></use></svg></button>
+    {% if report_form %}<a class="icon-link" href="#report" aria-label="Report this task"><svg aria-hidden="true" focusable="false" class="i"><use href="#i-flag"></use></svg></a>{% endif %}
   </div>
 
   <div class="detail-grid">

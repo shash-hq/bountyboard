@@ -147,6 +147,11 @@ jobs:
       if: ${{ !cancelled() }}
       run: python scripts/verify_landing.py
 
+    # Downloads the pinned axe-core once and checks its SHA-256.
+    - name: Accessibility
+      if: ${{ !cancelled() }}
+      run: python scripts/verify_a11y.py
+
   # The backup path end to end, on throwaway data: the read-only role from docs/ops/backup-role.sql, the
   # dump and encryption the nightly workflow runs, and the restore drill.
   backup-drill:

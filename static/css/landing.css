@@ -429,7 +429,7 @@ main.landing { display: block; }
 .dtxt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .3s; color: var(--ink); }
 .dwho2 { flex: none; font-size: 12px; font-weight: 600; line-height: 1; padding: 5px 9px 4px; border-radius: 999px; background: var(--ink); color: var(--ground); transition: opacity .3s, transform .4s var(--ease); opacity: 0; transform: translateX(-10px); }
 .drow.tk .dbox { border-color: var(--ink); background: var(--lime); color: var(--ink); animation: kpop .35s var(--ease) both; }
-.drow.tk .dtxt { color: var(--faint); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.drow.tk .dtxt { color: var(--quiet); text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .drow.tk .dwho2 { opacity: 1; transform: none; }
 .tt { width: 296px; max-width: 100%; }
 .tt-top { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 10px; }
@@ -441,7 +441,7 @@ main.landing { display: block; }
 .tt-c { flex: 1.3; border-radius: 6px; background: var(--hair-soft); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--quiet); }
 .tt-g { flex: 1; border-radius: 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; transition: background-color .25s, color .25s; border: 1.5px dashed var(--dashed); background: transparent; color: transparent; }
 .tt-g.f { border: 1.5px solid var(--ink); background: var(--lime); color: var(--ink); animation: kpop .38s var(--ease) both; }
-.tt-times { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11.5px; color: var(--faint); }
+.tt-times { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11.5px; color: var(--quiet); }
 
 /* ---- Questions ---------------------------------------------------------- */
 .faq-sec { max-width: 840px; margin: 0 auto; padding: 16px 32px 112px; }
