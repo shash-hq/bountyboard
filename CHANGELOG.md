@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Login
+- A login hashes the password once, by username or email (it was twice by email). The button shows “Logging in…” while it waits.
+
 ### Interface redesign
 - New design system (off-white, ink and one lime accent; Eczar and Anek Latin, self-hosted) in place of the neo-brutalist look. Rules in `docs/ui.md`.
 - Landing page rebuilt. It reads only the category, reward and deadline of open tasks.

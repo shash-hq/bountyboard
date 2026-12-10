@@ -191,6 +191,31 @@
     else setMotion(!state.motion);
   });
 
+  /* ---- Slow forms: say so, and send once --------------------------------- */
+  // <form data-pending="Logging in…">: after the first submit the button is disabled and says that.
+  // Without this script the form posts as usual.
+  doc.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form.hasAttribute('data-pending') || e.defaultPrevented) return;
+    if (form.hasAttribute('data-sent')) { e.preventDefault(); return; }
+    var button = form.querySelector('button[type=submit]');
+    form.setAttribute('data-sent', '');
+    if (!button) return;
+    button.setAttribute('data-label', button.innerHTML);
+    button.disabled = true;
+    button.textContent = form.getAttribute('data-pending');
+  });
+  // Coming back with the Back button restores the page as it was left: give the form back
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    var sent = doc.querySelectorAll('form[data-sent]');
+    for (var i = 0; i < sent.length; i++) {
+      var button = sent[i].querySelector('button[type=submit]');
+      sent[i].removeAttribute('data-sent');
+      if (button && button.hasAttribute('data-label')) { button.innerHTML = button.getAttribute('data-label'); button.disabled = false; }
+    }
+  });
+
   /* ---- Run only while it can be seen ------------------------------------ */
   // Calls fn every `ms`, but only while motion is on, the tab is visible and, if given, el is in view.
   function every(ms, fn, el) {

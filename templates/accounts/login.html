@@ -17,12 +17,12 @@
       </div>
     {% endif %}
 
-    <form method="post" action="{% url 'accounts:login' %}" novalidate>
+    <form method="post" action="{% url 'accounts:login' %}" data-pending="Logging in…" novalidate>
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ next }}">
 
       <div class="form-group">
-        <label class="form-label" for="id_username_or_email">Username or Email</label>
+        <label class="form-label" for="id_username_or_email">Username or email</label>
         {{ form.username_or_email }}
         {% for error in form.username_or_email.errors %}
           <div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>
