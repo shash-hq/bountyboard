@@ -24,7 +24,7 @@
   {% if searched %}
     <div class="card">
       {% if result %}
-        <p>Bound to <a href="{% url 'accounts:mod_user' result.user_id %}"><strong>{{ result.user.username }}</strong></a>
+        <p>Bound to <a href="{% url 'accounts:mod_user' result.user_id %}"><strong>{{ result.user.staff_name }}</strong></a>
            (…{{ result.reg_no_last4 }}, {{ result.get_source_display }}).</p>
       {% else %}
         <p>No account is bound to that number.</p>

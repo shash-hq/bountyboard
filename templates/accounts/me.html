@@ -9,13 +9,13 @@
   <div class="app-bar">
     <a class="icon-link" href="{% url 'board' %}" aria-label="Back to the board"><svg class="i"><use href="#i-back"></use></svg></a>
     <span class="push"></span>
-    <a class="icon-link" href="{% url 'accounts:contact_handle' %}" aria-label="Contact handle settings"><svg class="i"><use href="#i-gear"></use></svg></a>
+    <a class="icon-link" href="{% url 'accounts:contact_handle' %}" aria-label="Name and contact settings"><svg class="i"><use href="#i-gear"></use></svg></a>
   </div>
 
   <header class="me-head">
-    <span class="avatar xl dark" aria-hidden="true">{{ user.username|initials }}</span>
+    <span class="avatar xl dark" aria-hidden="true">{{ user.display_name|initials }}</span>
     <div class="me-who">
-      <h1 class="ez me-name">{{ user.username }}</h1>
+      <h1 class="ez me-name">{{ user.display_name }}</h1>
       <p class="num quiet">{% if is_moderator %}Moderator{% elif is_campus_verified %}Campus verified{% else %}Email verified{% endif %}, joined {{ user.date_joined|when:"month" }}</p>
     </div>
   </header>
@@ -37,7 +37,7 @@
             <span class="task-body">
               <span class="task-row"><span class="price">{{ top.bounty.reward|inr_format }}</span><span class="stamp-badge stamp-done">DONE</span></span>
               <span class="task-title">{{ top.bounty.title }}</span>
-              <span class="task-foot num">For {{ top.bounty.poster.username }} · {{ top.bounty.updated_at|when:"date" }}</span>
+              <span class="task-foot num">For {{ top.bounty.poster.card_name }} · {{ top.bounty.updated_at|when:"date" }}</span>
             </span>
           </a>
           <div class="jobtray">
@@ -68,7 +68,7 @@
               {% else %}<span class="stamp-badge stamp-cancelled">CANCELLED</span>{% endif %}
             </span>
             <a class="task-title" href="{{ b.get_absolute_url }}">{{ b.title }}</a>
-            <p class="my-task-meta num quiet">{{ b.claims.count }} pitch{{ b.claims.count|pluralize:",es" }} · due {{ b.deadline|when }}{% if b.accepted_claim %} · picked {{ b.accepted_claim.claimant.username }} (contact details are on the task page){% endif %}</p>
+            <p class="my-task-meta num quiet">{{ b.claims.count }} pitch{{ b.claims.count|pluralize:",es" }} · due {{ b.deadline|when }}{% if b.accepted_claim %} · picked {{ b.accepted_claim.claimant.card_name }} (contact details are on the task page){% endif %}</p>
             <div class="action-row">
               <a href="{{ b.get_absolute_url }}" class="btn btn-sm">View pitches</a>
               {% if b.status == 'OPEN' and not b.is_expired %}
@@ -103,7 +103,7 @@
               {% else %}<span class="tag tag-muted">Cancelled</span>{% endif %}
             </span>
             <a class="task-title" href="{{ c.bounty.get_absolute_url }}">{{ c.bounty.title }}</a>
-            <p class="my-task-meta num quiet">Posted by {{ c.bounty.poster.username }} · pitched {{ c.created_at|when }}</p>
+            <p class="my-task-meta num quiet">Posted by {{ c.bounty.poster.card_name }} · pitched {{ c.created_at|when }}</p>
             <p class="claim-msg">{{ c.message }}</p>
             {% if c.status == 'ACCEPTED' %}<p class="field-help">You were picked. The poster's contact details are on the task page.</p>{% endif %}
             <div class="action-row">
@@ -127,7 +127,7 @@
   <section class="me-section" aria-labelledby="account-h">
     <h2 class="ez side-h" id="account-h">Account</h2>
     <div class="action-row">
-      <a href="{% url 'accounts:contact_handle' %}" class="btn btn-sm">Contact handle</a>
+      <a href="{% url 'accounts:contact_handle' %}" class="btn btn-sm">Name and contact</a>
       {% if is_moderator %}<a href="{% url 'bounties:mod_queue' %}" class="btn btn-sm">Moderation queue</a>{% endif %}
       <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button type="submit" class="btn btn-sm">Log out</button></form>
     </div>

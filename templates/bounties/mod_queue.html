@@ -27,7 +27,7 @@
         </header>
         <p><a class="queue-title" href="{{ r.bounty.get_absolute_url }}">{{ r.bounty.title }}</a></p>
         {% if r.note %}<p class="claim-msg"><strong>Reporter note:</strong> {{ r.note }}</p>{% endif %}
-        <p class="quiet num">Reported by @{{ r.reporter.username }} on {{ r.created_at|when:"datetime" }} · poster @{{ r.bounty.poster.username }}</p>
+        <p class="quiet num">Reported by {{ r.reporter.staff_name }} on {{ r.created_at|when:"datetime" }} · poster {{ r.bounty.poster.staff_name }}</p>
         <div class="action-row">
           {% url 'bounties:resolve_report' pk=r.pk as resolve_url %}
           {% include "partials/confirm.html" with label="Resolve & hide task" question="Hide this task from the board and mark the report resolved?" action=resolve_url field_name="action" field_value="hide_and_resolve" yes="Yes, hide it" danger=True %}
@@ -48,7 +48,7 @@
           <span class="price push">{{ b.reward|inr_format }}</span>
         </header>
         <p><a class="queue-title" href="{{ b.get_absolute_url }}">{{ b.title }}</a></p>
-        <p class="quiet num">Posted by @{{ b.poster.username }} · {{ b.claim_count }} pitch{{ b.claim_count|pluralize:",es" }}</p>
+        <p class="quiet num">Posted by {{ b.poster.staff_name }} · {{ b.claim_count }} pitch{{ b.claim_count|pluralize:",es" }}</p>
         <div class="action-row">
           {% url 'bounties:toggle_hide' pk=b.pk as unhide_url %}
           {% include "partials/confirm.html" with label="Unhide & restore" question="Unhide this task and put it back on the board?" action=unhide_url yes="Yes, unhide it" %}

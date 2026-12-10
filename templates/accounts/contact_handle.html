@@ -1,15 +1,26 @@
 {% extends "base.html" %}
 
-{% block title %}Contact Handle | Bounty Board{% endblock %}
+{% block title %}Name and contact | Bounty Board{% endblock %}
 
 {% block content %}
 <div class="form-center-container">
   <div class="card card-checked">
-    <h1 class="page-title">Your contact handle</h1>
+    <h1 class="page-title">Your name and contact</h1>
     <p>Your email is shared with the other person once a claim between you is accepted. You can add a WhatsApp number or handle to share as well. It is optional, and nobody sees it before acceptance.</p>
 
     <form method="post" action="{% url 'accounts:contact_handle' %}">
       {% csrf_token %}
+      <p class="confirm-aside">Your name is optional. Other signed-in students see it on your tasks and pitches; without one they see your username.</p>
+      <div class="form-group">
+        <label class="form-label" for="id_first_name">First name</label>
+        {{ form.first_name }}
+        {% for e in form.first_name.errors %}<div class="field-error" role="alert"><span class="sr">Error: </span>{{ e }}</div>{% endfor %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_last_name">Last name</label>
+        {{ form.last_name }}
+        {% for e in form.last_name.errors %}<div class="field-error" role="alert"><span class="sr">Error: </span>{{ e }}</div>{% endfor %}
+      </div>
       <div class="form-group">
         <label class="form-label" for="id_contact_handle">WhatsApp number or handle</label>
         {{ form.contact_handle }}

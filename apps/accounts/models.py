@@ -58,6 +58,26 @@ class User(AbstractUser):
 
     objects = BountyUserManager()
 
+    # How a person is shown. Names are optional; the username is the fallback everywhere.
+    @property
+    def display_name(self):
+        """'Meera Nair': headings, 'Posted by', messages."""
+        return self.get_full_name() or self.username
+
+    @property
+    def card_name(self):
+        """'Meera N.': cards and list rows."""
+        first, last = self.first_name.strip(), self.last_name.strip()
+        if first and last:
+            return f"{first} {last[0].upper()}."
+        return first or last or self.username
+
+    @property
+    def staff_name(self):
+        """For moderator pages: a name is chosen freely, so the username stays beside it."""
+        full = self.get_full_name()
+        return f"{full} (@{self.username})" if full else self.username
+
     class Meta(AbstractUser.Meta):
         # Case-insensitive identity, enforced by the DB. The plain unique=True on username
         # stays (exact match); these close the "Arjun" vs "arjun" / "A@x.com" vs "a@x.com" gap.

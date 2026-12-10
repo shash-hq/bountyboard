@@ -103,7 +103,7 @@ def verify_email_view(request, uid, token):
                 # login() rotates the session key for a session that had no user, so a session
                 # id that existed before confirming is not carried into the logged-in state.
                 login(request, confirmed, backend="django.contrib.auth.backends.ModelBackend")
-                messages.success(request, f"Email confirmed. Welcome to Bounty Board, {confirmed.username}!")
+                messages.success(request, f"Email confirmed. Welcome to Bounty Board, {confirmed.display_name}!")
                 return redirect("board")
         _login_failure_limit(request, increment=True, key=confirm_account)
         context["error"] = "That link or password didn't work. Check your password and try again."
@@ -170,7 +170,7 @@ def login_view(request):
         if form.is_valid():
             user = form.cleaned_data["user"]
             login(request, user)
-            messages.success(request, f"Logged in as {user.username}.")
+            messages.success(request, f"Logged in as {user.display_name}.")
             
             # Security: ensure next URL is safe
             if url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
@@ -350,7 +350,7 @@ def contact_handle_view(request):
     form = ContactHandleForm(request.POST or None, instance=request.user)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Contact handle saved." if request.user.contact_handle else "Contact handle cleared.")
+        messages.success(request, "Saved.")
         return redirect("me")
     return render(request, "accounts/contact_handle.html", {"form": form})
 
