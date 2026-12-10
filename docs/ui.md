@@ -92,7 +92,7 @@ background notices only at 3. Anything illustrative is labelled as an example. N
 | `scripts/verify_app.py` | Post-form steps, tabs, confirmations, pitch bar, tab-bar clearance |
 | `scripts/verify_landing.py` | FAQ focus, header wrapping, hero states, board fit, sound default |
 
-They need Playwright and are run by hand, not in CI.
+CI runs all three in its `browser` job, so a broken page fails the pull request.
 
 ## Contrast (WCAG AA)
 

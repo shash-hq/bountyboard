@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Optional first and last names; the username is shown when there is none.
 - One date and time format; deadline countdowns under 12 hours.
 - New notifications and their emails say "task" and "pitch". Stored messages are unchanged.
-- New link preview image, description text and screenshots. `scripts/verify_ui.py` rewritten.
+- New link preview image, description text and screenshots. `scripts/verify_ui.py` rewritten; CI runs it with `verify_app.py` and `verify_landing.py` in a real browser.
+- "Task" and "pitch" replace "bounty" and "claim" in every page, message and email; the About page is rewritten.
 
 ### Added
 - **Accounts:** custom user model with case-insensitive unique email and username, email verification by link, and login required outside the public pages.
