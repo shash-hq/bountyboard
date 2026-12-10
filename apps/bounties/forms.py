@@ -2,7 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from .ui import REPORT_REASON_LABELS
-from .models import Bounty, Category, Claim, Report, ReportReason
+from .models import Bounty, Category, Claim, PartyReportReason, Report, ReportReason
 
 
 class BountyForm(forms.ModelForm):
@@ -108,3 +108,22 @@ class ReportForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["reason"].choices = list(REPORT_REASON_LABELS.items())
+
+
+class PartyReportForm(forms.Form):
+    """About the other person on a task. The service checks the same limits again."""
+
+    reason = forms.ChoiceField(
+        choices=[("", "Choose one")] + list(PartyReportReason.choices),
+        widget=forms.Select(attrs={"class": "input-select"}),
+        error_messages={"required": "Choose a reason."},
+    )
+    note = forms.CharField(
+        label="What happened", min_length=10, max_length=1000,
+        widget=forms.Textarea(attrs={"class": "input-textarea", "rows": 4}),
+        error_messages={
+            "required": "Say what happened.",
+            "min_length": "Say what happened in at least 10 characters.",
+            "max_length": "Keep it to 1,000 characters.",
+        },
+    )

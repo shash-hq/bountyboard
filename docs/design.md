@@ -171,6 +171,24 @@ user gets one row. A poster cancelling a bounty with no pending claims has nobod
   `apps.accounts.tests_desk.IdentityCaseTests`, `apps.accounts.tests_moderation_review`.
 - **Mutations:** `mutation: user locks in accept_claim`, `mutation: constraint unique reg_no_hmac`.
 
+### I10
+
+> only the two people on an accepted pitch can report each other, and the reported one is told nothing
+
+While the task is CLAIMED, and for `REPORT_WINDOW_DAYS` after it closed as DONE, or as CANCELLED after
+acceptance. A moderator who is one of the two neither sees nor decides the report.
+
+- **Enforcement:** `policies.report_target`, applied by the view and again by `reports.file_report`
+  under the bounty and claim locks. `reports.py` is the only writer.
+- **Backstop:** unique constraint `one_report_per_claim_and_reporter`, check constraints
+  `report_not_about_yourself` and `report_resolved_has_outcome`. Who the two people are has none.
+- **Tests:** `apps.bounties.tests_party_reports`.
+- **Mutations:** `mutation: report: only the two parties`, `mutation: report: thirty days after closing`,
+  `mutation: report: moderators decide`, `mutation: report: not by a moderator who is part of it`,
+  `mutation: report: own ones hidden from the queue`, `mutation: report: decided once`,
+  `mutation: party report rate limit`, `mutation: constraint one_report_per_claim_and_reporter`,
+  `mutation: constraint report_not_about_yourself`, `mutation: constraint report_resolved_has_outcome`.
+
 ## How each invariant is checked
 
 `apps/bounties/invariants.py` reads one snapshot of a database and lists violations. It is run by
@@ -192,6 +210,7 @@ report and the application never deletes them, so they record what happened.
 | I7 | | every status that a move produced has its record, at most once per claim | a poster cancelling a bounty with no pending claims leaves no row; atomicity itself is only visible as a state without its row or the reverse |
 | I8 | no self-claim, one claim per person and bounty | | |
 | I9 | no registration number bound twice; no verification bound to another user's identity | both parties held an active verification when the acceptance was recorded | a later change of `VERIFICATION_TTL_DAYS` is applied to the past |
+| I10 | every report is between the poster and the pitcher of a once-accepted pitch | | the window and what a page shows |
 
 Why I4 can be judged from the state: a bounty never returns to OPEN and an expired one cannot be
 revived, so every bounty that is live now was also live when each newer one was posted.
@@ -215,6 +234,8 @@ Tests: `apps.bounties.tests_invariants`, `apps.accounts.tests_revocation_timesta
 | `accept_claim` | bounty, the claim, the other pending claims, both users |
 | `reject_claim`, `withdraw_claim` | bounty, claim |
 | `mark_bounty_done` | bounty |
+| `reports.file_report` | bounty, claim |
+| `reports.resolve_report` | the moderator and both people, then the report |
 | `cancel_bounty`, `expire_bounty` | bounty, pending claims |
 | `cancel_after_counterparty_revocation` | bounty, accepted claim, both users |
 | Revocation and other moderator actions on a user | the moderator and the subject |
@@ -317,7 +338,8 @@ constant time, and does not exist (404) if no secret is configured. In order, it
 1. expires overdue OPEN bounties, one transaction each, rejecting their pending claims;
 2. records lapsed campus verifications and queues renewal reminders;
 3. drains the email outbox within a time budget;
-4. deletes a batch of abandoned unverified accounts.
+4. deletes a batch of abandoned unverified accounts;
+5. once a day, deletes reports resolved more than `REPORT_RETENTION_DAYS` ago.
 
 A failure in one step does not skip the others, and the response is an error if any step failed. Each
 authenticated call is then recorded, best effort, in a `TickRun` row (start, duration, per-task counts,

@@ -71,6 +71,7 @@
             <p class="my-task-meta num quiet">{{ b.claims.count }} pitch{{ b.claims.count|pluralize:",es" }} · due {{ b.deadline|when }}{% if b.accepted_claim %} · picked {{ b.accepted_claim.claimant.card_name }} (contact details are on the task page){% endif %}</p>
             <div class="action-row">
               <a href="{{ b.get_absolute_url }}" class="btn btn-sm">View pitches</a>
+              {% if b.reportable %}<a href="{% url 'claim_report' b.reportable.0.pk %}" class="btn btn-sm">Report a problem with {{ b.reportable.1.display_name }}</a>{% endif %}
               {% if b.status == 'OPEN' and not b.is_expired %}
                 <a href="{% url 'bounties:edit' b.pk %}" class="btn btn-sm">Edit</a>
                 {% url 'bounties:cancel' b.pk as cancel_url %}
@@ -108,6 +109,7 @@
             {% if c.status == 'ACCEPTED' %}<p class="field-help">You were picked. The poster's contact details are on the task page.</p>{% endif %}
             <div class="action-row">
               <a href="{{ c.bounty.get_absolute_url }}" class="btn btn-sm">View task</a>
+              {% if c.reportable %}<a href="{% url 'claim_report' c.reportable.0.pk %}" class="btn btn-sm">Report a problem with {{ c.reportable.1.display_name }}</a>{% endif %}
               {% if c.status == 'PENDING' %}
                 {% url 'claim_withdraw' c.pk as withdraw_url %}
                 {% include "partials/confirm.html" with label="Withdraw" question="Withdraw your pitch?" action=withdraw_url yes="Yes, withdraw" danger=True %}

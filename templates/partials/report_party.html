@@ -1,0 +1,27 @@
+{% load bounty_tags %}
+{# Report the other person on a task. Only rendered for the two people on it (policies.report_target). #}
+{% if party.report %}
+  <section class="card" id="report-person">
+    <p>You reported a problem with {{ party.target.display_name }} on {{ party.report.created_at|when:"date" }}.
+      {% if party.report.status == "OPEN" %}A moderator will review it.{% else %}A moderator has looked at it.{% endif %}</p>
+  </section>
+{% else %}
+  <details class="card report-card" id="report-person"{% if open or party.form.errors %} open{% endif %}>
+    <summary class="ez side-h">Report a problem with {{ party.target.display_name }}</summary>
+    <form method="post" action="{% url 'claim_report' party.claim.pk %}" novalidate>
+      {% csrf_token %}
+      <p class="field-help">We won’t tell them who reported, but with only two of you on the task, they may guess.</p>
+      <div class="form-group">
+        <label class="form-label" for="id_reason">Reason</label>{{ party.form.reason }}
+        {% for e in party.form.reason.errors %}<div class="field-error" role="alert"><span class="sr">Error: </span>{{ e }}</div>{% endfor %}
+        <p class="field-help">If you are in danger right now, contact campus security or the police.</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_note">What happened</label>{{ party.form.note }}
+        <div class="field-help">10 to 1,000 characters. Only moderators see this.</div>
+        {% for e in party.form.note.errors %}<div class="field-error" role="alert"><span class="sr">Error: </span>{{ e }}</div>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-danger btn-block">Send report</button>
+    </form>
+  </details>
+{% endif %}

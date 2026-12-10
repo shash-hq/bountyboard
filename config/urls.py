@@ -22,6 +22,7 @@ urlpatterns = [
     path("bounties/", include("apps.bounties.urls", namespace="bounties")),
     
     # POST-only claim lifecycle routes
+    path("claims/<int:pk>/report/", bounty_views.party_report_view, name="claim_report"),
     path("claims/<int:pk>/accept/", bounty_views.claim_accept_view, name="claim_accept"),
     path("claims/<int:pk>/reject/", bounty_views.claim_reject_view, name="claim_reject"),
     path("claims/<int:pk>/withdraw/", bounty_views.claim_withdraw_view, name="claim_withdraw"),
