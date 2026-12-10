@@ -8,7 +8,7 @@
 <div class="app-wrap">
   <header class="app-top">
     <h1 class="ez screen-title">Board</h1>
-    <div class="app-top-actions">
+    <div class="app-top-actions bar-mobile-only">
       {% include "partials/sound_toggle.html" %}
       <a class="avatar-link" href="{% url 'me' %}" aria-label="Your profile"><span class="avatar dark" aria-hidden="true">{{ user.display_name|initials }}</span></a>
     </div>
