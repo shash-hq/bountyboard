@@ -186,6 +186,29 @@ class CopyTests(TestCase):
             self.see("/styleguide/")
         self.see("/nope/", status=404)
 
+    def test_reports_about_people(self):
+        poster, worker, boss = self.person("rep_a"), self.person("rep_b"), self.person("rep_mod")
+        boss.is_superuser = True
+        boss.save()
+        b = self.task(poster, "Reported over")
+        claim = services.create_claim(b.pk, worker, "I can do this one this week.")
+        services.accept_claim(claim.pk, poster)
+        self.client.force_login(poster)
+        url = reverse("claim_report", args=[claim.pk])
+        self.see(url)
+        self.see(url, post={"reason": "", "note": ""})
+        self.see(url, post={"reason": "NO_SHOW", "note": "They did not come to the library."})
+        self.see(url)
+        self.see(b.get_absolute_url())
+        self.see(reverse("me"))
+        report = claim.party_reports.get()
+        self.client.force_login(boss)
+        self.see(reverse("bounties:mod_queue"))
+        self.see(reverse("bounties:resolve_party_report", args=[report.pk]), post={"outcome": "REVOKED"})
+        for user in (poster, worker):
+            for note in user.notifications.all():
+                self.check("notification", note.message)
+
     def test_emails(self):
         poster, worker = self.person("mail_a"), self.person("mail_b")
         b = self.task(poster, "Mailed one")

@@ -28,7 +28,7 @@ from django_ratelimit.decorators import ratelimit
 from apps.accounts import expiry
 from apps.accounts.services import purge_stale_unverified
 
-from . import outbox, services
+from . import outbox, reports, services
 from .models import TickRun
 
 logger = logging.getLogger(__name__)
@@ -95,5 +95,11 @@ def tick_view(request):
     except Exception:  # noqa: BLE001
         logger.exception("tick: unverified-account purge failed")
         result["purged_error"] = True
+    try:  # once a day is plenty for a year-long retention
+        if not TickRun.objects.filter(started_at__gt=started_at - timedelta(hours=24), counts__has_key="reports_purged").exists():
+            result["reports_purged"] = reports.purge_resolved()
+    except Exception:  # noqa: BLE001
+        logger.exception("tick: report purge failed")
+        result["reports_purged_error"] = True
     _record(request, started_at, started, result)
     return JsonResponse(result, status=500 if any(k.endswith("_error") for k in result) else 200)

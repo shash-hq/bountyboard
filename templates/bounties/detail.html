@@ -70,7 +70,7 @@
 
       {% if can_cancel_revoked %}
         <section class="card">
-          <p>The other person's campus verification was revoked. You can cancel this task; nothing is recorded against you.</p>
+          <p>The other person can no longer take part. You can cancel this task; nothing is recorded against you.</p>
           <form action="{% url 'bounties:cancel_revoked' bounty.pk %}" method="post">
             {% csrf_token %}
             <button type="submit" class="btn btn-sm btn-danger">Cancel this task</button>
@@ -173,6 +173,8 @@
           </form>
         </section>
       {% endif %}
+
+      {% if party %}{% include "partials/report_party.html" %}{% endif %}
 
       {% if report_form %}
         <details class="card report-card" id="report">

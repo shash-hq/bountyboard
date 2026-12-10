@@ -39,6 +39,53 @@
     {% endfor %}
   </section>
 
+  <section class="plain-section" aria-labelledby="people-h">
+    <h2 class="ez side-h" id="people-h">Reports about people ({{ party_reports|length }})</h2>
+    {% for r in party_reports %}
+      <article class="card queue-item">
+        <header class="claim-head">
+          <span class="task-tab" data-cat="{{ r.claim.bounty.category }}">{{ r.claim.bounty.category }}</span>
+          <span class="tag">{{ r.get_reason_display }}</span>
+        </header>
+        <p><a class="queue-title" href="{{ r.claim.bounty.get_absolute_url }}">{{ r.claim.bounty.title }}</a></p>
+        <p class="claim-msg">{{ r.note }}</p>
+        <p class="quiet num">Filed on {{ r.created_at|when:"datetime" }}</p>
+        {% for side in r.sides %}
+          <div class="report-side">
+            <p><strong>{{ side.role }}:</strong> <a href="{% url 'accounts:mod_user' side.user.pk %}">{{ side.user.staff_name }}</a></p>
+            <ul class="report-history">
+              {% for h in side.filed %}<li>Filed {{ h.created_at|when:"date" }}: {{ h.get_reason_display }} ({% if h.status == "OPEN" %}open{% else %}{{ h.get_outcome_display|lower }}{% endif %})</li>{% endfor %}
+              {% for h in side.received %}<li>Received {{ h.created_at|when:"date" }}: {{ h.get_reason_display }} ({% if h.status == "OPEN" %}open{% else %}{{ h.get_outcome_display|lower }}{% endif %})</li>{% endfor %}
+              {% if not side.filed and not side.received %}<li>No other reports.</li>{% endif %}
+            </ul>
+          </div>
+        {% endfor %}
+        <div class="action-row">
+          <details class="confirm">
+            <summary class="btn btn-sm">Decide</summary>
+            <div class="confirm-box">
+              <form action="{% url 'bounties:resolve_party_report' r.pk %}" method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                  <label class="form-label" for="note-{{ r.pk }}">Note (optional, moderators only)</label>
+                  <input class="input-text" id="note-{{ r.pk }}" name="note" maxlength="500" autocomplete="off">
+                </div>
+                <p class="field-help">Revoking removes {{ r.reported.display_name }}’s campus verification and blocks them from verifying again until a moderator lifts it.</p>
+                <div class="action-row">
+                  <button type="submit" class="btn btn-sm" name="outcome" value="DISMISSED">Dismiss</button>
+                  <button type="submit" class="btn btn-sm" name="outcome" value="WARNED">Send a warning</button>
+                  <button type="submit" class="btn btn-sm btn-danger" name="outcome" value="REVOKED">Revoke campus verification</button>
+                </div>
+              </form>
+            </div>
+          </details>
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty-box compact"><div class="empty-title">No open reports about people</div></div>
+    {% endfor %}
+  </section>
+
   <section class="plain-section" aria-labelledby="hidden-h">
     <h2 class="ez side-h" id="hidden-h">Hidden tasks ({{ hidden_bounties|length }})</h2>
     {% for b in hidden_bounties %}

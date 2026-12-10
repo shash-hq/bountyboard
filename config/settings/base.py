@@ -221,6 +221,10 @@ RATELIMIT_IP_META_KEY = "config.http.client_ip"
 RATELIMIT_VIEW = "apps.pages.views.ratelimited"  # renders HTTP 429
 # Campus NAT means many students can share one public IP, so per-IP ceilings are generous
 # floods-only limits; the tight limits are per account / per email.
+# Reports between the two people on a task: how long after it closes, and how long resolved ones are kept.
+REPORT_WINDOW_DAYS = 30
+REPORT_RETENTION_DAYS = 365
+
 RATE_LIMITS = {
     "login_failures_per_account": "10/15m",
     "login_per_ip": "1000/h",
@@ -237,6 +241,8 @@ RATE_LIMITS = {
     # Renewal sends a link to the campus mailbox (email budget), so limit it per account.
     "renew_request_per_user": "3/h",
     "renew_confirm_per_user": "20/h",
+    # Reports about the other person on a task.
+    "party_report_per_user": "5/h",
 }
 
 # Cache backend (LocMem for dev & rate limiting)
