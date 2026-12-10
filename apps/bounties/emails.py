@@ -23,14 +23,14 @@ def claim_accepted(n):
     title = " ".join(bounty.title.split())  # a line break in a header makes Django refuse to send
     subject = f"[Bounty Board] Your claim on '{title}' was accepted"
     body = (
-        f"Hi {claimant.username},\n\n"
-        f"Your claim on '{bounty.title}' was accepted by {poster.username}.\n\n"
+        f"Hi {claimant.display_name},\n\n"
+        f"Your claim on '{bounty.title}' was accepted by {poster.display_name}.\n\n"
         f"Agreed reward: ₹{bounty.reward}\n"
         f"Deadline: {day_time(bounty.deadline)}\n\n"
         f"Poster contact email: {poster.email}\n"
         + (f"Poster contact handle: {poster.contact_handle}\n" if poster.contact_handle else "")
         + "\nNext steps:\n"
-        f"1. Reach out to {poster.username} using the details above.\n"
+        f"1. Reach out to {poster.display_name} using the details above.\n"
         "2. Complete the work before the deadline.\n"
         f"3. Payment of ₹{bounty.reward} is settled directly and offline (UPI or cash).\n\n"
         f"{absolute_url(bounty.get_absolute_url())}\n\n"
@@ -66,7 +66,7 @@ def renewal_reminder(n):
             "email address.\n"
         )
     body = (
-        f"Hi {user.username},\n\n"
+        f"Hi {user.display_name},\n\n"
         "Your campus verification is about to lapse. After that you won't be able to accept a claim or "
         "be accepted, and your open-bounty limit drops. Bounties already accepted are not affected.\n\n"
         f"{action}\n— Bounty Board Campus Marketplace"

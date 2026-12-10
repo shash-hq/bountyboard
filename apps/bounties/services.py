@@ -181,7 +181,7 @@ def create_claim(bounty_id: int, claimant, message: str) -> Claim:
         # No claimant contact in the text: nothing is revealed before acceptance.
         inbox.notify(
             bounty.poster, NotificationKind.CLAIM_RECEIVED,
-            f"{claimant.username} claimed '{bounty.title}'. Open the bounty to review the claim.",
+            f"{claimant.display_name} claimed '{bounty.title}'. Open the bounty to review the claim.",
             f"claim-received:{claim.pk}", bounty=bounty, claim=claim,
         )
     return claim
@@ -265,7 +265,7 @@ def accept_claim(claim_id: int, user) -> Claim:
         # (the claimant needs the poster's contact, and email is scarce); the rest are in-app only.
         inbox.notify(
             claim.claimant, NotificationKind.CLAIM_ACCEPTED,
-            f"{bounty.poster.username} accepted your claim on '{bounty.title}'. Their contact details are on the bounty page.",
+            f"{bounty.poster.display_name} accepted your claim on '{bounty.title}'. Their contact details are on the bounty page.",
             f"claim-accepted:{claim.pk}", bounty=bounty, claim=claim, email=True,
         )
         for other in other_claims:
@@ -316,7 +316,7 @@ def withdraw_claim(claim_id: int, user) -> Claim:
         claim.save(update_fields=["status", "updated_at"])
         inbox.notify(
             bounty.poster, NotificationKind.CLAIM_WITHDRAWN,
-            f"{claim.claimant.username} withdrew their claim on '{bounty.title}'.",
+            f"{claim.claimant.display_name} withdrew their claim on '{bounty.title}'.",
             f"claim-withdrawn:{claim.pk}", bounty=bounty, claim=claim,
         )
     return claim
@@ -339,7 +339,7 @@ def mark_bounty_done(bounty_id: int, user) -> Bounty:
         if accepted is not None:
             inbox.notify(
                 accepted.claimant, NotificationKind.BOUNTY_DONE,
-                f"{bounty.poster.username} marked '{bounty.title}' as done. Settle payment offline.",
+                f"{bounty.poster.display_name} marked '{bounty.title}' as done. Settle payment offline.",
                 f"bounty-done:{bounty.pk}", bounty=bounty, claim=accepted,
             )
     return bounty
@@ -415,7 +415,7 @@ def cancel_after_counterparty_revocation(bounty_id: int, user) -> Bounty:
         bounty.save(update_fields=["status", "accepted_claim", "updated_at"])
         inbox.notify(
             other, NotificationKind.COUNTERPARTY_CANCELLED,
-            f"{actor.username} cancelled '{bounty.title}' after your campus verification was revoked.",
+            f"{actor.display_name} cancelled '{bounty.title}' after your campus verification was revoked.",
             idempotency_key=f"cancel-after-revocation:{bounty.pk}:{claim.pk}", bounty=bounty,
         )
     return bounty

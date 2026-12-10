@@ -40,12 +40,12 @@
         <div class="poster-row">
           {% include "partials/avatar.html" with who=bounty.poster size="lg" %}
           <div class="poster-text">
-            <p class="poster-name">{{ bounty.poster.username }} {% include "partials/verified.html" with verified=poster_is_verified staff=poster_staff_badge %}</p>
+            <p class="poster-name">{{ bounty.poster.display_name }} {% include "partials/verified.html" with verified=poster_is_verified staff=poster_staff_badge %}</p>
             <p class="poster-meta num">{{ poster_task_count }} task{{ poster_task_count|pluralize }} posted · joined {{ bounty.poster.date_joined|when:"month" }}</p>
           </div>
         </div>
         {% if not is_poster %}
-          <p class="lock-note"><svg class="i i-sm" aria-hidden="true"><use href="#i-lock"></use></svg>{{ bounty.poster.username }} sees your pitch. Contact details are swapped only if they pick you.</p>
+          <p class="lock-note"><svg class="i i-sm" aria-hidden="true"><use href="#i-lock"></use></svg>{{ bounty.poster.display_name }} sees your pitch. Contact details are swapped only if they pick you.</p>
         {% endif %}
       </section>
     </div>
@@ -86,7 +86,7 @@
               <header class="claim-head">
                 {% include "partials/avatar.html" with who=c.claimant size="sm" %}
                 <div class="claim-who">
-                  <strong>{{ c.claimant.username }}</strong>
+                  <strong>{{ c.claimant.card_name }}</strong>
                   <span class="num quiet">{{ c.created_at|when }}</span>
                 </div>
                 {% if c.status == 'ACCEPTED' %}<span class="tag tag-solid">Accepted</span>

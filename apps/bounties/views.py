@@ -404,7 +404,7 @@ def claim_accept_view(request, pk):
         accept_claim(claim.pk, request.user)
         messages.success(
             request,
-            f"Accepted claim by {claim.claimant.username}! Their contact details are now shown below.",
+            f"Accepted claim by {claim.claimant.display_name}! Their contact details are now shown below.",
         )
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
@@ -419,7 +419,7 @@ def claim_reject_view(request, pk):
     claim = get_object_or_404(Claim.objects.select_related("bounty"), pk=pk)
     try:
         reject_claim(claim.pk, request.user)
-        messages.info(request, f"Rejected claim by {claim.claimant.username}.")
+        messages.info(request, f"Rejected claim by {claim.claimant.display_name}.")
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
 

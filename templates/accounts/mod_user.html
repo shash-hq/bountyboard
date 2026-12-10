@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% load bounty_tags %}
 
-{% block title %}{{ subject.username }} | Moderation{% endblock %}
+{% block title %}{{ subject.staff_name }} | Moderation{% endblock %}
 
 {% block content %}
 <div class="form-center-container">
   <div class="card">
-    <h1 class="page-title">{{ subject.username }}</h1>
+    <h1 class="page-title">{{ subject.staff_name }}</h1>
     {% if identity %}
       <p>Registration number binding: …{{ identity.reg_no_last4 }} ({{ identity.get_source_display }}, since {{ identity.bound_at|when:"date" }}).</p>
     {% else %}
@@ -102,7 +102,7 @@
     <h2>Audit trail</h2>
     <ul>
       {% for e in audit %}
-        <li>{{ e.created_at|when:"datetime" }}: {{ e.get_action_display|default:e.action }} by {{ e.actor.username|default:"(removed)" }}{% if e.reason %} [{{ e.reason }}]{% endif %}{% if e.note %}: {{ e.note }}{% endif %}</li>
+        <li>{{ e.created_at|when:"datetime" }}: {{ e.get_action_display|default:e.action }} by {{ e.actor.staff_name|default:"(removed)" }}{% if e.reason %} [{{ e.reason }}]{% endif %}{% if e.note %}: {{ e.note }}{% endif %}</li>
       {% empty %}
         <li>Nothing recorded.</li>
       {% endfor %}

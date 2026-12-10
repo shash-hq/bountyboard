@@ -14,7 +14,7 @@
     <span class="task-title">{{ b.title }}</span>
     <span class="task-foot num">
       {% include "partials/avatar.html" with who=b.poster size="sm" %}
-      <span class="task-by">{{ b.poster.username }}</span>
+      <span class="task-by">{{ b.poster.card_name }}</span>
       {% include "partials/verified.html" with verified=b.poster_verified staff=b.poster_staff %}
       <span class="task-ago">{{ b.created_at|when }}</span>
       <span class="task-pitches">{{ b.claim_count }} pitch{{ b.claim_count|pluralize:",es" }}</span>

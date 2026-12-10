@@ -97,3 +97,56 @@ class DatesOnPagesTests(TestCase):
 
     def test_the_due_value_never_wraps(self):
         self.assertIn(".facts dd { white-space: nowrap;", static("css/pages.css"))
+
+
+class NameTests(TestCase):
+    def setUp(self):
+        self.named = person("meera_biotech", first_name="Meera", last_name="Nair")
+        self.plain = person("dev_s")
+
+    def test_full_name_card_name_and_the_fallback(self):
+        self.assertEqual((self.named.display_name, self.named.card_name), ("Meera Nair", "Meera N."))
+        self.assertEqual((self.plain.display_name, self.plain.card_name), ("dev_s", "dev_s"))
+        self.assertEqual(self.named.staff_name, "Meera Nair (@meera_biotech)")
+        self.assertEqual(self.plain.staff_name, "dev_s")
+
+    def test_pages_use_the_name_when_set(self):
+        b = task(self.named)
+        self.client.force_login(self.plain)
+        board = self.client.get(reverse("board")).content.decode()
+        self.assertIn('<span class="task-by">Meera N.</span>', board)
+        self.assertNotIn("Meera Nair", board)
+        page = self.client.get(b.get_absolute_url()).content.decode()
+        self.assertIn("Meera Nair sees your pitch", page)
+        self.assertNotIn("meera_biotech", page)
+        self.client.force_login(self.named)
+        self.assertContains(self.client.get(reverse("me")), '<h1 class="ez me-name">Meera Nair</h1>')
+
+    def test_pages_fall_back_to_the_username(self):
+        b = task(self.plain)
+        self.client.force_login(self.named)
+        self.assertContains(self.client.get(reverse("board")), '<span class="task-by">dev_s</span>')
+        self.assertContains(self.client.get(b.get_absolute_url()), "dev_s sees your pitch")
+
+    def test_notifications_use_the_name(self):
+        b = task(self.plain)
+        services.create_claim(b.pk, self.named, "I can do this one this week.")
+        self.assertTrue(self.plain.notifications.get().message.startswith("Meera Nair claimed"))
+
+    def test_the_settings_form_saves_names(self):
+        self.client.force_login(self.plain)
+        self.client.post(reverse("accounts:contact_handle"), {"first_name": "  Devika ", "last_name": "D'Souza-Rao"})
+        self.plain.refresh_from_db()
+        self.assertEqual((self.plain.first_name, self.plain.last_name), ("Devika", "D'Souza-Rao"))
+        self.client.post(reverse("accounts:contact_handle"), {"first_name": "", "last_name": ""})
+        self.plain.refresh_from_db()
+        self.assertEqual(self.plain.display_name, "dev_s")
+
+    def test_a_name_cannot_carry_contact_details(self):
+        self.client.force_login(self.plain)
+        for bad in ("98765 43210", "me@example.org", "www.example.com", "t.me/dev", "..."):
+            r = self.client.post(reverse("accounts:contact_handle"), {"first_name": bad})
+            self.assertEqual(r.status_code, 200, bad)
+            self.assertTrue(r.context["form"].errors["first_name"], bad)
+        self.plain.refresh_from_db()
+        self.assertEqual(self.plain.first_name, "")

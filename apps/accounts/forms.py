@@ -1,3 +1,5 @@
+import unicodedata
+
 from django import forms
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
@@ -179,13 +181,34 @@ class ContactHandleForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["contact_handle"]
+        fields = ["first_name", "last_name", "contact_handle"]
         widgets = {
+            "first_name": forms.TextInput(attrs={"class": "input-text", "autocomplete": "given-name", "maxlength": "40"}),
+            "last_name": forms.TextInput(attrs={"class": "input-text", "autocomplete": "family-name", "maxlength": "40"}),
             "contact_handle": forms.TextInput(attrs={
                 "class": "input-text", "placeholder": "WhatsApp number or handle (optional)",
                 "autocomplete": "tel", "maxlength": "100",
             }),
         }
+
+    def _clean_name(self, field):
+        """Names show before anyone is accepted, so they must not be able to carry a phone number,
+        an email address or a link: letters, spaces, full stops, hyphens and apostrophes only."""
+        value = " ".join((self.cleaned_data.get(field) or "").split())
+        if not value:
+            return ""
+        if len(value) > 40:
+            raise ValidationError("Keep it to 40 characters.")
+        if not all(unicodedata.category(c)[0] in "LM" or c in " .'’-" for c in value) \
+                or not any(c.isalpha() for c in value) or "www." in value.lower():
+            raise ValidationError("Use letters only. No numbers, email addresses or links.")
+        return value
+
+    def clean_first_name(self):
+        return self._clean_name("first_name")
+
+    def clean_last_name(self):
+        return self._clean_name("last_name")
 
     def clean_contact_handle(self):
         value = " ".join((self.cleaned_data.get("contact_handle") or "").split())
