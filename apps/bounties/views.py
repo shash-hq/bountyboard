@@ -230,6 +230,7 @@ def bounty_detail_view(request, pk, slug):
     context = {
         "bounty": bounty,
         "claims": claims,
+        "pending_count": sum(c.status == ClaimStatus.PENDING for c in claims),
         "user_claim": user_claim,
         "claim_form": claim_form,
         "report_form": report_form,
