@@ -18,13 +18,22 @@
     });
   }
 
-  /* ---- Task page: the Pitch button jumps to the form and focuses it; the flag opens the report ---- */
-  var focusPitch = $('[data-focus-pitch]');
-  if (focusPitch) {
-    focusPitch.addEventListener('click', function () {
-      setTimeout(function () { var t = $('#id_message'); if (t) t.focus({ preventScroll: true }); }, 250);
+  /* ---- Task page: the sticky Pitch bar. Without JS it is a plain #pitch link ----------------- */
+  var focusPitch = $('[data-focus-pitch]'), message = $('#id_message');
+  if (focusPitch && message) {
+    focusPitch.addEventListener('click', function (e) {
+      e.preventDefault();
+      message.focus({ preventScroll: true });   // inside the tap, so iOS opens the keyboard
+      message.scrollIntoView({ block: 'center' });
     });
   }
+  // The form has its own submit button, so the bar leaves while any of the form is on screen.
+  var bar = $('[data-pitch-bar]'), pitchForm = $('[data-pitch-form]');
+  if (bar && pitchForm && window.IntersectionObserver) {
+    new IntersectionObserver(function (entries) { bar.hidden = entries[entries.length - 1].isIntersecting; }).observe(pitchForm);
+  }
+
+  /* ---- Task page: the flag opens the report --------------------------------------------------- */
   function openByHash() {
     var id = window.location.hash.slice(1);
     var el = id ? doc.getElementById(id) : null;

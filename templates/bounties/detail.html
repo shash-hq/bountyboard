@@ -159,7 +159,7 @@
       {% elif claim_form %}
         <section class="card pitch-card" id="pitch" aria-label="Pitch for this task">
           <h2 class="ez side-h">Pitch for {{ bounty.reward|inr_format }}</h2>
-          <form method="post" action="{% url 'bounties:claim' bounty.pk %}" novalidate>
+          <form method="post" action="{% url 'bounties:claim' bounty.pk %}" data-pitch-form novalidate>
             {% csrf_token %}
             <div class="form-group">
               <label class="form-label" for="id_message">Why you? (10 to 500 characters)</label>
@@ -198,7 +198,7 @@
   </div>
 
   {% if claim_form and not user_claim %}
-    <div class="bottom-bar bar-mobile-only">
+    <div class="bottom-bar bar-mobile-only" data-pitch-bar>
       <a href="#pitch" class="btn-main bar-cta" data-focus-pitch>Pitch for {{ bounty.reward|inr_format }}</a>
     </div>
   {% elif can_edit %}

@@ -148,6 +148,27 @@ def me_tabs_and_confirm(browser, base, cookie):
     ctx.close()
 
 
+def sticky_pitch_bar(browser, base, cookie, path):
+    for js in (True, False):
+        ctx = browser.new_context(viewport={"width": 390, "height": 440}, java_script_enabled=js)
+        ctx.add_cookies([cookie])
+        page = ctx.new_page()
+        page.goto(base + path, wait_until="networkidle")
+        mode = "JS" if js else "no JS"
+        check(page.is_visible("[data-pitch-bar]"), f"pitch bar ({mode}): shows while the form is off screen")
+        page.click("[data-focus-pitch]")
+        page.wait_for_timeout(400)
+        if js:
+            check(page.evaluate("() => document.activeElement.id") == "id_message", "pitch bar (JS): a tap focuses the pitch box")
+            check(page.is_hidden("[data-pitch-bar]"), "pitch bar (JS): hidden while the pitch form is in view")
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(400)
+            check(page.is_visible("[data-pitch-bar]"), "pitch bar (JS): back once the form leaves the screen")
+        else:
+            check(page.url.endswith("#pitch"), "pitch bar (no JS): it is a plain anchor to the form")
+        ctx.close()
+
+
 def no_sideways_scroll(browser, base, cookie, paths):
     bad = []
     for w in (360, 390, 768, 900, 1280):
@@ -192,6 +213,7 @@ def main():
             server_errors_open_their_step(browser, base, cookie)
             post_form_without_js(browser, base, cookie)
             me_tabs_and_confirm(browser, base, cookie)
+            sticky_pitch_bar(browser, base, cookie, t.get_absolute_url())
             no_sideways_scroll(browser, base, cookie, ["/board/", t.get_absolute_url(), "/bounties/new/", "/me/"])
             browser.close()
         server.shutdown()
