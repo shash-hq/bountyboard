@@ -189,6 +189,50 @@ def tab_bar_covers_nothing(browser, base, cookie, paths):
         ctx.close()
 
 
+def login_pending(browser, base):
+    """A slow login says so and posts once; with scripts off it is a plain form."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844})
+    page = ctx.new_page()
+    posts = []
+
+    def swallow(route):
+        if route.request.method == "POST":
+            posts.append(route)
+            route.fulfill(status=204)  # no new page, so the one that sent it can be looked at
+        else:
+            route.continue_()
+
+    def fill():
+        page.goto(base + "/accounts/login/", wait_until="networkidle")
+        page.fill("#id_username_or_email", "verify_user")
+        page.fill("#id_password", "pw-for-tests-123")
+
+    page.route("**/accounts/login/**", swallow)
+    fill()
+    page.click("main button[type=submit]", no_wait_after=True)
+    page.wait_for_timeout(300)
+    button = page.locator("main form[data-pending] button[type=submit]")
+    check(button.is_disabled() and button.inner_text().strip() == "Logging in…", "login (JS): the button says it is working and is disabled")
+    page.press("#id_password", "Enter", no_wait_after=True)
+    page.wait_for_timeout(300)
+    check(len(posts) == 1, f"login (JS): a second press sends nothing ({len(posts)} posts)")
+    page.unroute("**/accounts/login/**")
+    fill()
+    page.click("main button[type=submit]")
+    page.wait_for_url("**/board/**")
+    check("/board/" in page.url, "login (JS): a real submit logs in")
+    ctx.close()
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, java_script_enabled=False)
+    page = ctx.new_page()
+    page.goto(base + "/accounts/login/", wait_until="networkidle")
+    page.fill("#id_username_or_email", "verify.user@example.org")
+    page.fill("#id_password", "pw-for-tests-123")
+    with page.expect_navigation():
+        page.click("main button[type=submit]")
+    check("/board/" in page.url, "login (no JS): the plain form logs in")
+    ctx.close()
+
+
 def no_sideways_scroll(browser, base, cookie, paths):
     bad = []
     for w in (360, 390, 768, 900, 1280):
@@ -235,6 +279,7 @@ def main():
             me_tabs_and_confirm(browser, base, cookie)
             sticky_pitch_bar(browser, base, cookie, t.get_absolute_url())
             tab_bar_covers_nothing(browser, base, cookie, ["/board/", "/me/"])
+            login_pending(browser, base)
             no_sideways_scroll(browser, base, cookie, ["/board/", t.get_absolute_url(), "/bounties/new/", "/me/"])
             browser.close()
         server.shutdown()
