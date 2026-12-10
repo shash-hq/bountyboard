@@ -218,23 +218,32 @@
 
   /* ---- Run only while it can be seen ------------------------------------ */
   // Calls fn every `ms`, but only while motion is on, the tab is visible and, if given, el is in view.
+  // Otherwise there is no timer at all: nothing wakes the page while nobody is looking.
   function every(ms, fn, el) {
     if (reduced) return function () {};   // fixed for the page's life: don't even start a timer
-    var inView = !el;
-    var io = null;
+    var inView = !el || !('IntersectionObserver' in window);
+    var id = null, io = null;
+    function sync() {
+      var wanted = motionOn() && doc.visibilityState === 'visible' && inView;
+      if (wanted && id === null) id = setInterval(fn, ms);
+      else if (!wanted && id !== null) { clearInterval(id); id = null; }
+    }
     if (el && 'IntersectionObserver' in window) {
       io = new IntersectionObserver(function (entries) {
         inView = entries[entries.length - 1].isIntersecting;
+        sync();
       });
       io.observe(el);
-    } else if (el) {
-      inView = true;
     }
-    var id = setInterval(function () {
-      if (!motionOn() || doc.visibilityState !== 'visible' || !inView) return;
-      fn();
-    }, ms);
-    return function stop() { clearInterval(id); if (io) io.disconnect(); };
+    doc.addEventListener('visibilitychange', sync);
+    doc.addEventListener('bb:motion', sync);
+    sync();
+    return function stop() {
+      inView = false; sync();
+      doc.removeEventListener('visibilitychange', sync);
+      doc.removeEventListener('bb:motion', sync);
+      if (io) io.disconnect();
+    };
   }
 
   window.BB = {

@@ -64,7 +64,9 @@ name is set. Moderator pages add `(@username)`.
 
 - Nothing moves on its own under `prefers-reduced-motion`; no interval is even started.
 - The landing header's pause button stops ambient motion (saved as `bb.motion`).
-- Timers run only while their section is in view and the tab is visible.
+- No interval exists while its section is out of view, the tab is hidden or motion is paused
+  (`BB.every` clears it, and starts it again). Endless CSS loops are paused off screen.
+- The web fonts have metric-matched fallbacks, so the swap moves almost nothing.
 - Animate `transform` and `opacity`, apart from the few places the design animates `background-size`
   or `grid-template-rows`.
 

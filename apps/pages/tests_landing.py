@@ -275,3 +275,9 @@ class SoundDefaultTests(SimpleTestCase):
         css = self.read("static/css/components.css")
         self.assertIn('[data-sound-toggle] .i-off, [data-motion-toggle] .i-off { display: none; }', css)
         self.assertIn('[data-sound-toggle][aria-pressed="false"] .i-off', css)
+
+
+class LandingWeightTests(TestCase):
+    def test_the_landing_page_does_not_load_the_app_screens_stylesheet(self):
+        self.assertNotContains(self.client.get("/"), "css/pages.css")
+        self.assertContains(self.client.get("/about/"), "css/pages.css")

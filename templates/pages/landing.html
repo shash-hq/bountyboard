@@ -4,6 +4,9 @@
 {% block title %}Bounty Board | Campus micro-tasks{% endblock %}
 {% block meta_description %}Post what you need done and what you'll pay. People pitch for it. You pick one and pay them when it's done.{% endblock %}
 
+{# The landing page uses nothing from the app screens' stylesheet #}
+{% block page_css %}{% endblock %}
+
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/landing.css' %}">{% endblock %}
 
 {% block body %}

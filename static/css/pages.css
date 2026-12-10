@@ -30,9 +30,6 @@
 .step-count { width: 44px; text-align: center; font-size: 13px; color: var(--quiet); }
 
 /* Phone tab bar: Board, My tasks, a raised lime post button, Inbox, Me */
-:root { --tabbar-h: 84px; --safe-bottom: env(safe-area-inset-bottom, 0px); }
-/* Edge to edge, so keep content and bars clear of a notch in landscape */
-body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .tabbar { box-sizing: border-box; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: calc(var(--tabbar-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: #FFFFFF;
@@ -348,8 +345,6 @@ html:not(.js) .step-eyebrow + .step-h { margin-top: 6px; }
 .task-card .price, .my-task .price, .jobtop .price { line-height: normal; }
 /* App screens bring their own gutters: the page container must not add a second one */
 body.app-screen #main-content { max-width: none; padding-left: 0; padding-right: 0; }
-/* Pages without a tab bar (signed out, the landing page) still end above the home indicator */
-body:not(.has-tabbar) { padding-bottom: var(--safe-bottom); }
 
 /* Review fixes against the 390px references */
 .js .step-bars { display: flex; }
