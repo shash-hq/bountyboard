@@ -240,3 +240,11 @@ class PitchNoteTests(TestCase):
 
     def test_no_pitches_no_note(self):
         self.assertNotIn(self.NOTE, self.page(person("note_empty"), 0))
+
+
+class SafeAreaTests(TestCase):
+    def test_content_clears_the_tab_bar_and_the_home_indicator(self):
+        css = static("css/pages.css")
+        self.assertIn(".has-tabbar { padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom)); }", css)
+        self.assertIn("height: calc(var(--tabbar-h) + var(--safe-bottom))", css)
+        self.assertContains(self.client.get(reverse("pages:about")), "viewport-fit=cover")

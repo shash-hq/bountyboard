@@ -26,8 +26,12 @@
 .step-count { width: 44px; text-align: center; font-size: 13px; color: var(--quiet); }
 
 /* Phone tab bar: Board, My tasks, a raised lime post button, Inbox, Me */
+:root { --tabbar-h: 84px; --safe-bottom: env(safe-area-inset-bottom, 0px); }
+/* Edge to edge, so keep content and bars clear of a notch in landscape */
+body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.tabbar { box-sizing: border-box; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: 84px; box-sizing: border-box; background: #FFFFFF;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: calc(var(--tabbar-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: #FFFFFF;
   border-top: 1px solid var(--hair); display: flex; justify-content: space-around; align-items: flex-start; padding-top: 8px;
 }
 .tabbar a {
@@ -46,7 +50,7 @@
   font-size: 12px; font-weight: 600; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums;
 }
 .tabbar .count-dot { position: absolute; top: -4px; left: 36px; }
-.has-tabbar { padding-bottom: 84px; }
+.has-tabbar { padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom)); }
 @media (min-width: 900px) {
   .tabbar { display: none; }
   .has-tabbar { padding-bottom: 0; }
@@ -55,13 +59,14 @@
   .app-screen .app-header { display: none; }
   .app-pushed .tabbar { display: none; }
   .app-pushed.has-tabbar { padding-bottom: 0; }
-  .app-pushed .app-wrap { padding-bottom: 120px; }
+  .app-pushed .app-wrap { padding-bottom: calc(120px + var(--safe-bottom)); }
 }
 
 /* Bottom action bar (task page, post form) */
 .bottom-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #FFFFFF; border-top: 1px solid var(--hair);
-  padding: 12px 20px 28px; display: flex; gap: 10px;
+  padding-left: calc(20px + env(safe-area-inset-left, 0px)); padding-right: calc(20px + env(safe-area-inset-right, 0px));
+  padding-top: 12px; padding-bottom: max(28px, calc(var(--safe-bottom) + 8px)); display: flex; gap: 10px;
 }
 .bottom-bar[hidden] { display: none; }
 .bar-cta { flex: 1; min-height: 52px; font-size: 17px; }
@@ -339,6 +344,8 @@ html:not(.js) .step-eyebrow + .step-h { margin-top: 6px; }
 .task-card .price, .my-task .price, .jobtop .price { line-height: normal; }
 /* App screens bring their own gutters: the page container must not add a second one */
 body.app-screen #main-content { max-width: none; padding-left: 0; padding-right: 0; }
+/* Pages without a tab bar (signed out, the landing page) still end above the home indicator */
+body:not(.has-tabbar) { padding-bottom: var(--safe-bottom); }
 
 /* Review fixes against the 390px references */
 .js .step-bars { display: flex; }
