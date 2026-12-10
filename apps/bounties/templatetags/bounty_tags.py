@@ -90,18 +90,13 @@ def avatar_tone(user_id):
 
 
 @register.filter
-def ago(value):
-    """'2h ago', '3d ago', 'just now': a short relative time for a past timestamp."""
+def when(value, style="relative"):
+    """Every date and time on a page: {{ x|when }}, |when:"date", |when:"datetime", |when:"month"."""
+    from apps.bounties import ui
+
     if not value:
         return ""
-    seconds = int((timezone.now() - value).total_seconds())
-    if seconds < 90:
-        return "just now"
-    if seconds < 3600:
-        return f"{seconds // 60}m ago"
-    if seconds < 86400:
-        return f"{seconds // 3600}h ago"
-    return f"{seconds // 86400}d ago"
+    return {"relative": ui.when, "date": ui.day, "datetime": ui.day_time, "month": ui.month}[style](value)
 
 
 @register.simple_tag
@@ -129,10 +124,3 @@ def make_list_csv(value):
 def inr_plain(value):
     """'1000' -> '1,000' (Indian grouping, no symbol)."""
     return inr_format(value).lstrip("₹")
-
-
-@register.filter
-def due_fact(deadline):
-    from apps.bounties.ui import due_fact as _due_fact
-
-    return _due_fact(deadline)

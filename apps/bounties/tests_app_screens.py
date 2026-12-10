@@ -12,7 +12,7 @@ from apps.accounts.models import StaffSource
 from apps.accounts.testing import create_verified_user
 from apps.bounties import services
 from apps.bounties.models import Bounty, BountyStatus, Category
-from apps.bounties.ui import PRICE_HINT_MIN_DONE, _percentile, due_fact, due_label, initials, price_hints
+from apps.bounties.ui import PRICE_HINT_MIN_DONE, _percentile, due_label, initials, price_hints
 
 PW = "pw-for-tests-123"
 
@@ -111,13 +111,12 @@ class DueLabelTests(TestCase):
     def test_labels(self):
         now = timezone.make_aware(timezone.datetime(2026, 12, 9, 9, 0))
         d = lambda **kw: due_label(now + timedelta(**kw), now)
-        self.assertEqual(d(minutes=30), ("Under an hour", True))
-        self.assertEqual(d(hours=3), ("3 hours left", True))
-        self.assertEqual(d(hours=8), ("Today, 5 pm", False))
-        self.assertEqual(d(hours=24), ("Tomorrow", False))
+        self.assertEqual(d(minutes=30), ("Today 9:30 am", True))
+        self.assertEqual(d(hours=3), ("Today 12 pm", True))
+        self.assertEqual(d(hours=8), ("Tonight 5 pm", False))
+        self.assertEqual(d(hours=24), ("Tomorrow 9 am", False))
         self.assertEqual(d(days=3), ("Sat, 9 am", False))
-        self.assertEqual(d(days=10), ("19 Dec", False))
-        self.assertEqual(due_fact(now + timedelta(days=1, hours=9), now), "Tomorrow 6 pm")
+        self.assertEqual(d(days=10), ("19 Dec, 9 am", False))
 
     def test_initials(self):
         self.assertEqual([initials(n) for n in ("meera_biotech", "Aman Kumar", "dev", "sr", "")], ["MB", "AK", "DE", "SR", "?"])

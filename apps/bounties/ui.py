@@ -25,29 +25,64 @@ PRICE_HINT_MIN_DONE = 10     # a hint needs at least this many finished tasks in
 PRICE_HINT_CACHE = 600
 
 
-def due_label(deadline, now=None):
-    """(label, urgent) for a deadline chip: '3 hours left', 'Today, 6 pm', 'Tomorrow', 'Sat, 9 am', '12 Dec'.
+# ---- Dates and times: the one format, used through the `when` template filter -------------------------
 
-    Urgent (under six hours) chips are drawn black, as in the reference board.
+def clock(value):
+    """'4:59 pm', '6 pm': lowercase, no dots, ':00' dropped."""
+    local = timezone.localtime(value)
+    return local.strftime("%-I %p" if local.minute == 0 else "%-I:%M %p").lower()
+
+
+def day(value, now=None):
+    """'13 Dec'; the year is added only when it is not this year ('13 Dec 2027')."""
+    local = timezone.localtime(value)
+    this_year = timezone.localtime(now or timezone.now()).year
+    return local.strftime("%-d %b" if local.year == this_year else "%-d %b %Y")
+
+
+def month(value):
+    """'Dec 2026'."""
+    return timezone.localtime(value).strftime("%b %Y")
+
+
+def day_time(value, now=None):
+    """'13 Dec, 4:59 pm': for records and emails, which are read later."""
+    return f"{day(value, now)}, {clock(value)}"
+
+
+def when(value, now=None):
+    """Relative to now.
+
+    Ahead: 'Today 3 pm', 'Tonight 9 pm' (from 5 pm), 'Tomorrow 4:59 pm', 'Fri, 2:59 pm', '13 Dec, 9 am'.
+    Past: 'just now', '5m ago', '2h ago', '3d ago', then the date.
     """
     now = now or timezone.now()
-    delta = deadline - now
-    if delta <= timedelta(0):
-        return "Overdue", True
-    if delta <= timedelta(hours=1):
-        return "Under an hour", True
-    if delta <= timedelta(hours=6):
-        return f"{math.ceil(delta.total_seconds() / 3600)} hours left", True
-    local_now, local = timezone.localtime(now), timezone.localtime(deadline)
-    days = (local.date() - local_now.date()).days
-    clock = local.strftime("%-I %p").lower() if local.minute == 0 else local.strftime("%-I:%M %p").lower()
+    seconds = int((now - value).total_seconds())
+    if seconds >= 0:
+        if seconds < 90:
+            return "just now"
+        if seconds < 3600:
+            return f"{seconds // 60}m ago"
+        if seconds < 86400:
+            return f"{seconds // 3600}h ago"
+        if seconds < 7 * 86400:
+            return f"{seconds // 86400}d ago"
+        return day(value, now)
+    local = timezone.localtime(value)
+    days = (local.date() - timezone.localtime(now).date()).days
     if days <= 0:
-        return f"Today, {clock}", False
+        return f"{'Tonight' if local.hour >= 17 else 'Today'} {clock(value)}"
     if days == 1:
-        return "Tomorrow", False
+        return f"Tomorrow {clock(value)}"
     if days < 7:
-        return f"{local.strftime('%a')}, {clock}", False
-    return local.strftime("%-d %b"), False
+        return f"{local.strftime('%a')}, {clock(value)}"
+    return day_time(value, now)
+
+
+def due_label(deadline, now=None):
+    """(label, urgent) for a card's deadline chip. Urgent (under six hours) chips are drawn black."""
+    now = now or timezone.now()
+    return when(deadline, now), deadline - now <= timedelta(hours=6)
 
 
 def _percentile(values, q):
@@ -88,18 +123,3 @@ def initials(name: str) -> str:
     if len(parts) >= 2:
         return (parts[0][0] + parts[1][0]).upper()
     return (parts[0][:2] if parts else "?").upper()
-
-
-def due_fact(deadline, now=None):
-    """'Tomorrow 6 pm', 'Today 5:30 pm', 'Sat 9 am', '12 Dec, 9 am': the Due line on the task page."""
-    now = now or timezone.now()
-    local_now, local = timezone.localtime(now), timezone.localtime(deadline)
-    clock = local.strftime("%-I %p").lower() if local.minute == 0 else local.strftime("%-I:%M %p").lower()
-    days = (local.date() - local_now.date()).days
-    if days <= 0:
-        return f"Today {clock}"
-    if days == 1:
-        return f"Tomorrow {clock}"
-    if days < 7:
-        return f"{local.strftime('%a')} {clock}"
-    return f"{local.strftime('%-d %b')}, {clock}"
