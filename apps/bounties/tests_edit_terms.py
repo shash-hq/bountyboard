@@ -123,7 +123,7 @@ class EditTermsTests(TestCase):
         self.claim()
         self.client.force_login(self.poster)
         url = reverse("bounties:edit", args=[self.bounty.pk])
-        self.assertContains(self.client.get(url), "already has claims")
+        self.assertContains(self.client.get(url), "already has pitches")
         r = self.client.post(url, {
             "title": self.bounty.title, "description": self.bounty.description, "category": "Tech",
             "reward": 10, "deadline": (self.bounty.deadline + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M"),

@@ -245,7 +245,7 @@ class StaffBadgeTests(Base):
 
     def badge(self):
         self.client.force_login(self.stranger)
-        return b"STAFF</span>" in self.client.get(self.bounty.get_absolute_url()).content
+        return b'class="staff-chip">Staff</span>' in self.client.get(self.bounty.get_absolute_url()).content
 
     def test_role_and_verification_both_required(self):
         self.assertFalse(self.badge())  # verified, not staff
@@ -259,7 +259,7 @@ class StaffBadgeTests(Base):
         moderation.grant_staff(self.mod.pk, bare.pk)
         b = mkbounty(bare, "Bare staff bounty")
         self.client.force_login(self.stranger)
-        self.assertNotIn(b"STAFF</span>", self.client.get(b.get_absolute_url()).content)
+        self.assertNotIn(b'class="staff-chip">Staff</span>', self.client.get(b.get_absolute_url()).content)
 
     def test_removing_the_role_removes_the_badge(self):
         moderation.grant_staff(self.mod.pk, self.poster.pk)

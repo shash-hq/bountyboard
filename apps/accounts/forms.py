@@ -1,3 +1,6 @@
+import re
+import unicodedata
+
 from django import forms
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
@@ -7,6 +10,9 @@ from .models import RevokeReason
 from .services import username_available
 
 User = get_user_model()
+
+# A web address made of letters alone: "www.", or a dot before a common ending ("example.com", "t.me").
+_LINK = re.compile(r"www\.|\.(com|in|org|net|edu|ac|co|me|io|ly|gg|app|dev|xyz|info|link)(?![^\W\d_])", re.I)
 
 
 class SignupForm(forms.Form):
@@ -35,7 +41,7 @@ class SignupForm(forms.Form):
         }),
     )
     password_confirm = forms.CharField(
-        label="Confirm Password",
+        label="Confirm password",
         widget=forms.PasswordInput(attrs={
             "class": "input-text",
             "placeholder": "Re-type your password",
@@ -112,7 +118,7 @@ class ResendVerificationForm(forms.Form):
 class LoginForm(forms.Form):
     unverified = False  # set by clean() so the template can offer a "resend link" action
     username_or_email = forms.CharField(
-        label="Username or Email",
+        label="Username or email",
         widget=forms.TextInput(attrs={
             "class": "input-text",
             "placeholder": "Username or email",
@@ -179,13 +185,35 @@ class ContactHandleForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["contact_handle"]
+        fields = ["first_name", "last_name", "contact_handle"]
         widgets = {
+            "first_name": forms.TextInput(attrs={"class": "input-text", "autocomplete": "given-name", "maxlength": "40"}),
+            "last_name": forms.TextInput(attrs={"class": "input-text", "autocomplete": "family-name", "maxlength": "40"}),
             "contact_handle": forms.TextInput(attrs={
                 "class": "input-text", "placeholder": "WhatsApp number or handle (optional)",
                 "autocomplete": "tel", "maxlength": "100",
             }),
         }
+
+    def _clean_name(self, field):
+        """Names show before anyone is accepted, so they must not be able to carry a phone number,
+        an email address or a link. Letters of any script with their vowel signs and joiners,
+        spaces, hyphens, apostrophes and full stops: no digits, "@" or "+"."""
+        value = " ".join((self.cleaned_data.get(field) or "").split())
+        if not value:
+            return ""
+        if len(value) > 40:
+            raise ValidationError("Keep it to 40 characters.")
+        if not all(unicodedata.category(c)[0] in "LM" or c in " .'’-\u200c\u200d" for c in value) \
+                or not any(c.isalpha() for c in value) or _LINK.search(value):
+            raise ValidationError("Use letters only. No numbers, email addresses or links.")
+        return value
+
+    def clean_first_name(self):
+        return self._clean_name("first_name")
+
+    def clean_last_name(self):
+        return self._clean_name("last_name")
 
     def clean_contact_handle(self):
         value = " ".join((self.cleaned_data.get("contact_handle") or "").split())

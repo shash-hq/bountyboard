@@ -115,8 +115,8 @@ def _notify_counterparties(subject, verification):
         other = bounty.accepted_claim.claimant if bounty.poster_id == subject.pk else bounty.poster
         inbox.notify(
             other, NotificationKind.COUNTERPARTY_REVOKED,
-            f"{subject.username}'s campus verification was revoked, so '{bounty.title}' can no longer "
-            "rely on it. You can cancel this bounty from its page.",
+            f"{subject.card_name}'s campus verification was revoked, so “{bounty.title}” can no longer "
+            "rely on it. You can cancel this task from its page.",
             idempotency_key=f"revoked:{verification.pk}:{bounty.pk}", bounty=bounty,
         )
 

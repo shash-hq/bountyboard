@@ -1,3 +1,6 @@
+from datetime import timedelta
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -15,6 +18,7 @@ from config.http import safe_referer
 from .forms import BountyForm, ClaimForm, ReportForm
 from .models import Bounty, BountyStatus, Category, Claim, ClaimStatus, Report
 from .exceptions import DomainError
+from .ui import price_hints
 from .policies import (
     can_moderate,
     can_cancel_after_counterparty_revocation,
@@ -43,6 +47,11 @@ from .services import (
 )
 
 
+def _hints_json() -> dict:
+    """{category: [low, high]} for the post form's price hint (categories with enough finished tasks only)."""
+    return {category: list(span) for category, span in price_hints().items()}
+
+
 def _error_text(e) -> str:
     """Human-readable text for a service error. ``str(ValidationError)`` renders as
     "['...']", so read ``.messages`` instead."""
@@ -50,12 +59,34 @@ def _error_text(e) -> str:
     return " ".join(messages_) if messages_ else str(e)
 
 
+SORT_OPTIONS = [
+    ("deadline_soon", "Ending soon"),
+    ("newest", "Newest"),
+    ("reward_high", "Highest reward"),
+    ("reward_low", "Lowest reward"),
+]
+
+
+def _board_url(params, **overrides):
+    """The board's query string with some parameters replaced (a value of None drops it)."""
+    merged = {k: v for k, v in params.items() if v not in ("", None)}
+    for key, value in overrides.items():
+        if value in ("", None):
+            merged.pop(key, None)
+        else:
+            merged[key] = value
+    merged.pop("page", None)
+    return "?" + urlencode(merged) if merged else "?"
+
+
 def board_view(request):
-    """Main live board with search, category/status filtering, and sorting."""
+    """The board: open tasks by default, ending soonest first. Search, category, sort and an open-only switch."""
     q = request.GET.get("q", "").strip()
     category = request.GET.get("category", "").strip()
     status = request.GET.get("status", "").strip()
-    sort = request.GET.get("sort", "newest").strip()
+    sort = request.GET.get("sort", "").strip()
+    if sort not in dict(SORT_OPTIONS):
+        sort = "deadline_soon"
     page_number = request.GET.get("page", 1)
 
     queryset = (
@@ -73,27 +104,23 @@ def board_view(request):
         queryset = queryset.filter(category=category)
 
     now = timezone.now()
-    if status == "OPEN":
-        # An OPEN row past its deadline is expired, not open: it can't be claimed, so the "Open" tab
-        # must not offer it. (A sweeper will turn these into EXPIRED; this holds until it has run.)
-        queryset = queryset.filter(status=BountyStatus.OPEN, deadline__gt=now)
-    elif status == "CLAIMED":
-        queryset = queryset.filter(status=BountyStatus.CLAIMED)
-    elif status == "DONE":
-        queryset = queryset.filter(status=BountyStatus.DONE)
-    elif status == "CANCELLED":
-        queryset = queryset.filter(status=BountyStatus.CANCELLED)
-    elif status == "EXPIRED":
-        # Swept ones, and overdue ones the sweeper hasn't reached: both carry the EXPIRED badge.
-        queryset = queryset.filter(
+    # "Open only" is the default. status=all lifts it; a single status can still be asked for by URL.
+    show_all = status.lower() == "all"
+    if status in BountyStatus.values and status != "OPEN":
+        queryset = queryset.filter(status=status) if status != "EXPIRED" else queryset.filter(
             Q(status=BountyStatus.EXPIRED) | Q(status=BountyStatus.OPEN, deadline__lte=now)
         )
+    elif not show_all:
+        # An OPEN row past its deadline is expired, not open: it can't be claimed, so the board must not offer it.
+        queryset = queryset.filter(status=BountyStatus.OPEN, deadline__gt=now)
 
     if sort == "reward_high":
         queryset = queryset.order_by("-reward", "-created_at")
     elif sort == "reward_low":
         queryset = queryset.order_by("reward", "-created_at")
-    elif sort == "deadline_soon":
+    elif sort == "newest":
+        queryset = queryset.order_by("-created_at")
+    else:
         # Bounties you can still act on come first, soonest deadline first. Everything else (expired,
         # claimed, done, cancelled) follows: an expired deadline is the *earliest* date, so a plain
         # "ORDER BY deadline" would put dead bounties at the top.
@@ -103,11 +130,18 @@ def board_view(request):
                 default=Value(1), output_field=IntegerField(),
             )
         ).order_by("_past", "deadline", "pk")
-    else:  # default 'newest'
-        queryset = queryset.order_by("-created_at")
 
     paginator = Paginator(queryset, 12)
     page_obj = paginator.get_page(page_number)
+
+    # Who among these posters is campus-verified, and who of those holds the staff role: one query. Display
+    # only (the staff badge needs both, as policies.has_staff_badge says).
+    verified = set(
+        campus.active_verifications().filter(user_id__in={b.poster_id for b in page_obj.object_list}).values_list("user_id", flat=True)
+    )
+    for b in page_obj.object_list:
+        b.poster_verified = b.poster_id in verified
+        b.poster_staff = b.poster_verified and b.poster.staff_source is not None
 
     # Session: last 5 recently viewed bounties
     recent_ids = request.session.get("recently_viewed_bounties", [])
@@ -119,6 +153,18 @@ def board_view(request):
         }
         recent_bounties = [bounties_map[bid] for bid in recent_ids if bid in bounties_map]
 
+    # "38 open, 6 end today" in the header
+    tomorrow = (timezone.localtime(now) + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    counts = Bounty.objects.filter(is_hidden=False, status=BountyStatus.OPEN, deadline__gt=now).aggregate(
+        total=Count("id"), today=Count("id", filter=Q(deadline__lt=tomorrow)),
+    )
+
+    params = {"q": q, "category": category if category in Category.values else "", "status": "all" if show_all else (status if status in BountyStatus.values else ""), "sort": sort if sort != "deadline_soon" else ""}
+    chips = [{"label": "All", "value": "", "active": not params["category"], "url": _board_url(params, category=None)}] + [
+        {"label": label, "value": value, "active": params["category"] == value, "url": _board_url(params, category=value)}
+        for value, label in Category.choices
+    ]
+    sorts = [{"label": label, "value": value, "active": sort == value, "url": _board_url(params, sort=None if value == "deadline_soon" else value)} for value, label in SORT_OPTIONS]
     context = {
         "page_obj": page_obj,
         "bounties": page_obj.object_list,
@@ -127,6 +173,14 @@ def board_view(request):
         "category": category,
         "status": status,
         "sort": sort,
+        "sort_label": dict(SORT_OPTIONS)[sort],
+        "open_total": counts["total"],
+        "ending_today": counts["today"],
+        "show_all": show_all,
+        "chips": chips,
+        "sorts": sorts,
+        "status_switch_url": _board_url(params, status=None if show_all else "all"),
+        "hidden_params": [(k, v) for k, v in (("category", params["category"]), ("sort", params["sort"]), ("status", params["status"])) if v],
         "categories": Category.choices,
         "statuses": BountyStatus.choices,
     }
@@ -143,7 +197,7 @@ def bounty_detail_view(request, pk, slug):
     # Hidden bounty check: only poster and moderators can view
     if bounty.is_hidden:
         if not can_view_hidden_bounty(request.user, bounty):
-            raise Http404("This bounty has been hidden by moderators.")
+            raise Http404("This task has been hidden by moderators.")
 
     # Track recently viewed in session (last 5, distinct, most recent first)
     recent = request.session.get("recently_viewed_bounties", [])
@@ -176,6 +230,7 @@ def bounty_detail_view(request, pk, slug):
     context = {
         "bounty": bounty,
         "claims": claims,
+        "pending_count": sum(c.status == ClaimStatus.PENDING for c in claims),
         "user_claim": user_claim,
         "claim_form": claim_form,
         "report_form": report_form,
@@ -185,6 +240,9 @@ def bounty_detail_view(request, pk, slug):
         "show_poster_contact": can_view_contact(request.user, bounty.poster, bounty),
         "can_cancel_revoked": can_cancel_after_counterparty_revocation(request.user, bounty),
         "poster_staff_badge": has_staff_badge(bounty.poster),
+        "poster_is_verified": is_campus_verified(bounty.poster),
+        "poster_task_count": Bounty.objects.filter(poster=bounty.poster, is_hidden=False).count(),
+        "pitch_count": bounty.claims.count(),
     }
     return render(request, "bounties/detail.html", context)
 
@@ -206,7 +264,7 @@ def bounty_create_view(request):
         if form.is_valid():
             try:
                 bounty = create_bounty(request.user, **form.cleaned_data)
-                messages.success(request, f"Bounty '{bounty.title}' is now live on the board!")
+                messages.success(request, f"“{bounty.title}” is now on the board.")
                 return redirect(f"/bounties/{bounty.pk}/{bounty.slug}/")
             except DomainError as e:
                 form.add_error(None, e.messages[0])
@@ -217,7 +275,7 @@ def bounty_create_view(request):
     else:
         form = BountyForm()
 
-    return render(request, "bounties/form.html", {"form": form, "action": "create"})
+    return render(request, "bounties/form.html", {"form": form, "action": "create", "price_hints": _hints_json()})
 
 
 @login_required
@@ -227,10 +285,10 @@ def bounty_edit_view(request, pk):
     bounty = get_object_or_404(Bounty, pk=pk)
 
     if request.user != bounty.poster:
-        raise PermissionDenied("You do not have permission to edit this bounty.")
+        raise PermissionDenied("You do not have permission to edit this task.")
 
     if bounty.status != BountyStatus.OPEN or bounty.is_expired:
-        messages.error(request, "Only active OPEN bounties can be edited.")
+        messages.error(request, "Only open tasks can be edited.")
         return redirect(f"/bounties/{bounty.pk}/{bounty.slug}/")
 
     has_claims = bounty.claims.exists()
@@ -254,13 +312,13 @@ def bounty_edit_view(request, pk):
             except (DomainError, ValidationError) as e:
                 messages.error(request, _error_text(e))
                 return redirect(f"/bounties/{bounty.pk}/{bounty.slug}/")
-            messages.success(request, f"Bounty '{bounty.title}' updated successfully.")
+            messages.success(request, f"“{bounty.title}” was updated.")
             return redirect(f"/bounties/{bounty.pk}/{bounty.slug}/")
 
     return render(
         request,
         "bounties/form.html",
-        {"form": form, "bounty": bounty, "action": "edit", "has_claims": has_claims},
+        {"form": form, "bounty": bounty, "action": "edit", "has_claims": has_claims, "price_hints": _hints_json()},
     )
 
 
@@ -270,7 +328,7 @@ def bounty_done_view(request, pk):
     """Poster marks an in-progress claimed bounty as DONE."""
     try:
         bounty = mark_bounty_done(pk, request.user)
-        messages.success(request, f"Bounty '{bounty.title}' marked as DONE! Offline settlement confirmed.")
+        messages.success(request, f"“{bounty.title}” is marked done. Offline settlement confirmed.")
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
     
@@ -284,7 +342,7 @@ def bounty_cancel_view(request, pk):
     """Poster cancels an OPEN bounty."""
     try:
         bounty = cancel_bounty(pk, request.user)
-        messages.info(request, f"Bounty '{bounty.title}' has been cancelled.")
+        messages.info(request, f"“{bounty.title}” has been cancelled.")
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
 
@@ -299,7 +357,7 @@ def bounty_cancel_revoked_view(request, pk):
     bounty = get_object_or_404(Bounty, pk=pk)
     try:
         cancel_after_counterparty_revocation(pk, request.user)
-        messages.info(request, f"Bounty '{bounty.title}' has been cancelled.")
+        messages.info(request, f"“{bounty.title}” has been cancelled.")
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
     return redirect(bounty)
@@ -313,7 +371,7 @@ def bounty_claim_view(request, pk):
     bounty = get_object_or_404(Bounty, pk=pk)
 
     if not bounty.can_claim(request.user):
-        messages.error(request, "You cannot claim this bounty.")
+        messages.error(request, "You can't pitch for this task.")
         return redirect(f"/bounties/{bounty.pk}/{bounty.slug}/")
 
     form = ClaimForm(request.POST)
@@ -326,7 +384,7 @@ def bounty_claim_view(request, pk):
             )
             messages.success(
                 request,
-                f"Your claim on '{bounty.title}' was submitted! The poster will review it. If they accept, you'll both see each other's contact details.",
+                f"Your pitch for “{bounty.title}” was sent. If they accept, you'll both see each other's contact details.",
             )
         except (DomainError, ValidationError) as e:
             messages.error(request, _error_text(e))
@@ -347,7 +405,7 @@ def claim_accept_view(request, pk):
         accept_claim(claim.pk, request.user)
         messages.success(
             request,
-            f"Accepted claim by {claim.claimant.username}! Their contact details are now shown below.",
+            f"You accepted {claim.claimant.display_name}'s pitch. Their contact details are now shown below.",
         )
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
@@ -362,7 +420,7 @@ def claim_reject_view(request, pk):
     claim = get_object_or_404(Claim.objects.select_related("bounty"), pk=pk)
     try:
         reject_claim(claim.pk, request.user)
-        messages.info(request, f"Rejected claim by {claim.claimant.username}.")
+        messages.info(request, f"You rejected {claim.claimant.display_name}'s pitch.")
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
 
@@ -376,7 +434,7 @@ def claim_withdraw_view(request, pk):
     claim = get_object_or_404(Claim.objects.select_related("bounty"), pk=pk)
     try:
         withdraw_claim(claim.pk, request.user)
-        messages.info(request, "Your claim was withdrawn.")
+        messages.info(request, "Your pitch was withdrawn.")
     except (DomainError, ValidationError) as e:
         messages.error(request, _error_text(e))
 
@@ -439,9 +497,9 @@ def bounty_toggle_hide_view(request, pk):
     hide_bounty(bounty.pk, request.user, is_hidden=new_hidden_state)
 
     if new_hidden_state:
-        messages.warning(request, f"Bounty '{bounty.title}' has been hidden from public board.")
+        messages.warning(request, f"“{bounty.title}” is hidden from the board.")
     else:
-        messages.success(request, f"Bounty '{bounty.title}' is now visible on public board.")
+        messages.success(request, f"“{bounty.title}” is back on the board.")
 
     # Back to the page the moderator came from (mod queue or a bounty page), never off-site.
     return redirect(safe_referer(request, fallback=bounty.get_absolute_url(), path_prefix="/bounties/"))
@@ -461,7 +519,7 @@ def report_resolve_view(request, pk):
     resolve_report(report.pk, request.user, hide_bounty_flag=hide_flag)
 
     if hide_flag:
-        messages.success(request, f"Report resolved and bounty '{report.bounty.title}' hidden.")
+        messages.success(request, f"Report resolved and “{report.bounty.title}” hidden.")
     else:
         messages.success(request, "Report marked as resolved.")
 

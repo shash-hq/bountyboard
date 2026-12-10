@@ -172,7 +172,7 @@ class AccountsAuthTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.get(reverse("me"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "TESTUSER")
+        self.assertContains(response, "testuser")
 
     def test_moderators_group_created(self):
         """Verify the 'Moderators' group exists and has moderate permission."""

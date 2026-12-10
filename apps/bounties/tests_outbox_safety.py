@@ -15,6 +15,7 @@ from apps.accounts.models import User
 
 from . import outbox, services
 from .models import Bounty, BountyStatus, EmailStatus, Notification, NotificationKind
+from .ui import day_time
 from .tests_outbox import accepted_claim, queue
 from .tests_races import in_worker
 
@@ -56,7 +57,7 @@ class EmailContentTests(TestCase):
         outbox.deliver_one()
         claim.bounty.refresh_from_db()
         local = timezone.localtime(claim.bounty.deadline)  # Asia/Kolkata, as the pages show it
-        self.assertIn(f"Deadline: {local:%Y-%m-%d %H:%M}", mail.outbox[0].body)
+        self.assertIn(f"Deadline: {day_time(local)}", mail.outbox[0].body)
 
 
 class ExpiredFilterTests(TestCase):

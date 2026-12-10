@@ -81,6 +81,8 @@ def remind_expiring(now=None, limit=None) -> int:
     transaction as the outbox row, under the user's row lock). The email itself is delivered by the
     outbox, which has its own daily budget on top.
     """
+    from apps.bounties.ui import day
+
     from apps.bounties import inbox
     from apps.bounties.models import NotificationKind
 
@@ -118,7 +120,7 @@ def remind_expiring(now=None, limit=None) -> int:
                 lapses = timezone.localtime(row.verified_at + timedelta(days=settings.VERIFICATION_TTL_DAYS))
                 inbox.notify(
                     user, NotificationKind.RENEWAL_REMINDER,
-                    f"Your campus verification expires on {lapses:%b %d, %Y}. Renew it from your dashboard.",
+                    f"Your campus verification expires on {day(lapses)}. Renew it from your Me page.",
                     f"{REMINDER_KEY}{row.pk}", email=True, now=now,
                     deliver_now=False,  # a batch would run past the tick's time budget; drain() sends them
                 )

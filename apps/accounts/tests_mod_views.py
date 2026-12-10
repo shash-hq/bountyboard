@@ -175,7 +175,7 @@ class ReviewAndStaffViewTests(ModViewTestCase):
         self.assertRedirects(self.client.post(reverse("accounts:mod_grant_staff", args=[self.pk]), {"note": "CSE faculty"}), user_url)
         self.student.refresh_from_db()
         self.assertEqual(self.student.staff_source, "MODERATOR")
-        self.assertContains(self.client.get(user_url), "REMOVE STAFF ROLE")
+        self.assertContains(self.client.get(user_url), "Remove staff role")
         self.client.post(reverse("accounts:mod_revoke_staff", args=[self.pk]), {"note": ""})
         self.student.refresh_from_db()
         self.assertIsNone(self.student.staff_source)

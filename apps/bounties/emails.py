@@ -4,10 +4,10 @@ Only kinds listed in ``RENDERERS`` are ever emailed; everything else is in-app o
 budget is 300/day, and verification and password-reset mail comes first).
 """
 
-from django.utils import timezone
 
 from .models import ClaimStatus
 from .notifications import absolute_url
+from .ui import day_time
 
 
 class Obsolete(Exception):
@@ -21,16 +21,16 @@ def claim_accepted(n):
         raise Obsolete("the claim is no longer accepted")
     claimant, poster, bounty = claim.claimant, claim.bounty.poster, claim.bounty
     title = " ".join(bounty.title.split())  # a line break in a header makes Django refuse to send
-    subject = f"[Bounty Board] Your claim on '{title}' was accepted"
+    subject = f"[Bounty Board] Your pitch for “{title}” was accepted"
     body = (
-        f"Hi {claimant.username},\n\n"
-        f"Your claim on '{bounty.title}' was accepted by {poster.username}.\n\n"
+        f"Hi {claimant.display_name},\n\n"
+        f"Your pitch for “{bounty.title}” was accepted by {poster.display_name}.\n\n"
         f"Agreed reward: ₹{bounty.reward}\n"
-        f"Deadline: {timezone.localtime(bounty.deadline).strftime('%Y-%m-%d %H:%M')}\n\n"
+        f"Deadline: {day_time(bounty.deadline)}\n\n"
         f"Poster contact email: {poster.email}\n"
         + (f"Poster contact handle: {poster.contact_handle}\n" if poster.contact_handle else "")
         + "\nNext steps:\n"
-        f"1. Reach out to {poster.username} using the details above.\n"
+        f"1. Reach out to {poster.display_name} using the details above.\n"
         "2. Complete the work before the deadline.\n"
         f"3. Payment of ₹{bounty.reward} is settled directly and offline (UPI or cash).\n\n"
         f"{absolute_url(bounty.get_absolute_url())}\n\n"
@@ -62,13 +62,13 @@ def renewal_reminder(n):
     else:
         action = (
             "To renew, visit a verification desk with your LPU ID card once it has lapsed (your "
-            "dashboard then shows the code to bring), or ask a moderator how to verify with a campus "
+            "Me page then shows the code to bring), or ask a moderator how to verify with a campus "
             "email address.\n"
         )
     body = (
-        f"Hi {user.username},\n\n"
-        "Your campus verification is about to lapse. After that you won't be able to accept a claim or "
-        "be accepted, and your open-bounty limit drops. Bounties already accepted are not affected.\n\n"
+        f"Hi {user.display_name},\n\n"
+        "Your campus verification is about to lapse. After that you won't be able to accept a pitch or "
+        "have yours accepted, and your open-task limit drops. Tasks already accepted are not affected.\n\n"
         f"{action}\n— Bounty Board Campus Marketplace"
     )
     return user.email, subject, body

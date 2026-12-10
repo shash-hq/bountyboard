@@ -24,16 +24,16 @@ class DashboardTierTests(TestCase):
         u = create_verified_user("e", "e@gmail.com", PW)
         self.client.force_login(u)
         r = self.client.get(reverse("me"))
-        self.assertContains(r, "EMAIL VERIFIED")
-        self.assertNotContains(r, "CAMPUS VERIFIED")
-        self.assertContains(r, "<strong>0/1</strong>")
+        self.assertContains(r, "Email verified")
+        self.assertNotContains(r, "Campus verified")
+        self.assertContains(r, '0<span class="stat-of"> of 1</span>')
 
     def test_campus_verified_user_sees_campus_tier_and_cap_five(self):
         u = create_verified_user("c", "c@gmail.com", PW, campus=True)
         self.client.force_login(u)
         r = self.client.get(reverse("me"))
-        self.assertContains(r, "CAMPUS VERIFIED")
-        self.assertContains(r, "<strong>0/5</strong>")
+        self.assertContains(r, "Campus verified")
+        self.assertContains(r, '0<span class="stat-of"> of 5</span>')
 
     def test_hidden_bounties_count_in_the_displayed_number(self):
         u = create_verified_user("h", "h@gmail.com", PW, campus=True)
@@ -41,7 +41,7 @@ class DashboardTierTests(TestCase):
                                    deadline=timezone.now() + timedelta(days=3))
         Bounty.objects.filter(pk=b.pk).update(is_hidden=True)
         self.client.force_login(u)
-        self.assertContains(self.client.get(reverse("me")), "<strong>1/5</strong>")
+        self.assertContains(self.client.get(reverse("me")), '1<span class="stat-of"> of 5</span>')
 
 
 class ClaimListTests(TestCase):
@@ -59,8 +59,8 @@ class ClaimListTests(TestCase):
 
     def test_verified_poster_gets_accept_only_for_the_verified_claimant(self):
         r, (good, plain) = self.page(self.verified_poster, self.good, self.plain)
-        self.assertContains(r, "CAMPUS VERIFIED")
-        self.assertContains(r, "NOT CAMPUS-VERIFIED")
+        self.assertContains(r, "Checked on campus")
+        self.assertContains(r, "Not checked on campus yet")
         self.assertContains(r, f"/claims/{good.pk}/accept/")
         self.assertNotContains(r, f"/claims/{plain.pk}/accept/")
         self.assertContains(r, "hasn't verified their campus identity yet")

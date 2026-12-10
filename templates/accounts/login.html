@@ -4,14 +4,13 @@
 
 {% block content %}
 <div class="form-center-container">
-  <div class="brutal-card">
+  <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-4);">
-      <h1 class="page-title" style="margin: 0;">LOG IN</h1>
-      <span class="stamp-badge stamp-claimed">CAMPUS ONLY</span>
+      <h1 class="page-title" style="margin: 0;">Log in</h1>
     </div>
 
     {% if form.non_field_errors %}
-      <div class="field-error" style="margin-bottom: var(--spacing-4);">
+      <div class="field-error" role="alert" style="margin-bottom: var(--spacing-4);"><span class="sr">Error: </span>
         {% for error in form.non_field_errors %}
           <div>{{ error }}</div>
         {% endfor %}
@@ -26,23 +25,23 @@
         <label class="form-label" for="id_username_or_email">Username or Email</label>
         {{ form.username_or_email }}
         {% for error in form.username_or_email.errors %}
-          <div class="field-error">{{ error }}</div>
+          <div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>
         {% endfor %}
       </div>
 
       <div class="form-group">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <label class="form-label" for="id_password">Password</label>
-          <a href="{% url 'accounts:password_reset' %}" style="font-size: var(--text-xs); color: var(--muted-ink); font-weight: 700;">Forgot password?</a>
+          <a href="{% url 'accounts:password_reset' %}" class="forgot-link">Forgot password?</a>
         </div>
         {{ form.password }}
         {% for error in form.password.errors %}
-          <div class="field-error">{{ error }}</div>
+          <div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>
         {% endfor %}
       </div>
 
       <button type="submit" class="btn btn-primary btn-block" style="margin-top: var(--spacing-4);">
-        LOG IN &rarr;
+        Log in &rarr;
       </button>
     </form>
 

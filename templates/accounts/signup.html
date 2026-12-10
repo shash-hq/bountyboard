@@ -1,21 +1,20 @@
 {% extends "base.html" %}
 
-{% block title %}Sign Up | Bounty Board{% endblock %}
+{% block title %}Sign up | Bounty Board{% endblock %}
 
 {% block content %}
 <div class="form-center-container">
-  <div class="brutal-card brutal-card--yellow">
+  <div class="card card-soft">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-4);">
-      <h1 class="page-title" style="margin: 0;">JOIN THE BOARD</h1>
-      <span class="stamp-badge stamp-open">STUDENT ACCESS</span>
+      <h1 class="page-title" style="margin: 0;">Join the board</h1>
     </div>
     
-    <p style="font-size: var(--text-sm); margin-bottom: var(--spacing-6); color: var(--muted-ink);">
-      Post micro-tasks or claim quick cash bounties. No fees, peer-to-peer.
+    <p class="form-intro">
+      Post small tasks or pitch for paid ones. No fees, peer-to-peer.
     </p>
 
     {% if form.non_field_errors %}
-      <div class="field-error" style="margin-bottom: var(--spacing-4);">
+      <div class="field-error" role="alert" style="margin-bottom: var(--spacing-4);"><span class="sr">Error: </span>
         {% for error in form.non_field_errors %}
           <div>{{ error }}</div>
         {% endfor %}
@@ -32,7 +31,7 @@
           <div class="field-help">{{ form.username.help_text }}</div>
         {% endif %}
         {% for error in form.username.errors %}
-          <div class="field-error">{{ error }}</div>
+          <div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>
         {% endfor %}
       </div>
 
@@ -43,7 +42,7 @@
           <div class="field-help">{{ form.email.help_text }}</div>
         {% endif %}
         {% for error in form.email.errors %}
-          <div class="field-error">{{ error }}</div>
+          <div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>
         {% endfor %}
       </div>
 
@@ -51,20 +50,20 @@
         <label class="form-label" for="id_password">Password</label>
         {{ form.password }}
         {% for error in form.password.errors %}
-          <div class="field-error">{{ error }}</div>
+          <div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>
         {% endfor %}
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="id_password_confirm">Confirm Password</label>
+        <label class="form-label" for="id_password_confirm">Confirm password</label>
         {{ form.password_confirm }}
         {% for error in form.password_confirm.errors %}
-          <div class="field-error">{{ error }}</div>
+          <div class="field-error" role="alert"><span class="sr">Error: </span>{{ error }}</div>
         {% endfor %}
       </div>
 
       <button type="submit" class="btn btn-primary btn-block" style="margin-top: var(--spacing-4);">
-        CREATE ACCOUNT &rarr;
+        Create account &rarr;
       </button>
     </form>
 

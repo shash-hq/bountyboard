@@ -57,7 +57,7 @@ class GatingTests(TestCase):
         other = mkclaim(self.bounty, self.good)
         with self.assertRaises(NotPermitted) as cm:
             services.accept_claim(c.pk, self.poster)
-        self.assertIn("claimant hasn't verified", cm.exception.messages[0])
+        self.assertIn("person who pitched hasn't verified", cm.exception.messages[0])
         self.assert_untouched(c, other)  # the other pending claim was not rejected as a side effect
         self.assertEqual(len(mail.outbox), 0)
 

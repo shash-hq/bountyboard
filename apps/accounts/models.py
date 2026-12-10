@@ -1,3 +1,5 @@
+import unicodedata
+
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser, UserManager
 from django.db import models
@@ -57,6 +59,30 @@ class User(AbstractUser):
     deleted_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     objects = BountyUserManager()
+
+    # How a person is shown. Names are optional; the username is the fallback everywhere.
+    @property
+    def display_name(self):
+        """'Meera Nair': headings, 'Posted by', messages."""
+        return self.get_full_name() or self.username
+
+    @property
+    def card_name(self):
+        """'Meera N.': cards and list rows."""
+        first, last = self.first_name.strip(), self.last_name.strip()
+        if first and last:
+            # The first letter with its vowel signs: "सिंह" is "सिं.", not "स."
+            end = 1
+            while end < len(last) and unicodedata.category(last[end]).startswith("M"):
+                end += 1
+            return f"{first} {last[:end].upper()}."
+        return first or last or self.username
+
+    @property
+    def staff_name(self):
+        """For moderator pages: a name is chosen freely, so the username stays beside it."""
+        full = self.get_full_name()
+        return f"{full} (@{self.username})" if full else self.username
 
     class Meta(AbstractUser.Meta):
         # Case-insensitive identity, enforced by the DB. The plain unique=True on username

@@ -1,30 +1,31 @@
 {% extends "base.html" %}
+{% load bounty_tags %}
 
 {% block title %}Identity reviews | Bounty Board{% endblock %}
 
 {% block content %}
 <div class="form-center-container">
-  <div class="brutal-card">
-    <h1 class="page-title">IDENTITY REVIEWS</h1>
+  <div class="card">
+    <h1 class="page-title">Identity reviews</h1>
     <p>Someone verified with a registration number that is already bound to another account. They were verified anyway, without a binding; decide who is right. If the loser's verification is active or expired, it is revoked and that account is blocked from verifying again until a moderator allows it. If it is only a typing mistake, leave the review open: correcting a number isn't supported yet.</p>
     <p><a href="{% url 'accounts:mod_index' %}">Back to lookup</a></p>
   </div>
   {% for r in reviews %}
-    <div class="brutal-card">
-      <p><strong>{{ r.claimant.username }}</strong> claimed a number ending …{{ r.claimed_last4 }} ({{ r.get_claimant_source_display }}), {{ r.created_at|date:"M d, H:i" }}.</p>
+    <div class="card">
+      <p><strong>{{ r.claimant.staff_name }}</strong> entered a number ending …{{ r.claimed_last4 }} ({{ r.get_claimant_source_display }}), {{ r.created_at|when:"datetime" }}.</p>
       <p>Currently bound to:
-        {% if r.holder %}<a href="{% url 'accounts:mod_user' r.holder.pk %}">{{ r.holder.username }}</a>{% else %}nobody (the binding was released){% endif %}
-        &middot; <a href="{% url 'accounts:mod_user' r.claimant.pk %}">open {{ r.claimant.username }}</a>
+        {% if r.holder %}<a href="{% url 'accounts:mod_user' r.holder.pk %}">{{ r.holder.staff_name }}</a>{% else %}nobody (the binding was released){% endif %}
+        &middot; <a href="{% url 'accounts:mod_user' r.claimant.pk %}">open {{ r.claimant.staff_name }}</a>
       </p>
       <form method="post" action="{% url 'accounts:mod_resolve_review' r.pk %}" novalidate>
         {% csrf_token %}
         {{ r.form.resolution.label_tag }} {{ r.form.resolution }}
         {{ r.form.note.label_tag }} {{ r.form.note }}
-        <button type="submit" class="btn btn-sm btn-primary">RESOLVE</button>
+        <button type="submit" class="btn btn-sm btn-primary">Resolve</button>
       </form>
     </div>
   {% empty %}
-    <div class="brutal-card"><p>No open reviews.</p></div>
+    <div class="card"><p>No open reviews.</p></div>
   {% endfor %}
 </div>
 {% endblock %}

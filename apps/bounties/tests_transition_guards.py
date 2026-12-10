@@ -25,7 +25,7 @@ class AcceptOnAClosedBountyTests(TestCase):
         claim = services.create_claim(bounty.pk, claimant, "m" * 12)
         Bounty.objects.filter(pk=bounty.pk).update(status=BountyStatus.CANCELLED)  # claim left PENDING
 
-        with self.assertRaisesMessage(InvalidTransition, "Cannot accept claims on a bounty"):
+        with self.assertRaisesMessage(InvalidTransition, "on a task that isn't open"):
             services.accept_claim(claim.pk, poster)
 
         bounty.refresh_from_db()
@@ -47,7 +47,7 @@ class DeadlinePassesDuringAClaimTests(TestCase):
     def test_it_is_refused_as_a_domain_error(self):
         # Open at the service's check, expired at the model's.
         with mock.patch.object(Bounty, "is_expired", new_callable=mock.PropertyMock, side_effect=[False, True, True]):
-            with self.assertRaisesMessage(InvalidTransition, "no longer accepting claims"):
+            with self.assertRaisesMessage(InvalidTransition, "no longer taking pitches"):
                 services.create_claim(self.bounty.pk, self.claimant, "m" * 12)
         self.assertFalse(Claim.objects.exists())
 
