@@ -21,10 +21,10 @@ def claim_accepted(n):
         raise Obsolete("the claim is no longer accepted")
     claimant, poster, bounty = claim.claimant, claim.bounty.poster, claim.bounty
     title = " ".join(bounty.title.split())  # a line break in a header makes Django refuse to send
-    subject = f"[Bounty Board] Your claim on '{title}' was accepted"
+    subject = f"[Bounty Board] Your pitch for “{title}” was accepted"
     body = (
         f"Hi {claimant.display_name},\n\n"
-        f"Your claim on '{bounty.title}' was accepted by {poster.display_name}.\n\n"
+        f"Your pitch for “{bounty.title}” was accepted by {poster.display_name}.\n\n"
         f"Agreed reward: ₹{bounty.reward}\n"
         f"Deadline: {day_time(bounty.deadline)}\n\n"
         f"Poster contact email: {poster.email}\n"
@@ -62,13 +62,13 @@ def renewal_reminder(n):
     else:
         action = (
             "To renew, visit a verification desk with your LPU ID card once it has lapsed (your "
-            "dashboard then shows the code to bring), or ask a moderator how to verify with a campus "
+            "Me page then shows the code to bring), or ask a moderator how to verify with a campus "
             "email address.\n"
         )
     body = (
         f"Hi {user.display_name},\n\n"
-        "Your campus verification is about to lapse. After that you won't be able to accept a claim or "
-        "be accepted, and your open-bounty limit drops. Bounties already accepted are not affected.\n\n"
+        "Your campus verification is about to lapse. After that you won't be able to accept a pitch or "
+        "have yours accepted, and your open-task limit drops. Tasks already accepted are not affected.\n\n"
         f"{action}\n— Bounty Board Campus Marketplace"
     )
     return user.email, subject, body

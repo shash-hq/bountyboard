@@ -111,12 +111,16 @@ class DueLabelTests(TestCase):
     def test_labels(self):
         now = timezone.make_aware(timezone.datetime(2026, 12, 9, 9, 0))
         d = lambda **kw: due_label(now + timedelta(**kw), now)
-        self.assertEqual(d(minutes=30), ("Today 9:30 am", True))
-        self.assertEqual(d(hours=3), ("Today 12 pm", True))
-        self.assertEqual(d(hours=8), ("Tonight 5 pm", False))
+        self.assertEqual(d(minutes=40), ("40 min left", True))
+        self.assertEqual(d(seconds=20), ("1 min left", True))
+        self.assertEqual(d(minutes=119), ("1 hour left", True))
+        self.assertEqual(d(hours=3), ("3 hours left", True))
+        self.assertEqual(d(hours=11, minutes=59), ("11 hours left", True))
+        self.assertEqual(d(hours=12), ("Tonight 9 pm", False))
         self.assertEqual(d(hours=24), ("Tomorrow 9 am", False))
+        self.assertEqual(d(hours=38, minutes=59), ("Tomorrow 11:59 pm", False))
         self.assertEqual(d(days=3), ("Sat, 9 am", False))
-        self.assertEqual(d(days=10), ("19 Dec", False))
+        self.assertEqual(d(days=11), ("20 Dec", False))
 
     def test_initials(self):
         self.assertEqual([initials(n) for n in ("meera_biotech", "Aman Kumar", "dev", "sr", "")], ["MB", "AK", "DE", "SR", "?"])

@@ -8,9 +8,13 @@
 @media (min-width: 900px) { .app-wrap { padding: 32px 32px 64px; } }
 .app-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .app-top-actions { display: flex; gap: 8px; align-items: center; }
-/* The header carries the sound toggle from 900px; below that the board heading does */
-.header-sound { display: none; }
-@media (min-width: 900px) { .header-sound { display: contents; } }
+.header-sound { display: contents; }
+/* Below 900px a signed-in page has the wordmark and speaker only; the tab bar does the rest.
+   The board, task, post and Me screens hide the whole header and keep their own (see .app-screen). */
+@media (max-width: 899px) {
+  .app-header .nav-container { flex-wrap: nowrap; justify-content: space-between; padding-top: 16px; padding-bottom: 8px; }
+  .app-header .nav-links, .app-header .nav-actions > a { display: none; }
+}
 .screen-title { font-size: var(--ez-40); font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
 .screen-sub { margin: 6px 0 0; font-size: 13px; color: var(--quiet); }
 .app-bar { display: flex; align-items: center; gap: 4px; margin: -12px -8px 0; }

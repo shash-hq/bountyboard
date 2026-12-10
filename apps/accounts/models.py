@@ -1,3 +1,5 @@
+import unicodedata
+
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser, UserManager
 from django.db import models
@@ -69,7 +71,11 @@ class User(AbstractUser):
         """'Meera N.': cards and list rows."""
         first, last = self.first_name.strip(), self.last_name.strip()
         if first and last:
-            return f"{first} {last[0].upper()}."
+            # The first letter with its vowel signs: "सिंह" is "सिं.", not "स."
+            end = 1
+            while end < len(last) and unicodedata.category(last[end]).startswith("M"):
+                end += 1
+            return f"{first} {last[:end].upper()}."
         return first or last or self.username
 
     @property

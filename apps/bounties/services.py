@@ -181,7 +181,7 @@ def create_claim(bounty_id: int, claimant, message: str) -> Claim:
         # No claimant contact in the text: nothing is revealed before acceptance.
         inbox.notify(
             bounty.poster, NotificationKind.CLAIM_RECEIVED,
-            f"{claimant.display_name} claimed '{bounty.title}'. Open the bounty to review the claim.",
+            f"{claimant.card_name} pitched for “{bounty.title}”. Open the task to review pitches.",
             f"claim-received:{claim.pk}", bounty=bounty, claim=claim,
         )
     return claim
@@ -265,13 +265,13 @@ def accept_claim(claim_id: int, user) -> Claim:
         # (the claimant needs the poster's contact, and email is scarce); the rest are in-app only.
         inbox.notify(
             claim.claimant, NotificationKind.CLAIM_ACCEPTED,
-            f"{bounty.poster.display_name} accepted your claim on '{bounty.title}'. Their contact details are on the bounty page.",
+            f"{bounty.poster.card_name} accepted your pitch for “{bounty.title}”. Their contact details are on the task page.",
             f"claim-accepted:{claim.pk}", bounty=bounty, claim=claim, email=True,
         )
         for other in other_claims:
             inbox.notify(
                 other.claimant, NotificationKind.CLAIM_REJECTED,
-                f"Your claim on '{bounty.title}' was not chosen.",
+                f"Your pitch for “{bounty.title}” was not chosen.",
                 f"claim-rejected:{other.pk}", bounty=bounty, claim=other,
             )
 
@@ -294,7 +294,7 @@ def reject_claim(claim_id: int, user) -> Claim:
         claim.save(update_fields=["status", "updated_at"])
         inbox.notify(
             claim.claimant, NotificationKind.CLAIM_REJECTED,
-            f"Your claim on '{bounty.title}' was not chosen.",
+            f"Your pitch for “{bounty.title}” was not chosen.",
             f"claim-rejected:{claim.pk}", bounty=bounty, claim=claim,
         )
     return claim
@@ -316,7 +316,7 @@ def withdraw_claim(claim_id: int, user) -> Claim:
         claim.save(update_fields=["status", "updated_at"])
         inbox.notify(
             bounty.poster, NotificationKind.CLAIM_WITHDRAWN,
-            f"{claim.claimant.display_name} withdrew their claim on '{bounty.title}'.",
+            f"{claim.claimant.card_name} withdrew their pitch for “{bounty.title}”.",
             f"claim-withdrawn:{claim.pk}", bounty=bounty, claim=claim,
         )
     return claim
@@ -339,7 +339,7 @@ def mark_bounty_done(bounty_id: int, user) -> Bounty:
         if accepted is not None:
             inbox.notify(
                 accepted.claimant, NotificationKind.BOUNTY_DONE,
-                f"{bounty.poster.display_name} marked '{bounty.title}' as done. Settle payment offline.",
+                f"{bounty.poster.card_name} marked “{bounty.title}” as done. Settle payment offline.",
                 f"bounty-done:{bounty.pk}", bounty=bounty, claim=accepted,
             )
     return bounty
@@ -368,7 +368,7 @@ def cancel_bounty(bounty_id: int, user) -> Bounty:
         for c in pending:
             inbox.notify(
                 c.claimant, NotificationKind.BOUNTY_CANCELLED,
-                f"'{bounty.title}' was cancelled by its poster.",
+                f"“{bounty.title}” was cancelled by its poster.",
                 f"bounty-cancelled:{bounty.pk}:{c.pk}", bounty=bounty, claim=c,
             )
     return bounty
@@ -415,7 +415,7 @@ def cancel_after_counterparty_revocation(bounty_id: int, user) -> Bounty:
         bounty.save(update_fields=["status", "accepted_claim", "updated_at"])
         inbox.notify(
             other, NotificationKind.COUNTERPARTY_CANCELLED,
-            f"{actor.display_name} cancelled '{bounty.title}' after your campus verification was revoked.",
+            f"{actor.card_name} cancelled “{bounty.title}” after your campus verification was revoked.",
             idempotency_key=f"cancel-after-revocation:{bounty.pk}:{claim.pk}", bounty=bounty,
         )
     return bounty
@@ -447,13 +447,13 @@ def expire_bounty(bounty_id: int, now=None) -> bool:
         Claim.objects.filter(id__in=[c.id for c in pending]).update(status=ClaimStatus.REJECTED, updated_at=now)
         to_poster = inbox.in_app(
             bounty.poster_id, NotificationKind.BOUNTY_EXPIRED,
-            f"'{bounty.title}' expired with its deadline. Post it again if you still need it.",
+            f"“{bounty.title}” expired with its deadline. Post it again if you still need it.",
             f"bounty-expired:{bounty.pk}", bounty=bounty,
         )
         to_claimants = [
             inbox.in_app(
                 c.claimant_id, NotificationKind.BOUNTY_EXPIRED,
-                f"'{bounty.title}' expired before the poster chose anyone, so your claim was closed.",
+                f"“{bounty.title}” expired before the poster chose anyone, so your pitch was closed.",
                 f"bounty-expired:{bounty.pk}:{c.pk}", bounty=bounty, claim=c,
             )
             for c in pending

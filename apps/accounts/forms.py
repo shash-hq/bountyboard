@@ -1,3 +1,4 @@
+import re
 import unicodedata
 
 from django import forms
@@ -9,6 +10,9 @@ from .models import RevokeReason
 from .services import username_available
 
 User = get_user_model()
+
+# A web address made of letters alone: "www.", or a dot before a common ending ("example.com", "t.me").
+_LINK = re.compile(r"www\.|\.(com|in|org|net|edu|ac|co|me|io|ly|gg|app|dev|xyz|info|link)(?![^\W\d_])", re.I)
 
 
 class SignupForm(forms.Form):
@@ -193,14 +197,15 @@ class ContactHandleForm(forms.ModelForm):
 
     def _clean_name(self, field):
         """Names show before anyone is accepted, so they must not be able to carry a phone number,
-        an email address or a link: letters, spaces, full stops, hyphens and apostrophes only."""
+        an email address or a link. Letters of any script with their vowel signs and joiners,
+        spaces, hyphens, apostrophes and full stops: no digits, "@" or "+"."""
         value = " ".join((self.cleaned_data.get(field) or "").split())
         if not value:
             return ""
         if len(value) > 40:
             raise ValidationError("Keep it to 40 characters.")
-        if not all(unicodedata.category(c)[0] in "LM" or c in " .'’-" for c in value) \
-                or not any(c.isalpha() for c in value) or "www." in value.lower():
+        if not all(unicodedata.category(c)[0] in "LM" or c in " .'’-\u200c\u200d" for c in value) \
+                or not any(c.isalpha() for c in value) or _LINK.search(value):
             raise ValidationError("Use letters only. No numbers, email addresses or links.")
         return value
 

@@ -229,6 +229,9 @@
       if (!v) return 'No deadline';
       var d = new Date(v), now = new Date();
       if (d <= now) return 'In the past';
+      var mins = Math.floor((d - now) / 60000), hrs = Math.floor(mins / 60);
+      if (mins < 60) return Math.max(1, mins) + ' min left';
+      if (hrs < 12) return hrs + (hrs > 1 ? ' hours left' : ' hour left');
       var days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
       if (days <= 0) return (d.getHours() >= 17 ? 'Tonight ' : 'Today ') + clock(d);
       if (days === 1) return 'Tomorrow ' + clock(d);
@@ -240,6 +243,8 @@
       tab.textContent = category.value; tab.setAttribute('data-cat', category.value);
       $('[data-preview-price]', root).textContent = isNaN(n) ? '₹0' : rupee(n);
       $('[data-preview-due]', root).textContent = dueLabel(deadline.value);
+      var left = new Date(deadline.value) - new Date();
+      $('[data-preview-due]', root).classList.toggle('urgent', left > 0 && left < 12 * 3600000);
       $('[data-preview-title]', root).textContent = title.value.trim() || 'Your title appears here';
     }
     category.addEventListener('change', function () { updateHint(); paint(); });
