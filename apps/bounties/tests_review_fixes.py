@@ -215,3 +215,28 @@ class HeaderTests(TestCase):
     @override_settings(DEBUG=True)
     def test_the_styleguide_link_shows_in_debug(self):
         self.assertContains(self.client.get(reverse("pages:about")), ">Styleguide</a>")
+
+
+class PitchNoteTests(TestCase):
+    NOTE = "Contact details are shared with both of you only after you accept a pitch."
+    VERIFY = "You can accept pitches once your campus identity is verified."
+
+    def page(self, poster, pitches):
+        b = task(poster)
+        for i in range(pitches):
+            services.create_claim(b.pk, person(f"note{b.pk}_{i}"), "I can do this one this week.")
+        self.client.force_login(poster)
+        return self.client.get(b.get_absolute_url()).content.decode()
+
+    def test_the_contact_note_shows_once_above_the_pitches(self):
+        html = self.page(person("note_poster"), 3)
+        self.assertEqual(html.count(self.NOTE), 1)
+        self.assertLess(html.index(self.NOTE), html.index('<article class="claim-item'))
+        self.assertNotIn(self.VERIFY, html)
+
+    def test_an_unverified_poster_is_told_once_too(self):
+        html = self.page(person("note_unverified", campus=False), 1)
+        self.assertEqual((html.count(self.NOTE), html.count(self.VERIFY)), (1, 1))
+
+    def test_no_pitches_no_note(self):
+        self.assertNotIn(self.NOTE, self.page(person("note_empty"), 0))

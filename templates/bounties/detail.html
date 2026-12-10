@@ -81,6 +81,13 @@
       {% if is_poster or perms.bounties.moderate %}
         <section class="claims-section" aria-label="Pitches">
           <h2 class="ez side-h">Pitches ({{ claims|length }})</h2>
+          {# Said once for the whole list, not under every pitch #}
+          {% if is_poster and pending_count %}
+            <p class="field-help pitches-note">Contact details are shared with both of you only after you accept a pitch. Accepting needs you and the claimant to be campus-verified.</p>
+            {% if not poster_verified and bounty.status == 'OPEN' and not bounty.is_expired %}
+              <p class="field-help pitches-note">You can accept pitches once your campus identity is verified. It protects both of you before contact details are shared.</p>
+            {% endif %}
+          {% endif %}
           {% for c in claims %}
             <article class="claim-item {% if c.status == 'ACCEPTED' %}claim-item--accepted{% elif c.status == 'REJECTED' %}claim-item--rejected{% endif %}">
               <header class="claim-head">
@@ -104,14 +111,10 @@
                   <div><dt>Email</dt><dd><a href="mailto:{{ c.claimant.email }}">{{ c.claimant.email }}</a></dd></div>
                   {% if c.claimant.contact_handle %}<div><dt>Contact handle</dt><dd>{{ c.claimant.contact_handle }}</dd></div>{% endif %}
                 </dl>
-              {% elif c.status == 'PENDING' %}
-                <p class="field-help">Contact details are shared with both of you only after you accept a pitch. Accepting needs you and the claimant to be campus-verified.</p>
               {% endif %}
 
               {% if is_poster and bounty.status == 'OPEN' and not bounty.is_expired and c.status == 'PENDING' %}
-                {% if not poster_verified %}
-                  <p class="field-help">You can accept pitches once your campus identity is verified. It protects both of you before contact details are shared.</p>
-                {% elif not c.claimant_verified %}
+                {% if poster_verified and not c.claimant_verified %}
                   <p class="field-help">This claimant hasn't verified their campus identity yet, so they can't be accepted. You can reject them, or wait for them to verify.</p>
                 {% endif %}
                 <div class="action-row">
