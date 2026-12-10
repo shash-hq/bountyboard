@@ -26,7 +26,7 @@
   <link rel="preload" href="{% static 'fonts/anek-latin-latin-400.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}">
-  <link rel="stylesheet" href="{% static 'css/pages.css' %}">
+  {% block page_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}">{% endblock %}
 
   {% block extra_css %}{% endblock %}
   <script src="{% static 'js/bb.js' %}" defer></script>

@@ -271,3 +271,10 @@ h1, h2, h3, .page-title { overflow-wrap: anywhere; }
 .btn-main-danger:hover { background: var(--error); color: #FFFFFF; box-shadow: 0 4px 0 var(--ink); }
 .cat-dot { display: inline-block; width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--cat, var(--cat-other)); box-sizing: content-box; }
 [hidden] { display: none !important; }
+
+/* ---- Safe areas -------------------------------------------------------- */
+:root { --tabbar-h: 84px; --safe-bottom: env(safe-area-inset-bottom, 0px); }
+/* Edge to edge, so keep content and bars clear of a notch in landscape */
+body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+/* Pages without a tab bar (signed out, the landing page) still end above the home indicator */
+body:not(.has-tabbar) { padding-bottom: var(--safe-bottom); }
