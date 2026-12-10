@@ -9,7 +9,7 @@ source =
     config
 
 [report]
-fail_under = 92
+fail_under = 93
 omit =
     */tests*.py
     */testing.py
