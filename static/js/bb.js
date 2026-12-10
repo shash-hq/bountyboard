@@ -194,6 +194,7 @@
   /* ---- Run only while it can be seen ------------------------------------ */
   // Calls fn every `ms`, but only while motion is on, the tab is visible and, if given, el is in view.
   function every(ms, fn, el) {
+    if (reduced) return function () {};   // fixed for the page's life: don't even start a timer
     var inView = !el;
     var io = null;
     if (el && 'IntersectionObserver' in window) {
