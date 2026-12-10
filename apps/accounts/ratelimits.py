@@ -1,6 +1,8 @@
 """Rate-limit keys and rates for the account views (django-ratelimit callables)."""
 from django.conf import settings
 
+from .identifiers import account_for_identifier
+
 
 def _normalized(request, field):
     value = (request.POST.get(field) or "").strip().lower()[:254]
@@ -17,17 +19,11 @@ def _account_bucket(user_pk, unresolved):
 
 
 def login_identifier(group, request):
-    """Per account for login: resolve the submitted username-or-email to a user pk, in the same
-    order LoginForm tries them (username, then email). Both lookups always run, so a known and an
-    unknown identifier cost the same."""
-    from django.contrib.auth import get_user_model
-
+    """Per account for login: the account LoginForm would try, found the same way (usernames
+    case-insensitively here, so changing the case does not open a fresh bucket)."""
     ident = _normalized(request, "username_or_email")
-    users = get_user_model().objects
-    by_username = users.filter(username__iexact=ident).values_list("pk", flat=True).first()
-    by_email = users.filter(email__iexact=ident).values_list("pk", flat=True).first()
-    pk = by_username if by_username is not None else by_email
-    return _account_bucket(pk, ident)
+    account = account_for_identifier(ident, username_lookup="username__iexact")
+    return _account_bucket(account.pk if account else None, ident)
 
 
 def confirm_account(group, request):
