@@ -4,10 +4,10 @@ Only kinds listed in ``RENDERERS`` are ever emailed; everything else is in-app o
 budget is 300/day, and verification and password-reset mail comes first).
 """
 
-from django.utils import timezone
 
 from .models import ClaimStatus
 from .notifications import absolute_url
+from .ui import day_time
 
 
 class Obsolete(Exception):
@@ -26,7 +26,7 @@ def claim_accepted(n):
         f"Hi {claimant.username},\n\n"
         f"Your claim on '{bounty.title}' was accepted by {poster.username}.\n\n"
         f"Agreed reward: ₹{bounty.reward}\n"
-        f"Deadline: {timezone.localtime(bounty.deadline).strftime('%Y-%m-%d %H:%M')}\n\n"
+        f"Deadline: {day_time(bounty.deadline)}\n\n"
         f"Poster contact email: {poster.email}\n"
         + (f"Poster contact handle: {poster.contact_handle}\n" if poster.contact_handle else "")
         + "\nNext steps:\n"

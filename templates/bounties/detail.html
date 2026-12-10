@@ -27,9 +27,9 @@
         <p class="price price-xl">{{ bounty.reward|inr_format }}</p>
         <h1 class="ez detail-title">{{ bounty.title }}</h1>
         <dl class="facts num">
-          <div><dt>Due</dt><dd>{{ bounty.deadline|due_fact }}</dd></div>
+          <div><dt>Due</dt><dd>{{ bounty.deadline|when }}</dd></div>
           <div><dt>Pitches</dt><dd>{{ pitch_count }}</dd></div>
-          <div><dt>Posted</dt><dd>{{ bounty.created_at|ago }}</dd></div>
+          <div><dt>Posted</dt><dd>{{ bounty.created_at|when }}</dd></div>
         </dl>
         <p class="detail-desc">{{ bounty.description }}</p>
         <p class="detail-note"><svg class="i i-sm" aria-hidden="true"><use href="#i-wallet"></use></svg>You pay each other directly, in cash or UPI. {{ bounty.reward|inr_format }} once the work is done.</p>
@@ -41,7 +41,7 @@
           {% include "partials/avatar.html" with who=bounty.poster size="lg" %}
           <div class="poster-text">
             <p class="poster-name">{{ bounty.poster.username }} {% include "partials/verified.html" with verified=poster_is_verified staff=poster_staff_badge %}</p>
-            <p class="poster-meta num">{{ poster_task_count }} task{{ poster_task_count|pluralize }} posted · joined {{ bounty.poster.date_joined|date:"F Y" }}</p>
+            <p class="poster-meta num">{{ poster_task_count }} task{{ poster_task_count|pluralize }} posted · joined {{ bounty.poster.date_joined|when:"month" }}</p>
           </div>
         </div>
         {% if not is_poster %}
@@ -87,7 +87,7 @@
                 {% include "partials/avatar.html" with who=c.claimant size="sm" %}
                 <div class="claim-who">
                   <strong>{{ c.claimant.username }}</strong>
-                  <span class="num quiet">{{ c.created_at|ago }}</span>
+                  <span class="num quiet">{{ c.created_at|when }}</span>
                 </div>
                 {% if c.status == 'ACCEPTED' %}<span class="tag tag-solid">Accepted</span>
                 {% elif c.status == 'PENDING' %}<span class="tag">Pending</span>

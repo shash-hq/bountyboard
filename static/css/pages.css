@@ -160,9 +160,9 @@ a.task-title:hover { text-decoration: underline; color: var(--ink); }
 .detail-card { border-radius: 0 16px 16px 16px; padding: 20px; }
 .price-xl { margin: 0; font-size: 50px; line-height: 1; letter-spacing: -0.02em; }
 .detail-title { margin: 12px 0 0; font-size: 26px; line-height: 1.12; letter-spacing: -0.01em; font-weight: 700; }
-.facts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 18px 0 0; padding: 12px 0; border-top: 1px solid var(--hair-soft); border-bottom: 1px solid var(--hair-soft); }
+.facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 8px; margin: 18px 0 0; padding: 12px 0; border-top: 1px solid var(--hair-soft); border-bottom: 1px solid var(--hair-soft); }
 .facts dt { font-size: 13px; color: var(--quiet); }
-.facts dd { margin: 3px 0 0; font-size: 14px; font-weight: 600; }
+.facts dd { white-space: nowrap; margin: 3px 0 0; font-size: 14px; font-weight: 600; }
 .detail-desc { margin: 14px 0 0; font-size: 15px; line-height: 1.5; color: var(--body); white-space: pre-line; }
 .detail-note, .lock-note { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: var(--quiet); }
 .detail-note .i, .lock-note .i { margin-top: 1px; }

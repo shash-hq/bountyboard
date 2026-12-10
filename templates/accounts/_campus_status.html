@@ -1,16 +1,16 @@
-{# The user's own campus-verification record. Never shows the registration number or card name. #}
+{% load bounty_tags %}{# The user's own campus-verification record. Never shows the registration number or card name. #}
 <section class="me-section" id="campus" aria-labelledby="campus-h">
   <h2 class="ez side-h" id="campus-h">Campus verification</h2>
   <div class="card{% if campus_verification %} card-checked{% endif %}">
   {% if campus_verification %}
-    <p><strong>Verified</strong> {{ campus_verification.get_method_display|lower }} on {{ campus_verification.verified_at|date:"M d, Y" }}.
-      Valid until <strong>{{ campus_expires_at|date:"M d, Y" }}</strong>.</p>
+    <p><strong>Verified</strong> {{ campus_verification.get_method_display|lower }} on {{ campus_verification.verified_at|when:"date" }}.
+      Valid until <strong>{{ campus_expires_at|when:"date" }}</strong>.</p>
     {% if can_renew %}<p><a href="{% url 'accounts:renew' %}">Renew now</a></p>{% endif %}
   {% else %}
     <p>You are <strong>not campus-verified</strong>. You can browse, post one open task and pitch, but you
       can't accept or be accepted (that is when contact details are shared) until you are verified.</p>
     {% if last_verification and last_ended_expired %}
-      <p>Your previous verification expired on {{ last_expired_on|date:"M d, Y" }}.{% if can_renew %} <a href="{% url 'accounts:renew' %}">Renew by email</a>.{% endif %}</p>
+      <p>Your previous verification expired on {{ last_expired_on|when:"date" }}.{% if can_renew %} <a href="{% url 'accounts:renew' %}">Renew by email</a>.{% endif %}</p>
     {% elif last_verification %}
       <p>Your previous verification was revoked.</p>
     {% endif %}

@@ -1,4 +1,4 @@
-{# The user's own in-app notifications (the Inbox). Messages are plain text and auto-escaped. #}
+{% load bounty_tags %}{# The user's own in-app notifications (the Inbox). Messages are plain text and auto-escaped. #}
 <section class="me-section" id="inbox" aria-labelledby="inbox-h">
   <h2 class="ez side-h" id="inbox-h">Inbox{% if unread_notifications %} <span class="num quiet">({{ unread_notifications }} new)</span>{% endif %}</h2>
   {% if notifications %}
@@ -7,7 +7,7 @@
         <li class="{% if not n.read_at %}unread{% endif %}">
           <p>{% if not n.read_at %}<strong>New:</strong> {% endif %}{{ n.message }}
             {% if n.bounty %}<a href="{{ n.bounty.get_absolute_url }}">View task</a>{% endif %}</p>
-          <p class="num quiet">{{ n.created_at|date:"j M, g:i a" }}</p>
+          <p class="num quiet">{{ n.created_at|when }}</p>
         </li>
       {% endfor %}
     </ul>

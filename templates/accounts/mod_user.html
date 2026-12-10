@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load bounty_tags %}
 
 {% block title %}{{ subject.username }} | Moderation{% endblock %}
 
@@ -7,14 +8,14 @@
   <div class="card">
     <h1 class="page-title">{{ subject.username }}</h1>
     {% if identity %}
-      <p>Registration number binding: …{{ identity.reg_no_last4 }} ({{ identity.get_source_display }}, since {{ identity.bound_at|date:"M d, Y" }}).</p>
+      <p>Registration number binding: …{{ identity.reg_no_last4 }} ({{ identity.get_source_display }}, since {{ identity.bound_at|when:"date" }}).</p>
     {% else %}
       <p>No registration number is bound to this account.</p>
     {% endif %}
     <h2>Verification history</h2>
     <ul>
       {% for v in verifications %}
-        <li>{{ v.get_method_display }} on {{ v.verified_at|date:"M d, Y" }}{% if v.revoked_at %}; revoked {{ v.revoked_at|date:"M d, Y" }} ({{ v.get_revoke_reason_display }}){% else %}; active or lapsed{% endif %}</li>
+        <li>{{ v.get_method_display }} on {{ v.verified_at|when:"date" }}{% if v.revoked_at %}; revoked {{ v.revoked_at|when:"date" }} ({{ v.get_revoke_reason_display }}){% else %}; active or lapsed{% endif %}</li>
       {% empty %}
         <li>No verifications.</li>
       {% endfor %}
@@ -81,7 +82,7 @@
   <div class="card">
     <h2>Staff role</h2>
     {% if subject.staff_source %}
-      <p>Staff since {{ subject.staff_since|date:"M d, Y" }} ({{ subject.get_staff_source_display }}).</p>
+      <p>Staff since {{ subject.staff_since|when:"date" }} ({{ subject.get_staff_source_display }}).</p>
       <form method="post" action="{% url 'accounts:mod_revoke_staff' subject.pk %}" novalidate>
         {% csrf_token %}
         {{ staff_form.note.label_tag }} {{ staff_form.note }}
@@ -101,7 +102,7 @@
     <h2>Audit trail</h2>
     <ul>
       {% for e in audit %}
-        <li>{{ e.created_at|date:"M d, H:i" }}: {{ e.get_action_display|default:e.action }} by {{ e.actor.username|default:"(removed)" }}{% if e.reason %} [{{ e.reason }}]{% endif %}{% if e.note %}: {{ e.note }}{% endif %}</li>
+        <li>{{ e.created_at|when:"datetime" }}: {{ e.get_action_display|default:e.action }} by {{ e.actor.username|default:"(removed)" }}{% if e.reason %} [{{ e.reason }}]{% endif %}{% if e.note %}: {{ e.note }}{% endif %}</li>
       {% empty %}
         <li>Nothing recorded.</li>
       {% endfor %}

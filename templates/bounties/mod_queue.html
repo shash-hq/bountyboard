@@ -27,7 +27,7 @@
         </header>
         <p><a class="queue-title" href="{{ r.bounty.get_absolute_url }}">{{ r.bounty.title }}</a></p>
         {% if r.note %}<p class="claim-msg"><strong>Reporter note:</strong> {{ r.note }}</p>{% endif %}
-        <p class="quiet num">Reported by @{{ r.reporter.username }} on {{ r.created_at|date:"j M Y, g:i a" }} · poster @{{ r.bounty.poster.username }}</p>
+        <p class="quiet num">Reported by @{{ r.reporter.username }} on {{ r.created_at|when:"datetime" }} · poster @{{ r.bounty.poster.username }}</p>
         <div class="action-row">
           {% url 'bounties:resolve_report' pk=r.pk as resolve_url %}
           {% include "partials/confirm.html" with label="Resolve & hide task" question="Hide this task from the board and mark the report resolved?" action=resolve_url field_name="action" field_value="hide_and_resolve" yes="Yes, hide it" danger=True %}

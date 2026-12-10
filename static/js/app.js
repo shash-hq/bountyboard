@@ -221,18 +221,19 @@
       var span = hints[category.value];
       hintEl.textContent = span ? category.value + ' tasks like this usually get ' + rupee(span[0]) + '–' + rupee(span[1]) + '.' : '';
     }
+    // The same words as the server's `when` filter (apps/bounties/ui.py), for a deadline ahead of now
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    function clock(d) { var m = d.getMinutes(); return (d.getHours() % 12 || 12) + (m ? ':' + (m < 10 ? '0' : '') + m : '') + (d.getHours() < 12 ? ' am' : ' pm'); }
     function dueLabel(v) {
       if (!v) return 'No deadline';
-      var d = new Date(v), now = new Date(), ms = d - now;
-      if (ms <= 0) return 'Overdue';
-      if (ms <= 3600000) return 'Under an hour';
-      if (ms <= 6 * 3600000) return Math.ceil(ms / 3600000) + ' hours left';
+      var d = new Date(v), now = new Date();
+      if (d <= now) return 'In the past';
       var days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-      var t = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: d.getMinutes() ? '2-digit' : undefined, hour12: true }).replace(' ', ' ').toLowerCase();
-      if (days <= 0) return 'Today, ' + t;
-      if (days === 1) return 'Tomorrow';
-      if (days < 7) return d.toLocaleDateString('en-IN', { weekday: 'short' }) + ', ' + t;
-      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      if (days <= 0) return (d.getHours() >= 17 ? 'Tonight ' : 'Today ') + clock(d);
+      if (days === 1) return 'Tomorrow ' + clock(d);
+      if (days < 7) return weekdays[d.getDay()] + ', ' + clock(d);
+      return d.getDate() + ' ' + months[d.getMonth()] + (d.getFullYear() === now.getFullYear() ? '' : ' ' + d.getFullYear()) + ', ' + clock(d);
     }
     function paint() {
       var tab = $('[data-preview-cat]', root), n = parseInt(reward.value, 10);

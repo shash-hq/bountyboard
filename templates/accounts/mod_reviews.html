@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load bounty_tags %}
 
 {% block title %}Identity reviews | Bounty Board{% endblock %}
 
@@ -11,7 +12,7 @@
   </div>
   {% for r in reviews %}
     <div class="card">
-      <p><strong>{{ r.claimant.username }}</strong> claimed a number ending …{{ r.claimed_last4 }} ({{ r.get_claimant_source_display }}), {{ r.created_at|date:"M d, H:i" }}.</p>
+      <p><strong>{{ r.claimant.username }}</strong> claimed a number ending …{{ r.claimed_last4 }} ({{ r.get_claimant_source_display }}), {{ r.created_at|when:"datetime" }}.</p>
       <p>Currently bound to:
         {% if r.holder %}<a href="{% url 'accounts:mod_user' r.holder.pk %}">{{ r.holder.username }}</a>{% else %}nobody (the binding was released){% endif %}
         &middot; <a href="{% url 'accounts:mod_user' r.claimant.pk %}">open {{ r.claimant.username }}</a>
