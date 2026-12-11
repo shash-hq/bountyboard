@@ -2,6 +2,7 @@
 from io import StringIO
 
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError, transaction
 from django.core.cache import cache
 from django.core.management import call_command
 from django.db import connection
@@ -11,6 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .forms import SignupForm
+from .services import username_available
 from .testing import create_verified_user, freeze_rate_limit_window
 from .usernames import RULE, follows_the_rule
 
@@ -97,3 +99,43 @@ class CountCommandIsReadOnlyTests(TransactionTestCase):
         self.assertEqual(writes, [])
         if connection.vendor == "postgresql":
             self.assertIn("SET TRANSACTION READ ONLY", [q["sql"] for q in queries.captured_queries])
+
+
+class CaseTests(TestCase):
+    def setUp(self):
+        freeze_rate_limit_window(self)
+        cache.clear()
+        self.addCleanup(cache.clear)
+        self.user = create_verified_user("dev_s", "dev@example.org", PW)
+
+    def login(self, identifier):
+        self.client.logout()
+        return self.client.post(reverse("accounts:login"), {"username_or_email": identifier, "password": PW})
+
+    def test_a_username_logs_in_in_any_case(self):
+        for identifier in ("dev_s", "Dev_S", "DEV_S"):
+            r = self.login(identifier)
+            self.assertEqual(r.status_code, 302, identifier)
+            self.assertEqual(int(self.client.session["_auth_user_id"]), self.user.pk, identifier)
+
+    def test_email_still_logs_in_in_any_case(self):
+        self.assertEqual(self.login("DEV@Example.org").status_code, 302)
+
+    def test_a_wrong_password_in_another_case_is_still_refused(self):
+        self.client.logout()
+        r = self.client.post(reverse("accounts:login"), {"username_or_email": "Dev_S", "password": "wrong"})
+        self.assertContains(r, "Invalid username/email or password.")
+
+    def test_signup_treats_names_that_differ_only_by_case_as_taken(self):
+        self.assertFalse(username_available("DEV_S", "someone.else@example.org"))
+        self.assertFalse(username_available("Dev_s", "third@example.org"))
+
+    def test_the_database_refuses_two_accounts_that_differ_only_by_case(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            User.objects.create_user(username="DEV_S", email="other@example.org", password=PW)
+
+    def test_the_inputs_ask_phones_not_to_change_what_is_typed(self):
+        for name in ("accounts:login", "accounts:signup"):
+            html = self.client.get(reverse(name)).content.decode()
+            for attr in ('autocapitalize="none"', 'autocorrect="off"', 'spellcheck="false"'):
+                self.assertIn(attr, html, f"{name} {attr}")
