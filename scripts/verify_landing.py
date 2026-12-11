@@ -238,6 +238,35 @@ def sound_default(browser, base):
         ctx.close()
 
 
+def nothing_runs_unseen(browser, base):
+    """No interval exists while the tab is hidden, and endless animations stop once they are off screen."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script("""window.__live = new Set(); const set = window.setInterval, clear = window.clearInterval;
+      window.setInterval = (...a) => { const id = set(...a); window.__live.add(id); return id; };
+      window.clearInterval = id => { window.__live.delete(id); clear(id); };""")
+    page = ctx.new_page()
+    page.goto(base + "/", wait_until="networkidle")
+    time.sleep(1)
+    check(page.evaluate("() => window.__live.size") > 0, "motion: intervals run while the page is looked at")
+    offscreen = """() => document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity
+        && (() => { const r = a.effect.target.closest('.drawer, .rdr').getBoundingClientRect(); return r.bottom <= 0 || r.top >= innerHeight; })())
+        .map(a => a.effect.target.getAttribute('class'))"""
+    check(page.evaluate(offscreen) == [], "motion: no endless animation runs off screen at the top")
+    page.evaluate("() => window.scrollTo(0, document.body.scrollHeight)")
+    time.sleep(1)
+    check(page.evaluate(offscreen) == [], "motion: no endless animation runs off screen at the bottom")
+    hide = """v => { Object.defineProperty(document, 'visibilityState', {configurable: true, get: () => v});
+        document.dispatchEvent(new Event('visibilitychange')); }"""
+    page.evaluate(hide, "hidden")
+    check(page.evaluate("() => window.__live.size") == 0, "motion: a hidden tab has no interval at all")
+    page.evaluate(hide, "visible")
+    time.sleep(0.5)
+    check(page.evaluate("() => window.__live.size") > 0, "motion: they start again when the tab is back")
+    page.evaluate("() => document.querySelector('[data-motion-toggle]').click()")
+    check(page.evaluate("() => window.__live.size") == 0, "motion: pausing removes every interval")
+    ctx.close()
+
+
 def main():
     if connection.vendor != "postgresql":
         sys.exit("DATABASE_URL must point at PostgreSQL.")
@@ -269,6 +298,7 @@ def main():
             hero_rest_state(browser, base)
             sound_default(browser, base)
             board_fit(browser, base)
+            nothing_runs_unseen(browser, base)
             browser.close()
         server.shutdown()
     finally:

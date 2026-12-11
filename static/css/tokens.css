@@ -7,6 +7,69 @@
 /* Self-hosted fonts (SIL Open Font License 1.1, see static/fonts/README.md): no third-party
    request. Each weight comes as latin and latin-ext; the rupee sign is in latin-ext. The
    unicode-range values are Fontsource's. */
+/* Stand-ins used until the web fonts arrive, scaled to their widths and line boxes so the swap moves
+   little. Measured in Chromium against Georgia and Arial (Apple and Windows) and Noto Serif and Roboto
+   (Android); a phone with none of them uses its own default, unscaled. */
+@font-face {
+  font-family: 'Eczar Fallback';
+  font-weight: 700 800;
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  size-adjust: 95%;
+  ascent-override: 120%;
+  descent-override: 67%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Eczar Fallback Android';
+  font-weight: 700 800;
+  src: local('Noto Serif Bold'), local('NotoSerif-Bold');
+  size-adjust: 95.5%;
+  ascent-override: 119.7%;
+  descent-override: 66.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Fallback Android';
+  font-weight: 400 500;
+  src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 93.3%;
+  ascent-override: 96.5%;
+  descent-override: 21.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Fallback Android';
+  font-weight: 600 700;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 94.9%;
+  ascent-override: 94.9%;
+  descent-override: 21.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Fallback';
+  font-weight: 400 500;
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 93%;
+  ascent-override: 97%;
+  descent-override: 21.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Anek Fallback';
+  font-weight: 600 700;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 92%;
+  ascent-override: 98%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
 @font-face {
   font-family: 'Eczar';
   font-style: normal;
@@ -123,8 +186,8 @@
   --cat-other: #DCDCD8;
 
   /* Type */
-  --font-display: 'Eczar', Georgia, serif;
-  --font-body: 'Anek Latin', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Eczar', 'Eczar Fallback', 'Eczar Fallback Android', Georgia, serif;
+  --font-body: 'Anek Latin', 'Anek Fallback', 'Anek Fallback Android', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   /* Eczar sizes 88 (clamped down on phones), 56, 40, 28. Anek Latin sizes 21, 17, 15, 14. */
   --ez-88: clamp(44px, 6.2vw, 88px);

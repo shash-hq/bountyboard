@@ -7,6 +7,7 @@ from unittest import mock
 
 from django.core.cache import cache
 from django.db import connection
+from django.conf import settings
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
@@ -275,3 +276,25 @@ class SoundDefaultTests(SimpleTestCase):
         css = self.read("static/css/components.css")
         self.assertIn('[data-sound-toggle] .i-off, [data-motion-toggle] .i-off { display: none; }', css)
         self.assertIn('[data-sound-toggle][aria-pressed="false"] .i-off', css)
+
+
+class LandingWeightTests(TestCase):
+    def test_the_landing_page_does_not_load_the_app_screens_stylesheet(self):
+        self.assertNotContains(self.client.get("/"), "css/pages.css")
+        self.assertContains(self.client.get("/about/"), "css/pages.css")
+
+
+class FallbackFontTests(SimpleTestCase):
+    """Stand-in fonts for each platform, each scaled to the web font it holds the place of."""
+
+    def test_every_stand_in_is_declared_and_in_the_stacks(self):
+        css = (settings.BASE_DIR / "static/css/tokens.css").read_text()
+        for family, local in (("Eczar Fallback", "Georgia Bold"), ("Eczar Fallback Android", "Noto Serif Bold"),
+                              ("Anek Fallback", "Arial"), ("Anek Fallback Android", "Roboto")):
+            face = re.search(r"@font-face \{\s*font-family: '" + family + r"';[^}]*\}", css)
+            self.assertIsNotNone(face, family)
+            for override in ("size-adjust", "ascent-override", "descent-override", "line-gap-override"):
+                self.assertIn(override, face[0], family)
+            self.assertIn(f"local('{local}')", face[0], family)
+        self.assertIn("'Eczar', 'Eczar Fallback', 'Eczar Fallback Android', Georgia", css)
+        self.assertIn("'Anek Latin', 'Anek Fallback', 'Anek Fallback Android', system-ui", css)

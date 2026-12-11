@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Performance
+- No timer runs while the page is hidden, a section is off screen or motion is paused.
+- Font fallbacks are metric-matched, and the landing page no longer loads the app screens' stylesheet.
+
 ### Login
 - A login hashes the password once, by username or email (it was twice by email). The button shows “Logging in…” while it waits.
 
