@@ -28,6 +28,7 @@ class SignupForm(forms.Form):
             "autocomplete": "username",
             # A phone would otherwise capitalise the first letter, which the rule refuses
             "autocapitalize": "none",
+            "autocorrect": "off",
             "spellcheck": "false",
             "maxlength": "30",
         }),
@@ -135,6 +136,10 @@ class LoginForm(forms.Form):
             "class": "input-text",
             "placeholder": "Username or email",
             "autocomplete": "username",
+            # A phone would otherwise capitalise the first letter
+            "autocapitalize": "none",
+            "autocorrect": "off",
+            "spellcheck": "false",
         }),
     )
     password = forms.CharField(

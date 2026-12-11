@@ -19,10 +19,10 @@ def _account_bucket(user_pk, unresolved):
 
 
 def login_identifier(group, request):
-    """Per account for login: the account LoginForm would try, found the same way (usernames
-    case-insensitively here, so changing the case does not open a fresh bucket)."""
+    """Per account for login: the account LoginForm would try, found the same way, so changing the
+    case does not open a fresh bucket."""
     ident = _normalized(request, "username_or_email")
-    account = account_for_identifier(ident, username_lookup="username__iexact")
+    account = account_for_identifier(ident)
     return _account_bucket(account.pk if account else None, ident)
 
 
