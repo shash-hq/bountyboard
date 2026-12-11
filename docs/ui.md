@@ -66,7 +66,8 @@ name is set. Moderator pages add `(@username)`.
 - The landing header's pause button stops ambient motion (saved as `bb.motion`).
 - No interval exists while its section is out of view, the tab is hidden or motion is paused
   (`BB.every` clears it, and starts it again). Endless CSS loops are paused off screen.
-- The web fonts have metric-matched fallbacks, so the swap moves almost nothing.
+- The web fonts have metric-matched fallbacks for Apple and Windows (Georgia, Arial) and for Android (Noto Serif,
+  Roboto), so the swap moves almost nothing. A phone with none of them uses its own default.
 - Animate `transform` and `opacity`, apart from the few places the design animates `background-size`
   or `grid-template-rows`.
 
