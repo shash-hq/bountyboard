@@ -67,6 +67,20 @@ def can_moderate(user) -> bool:
     return bool(getattr(user, "is_authenticated", False)) and user.has_perm("bounties.moderate")
 
 
+def moderators():
+    """Every active, email-confirmed account that ``can_moderate`` would accept: superusers, and holders of
+    ``bounties.moderate`` directly or through a group."""
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.models import Permission
+    from django.db.models import Q
+
+    perm = Permission.objects.filter(content_type__app_label="bounties", codename="moderate").first()
+    holders = Q(is_superuser=True)
+    if perm is not None:
+        holders |= Q(user_permissions=perm) | Q(groups__permissions=perm)
+    return get_user_model().objects.filter(holders, is_active=True, email_verified_at__isnull=False).distinct()
+
+
 def can_verify_students(user) -> bool:
     """May ``user`` use the verifier desk?
 

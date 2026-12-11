@@ -47,6 +47,7 @@ class Migration(migrations.Migration):
                     ("REPORT_RECEIVED", "Your report was received"),
                     ("REPORT_REVIEWED", "A moderator looked at your report"),
                     ("ACCOUNT_WARNING", "A warning from a moderator"),
+                    ("CAMPUS_CHECK_REMOVED", "A moderator removed your campus check"),
                 ],
                 max_length=32,
             ),
@@ -121,7 +122,8 @@ class Migration(migrations.Migration):
                 (
                     "reporter",
                     models.ForeignKey(
-                        on_delete=django.db.models.deletion.PROTECT,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
                         related_name="+",
                         to=settings.AUTH_USER_MODEL,
                     ),

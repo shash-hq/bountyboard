@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 import dj_database_url
+from email.utils import parseaddr
+
 import environ
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -208,6 +210,9 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 # Seconds per SMTP socket operation. Without it a stalled server holds the request or the tick open.
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="BountyBoard <notifications@bountyboard.campus>")
+# Where a person is told to write to ask for a decision to be looked at again. A bare address; it
+# defaults to the sending address's, which may be a no-reply one, so set it on a deployment.
+SUPPORT_EMAIL = env("SUPPORT_EMAIL", default=parseaddr(DEFAULT_FROM_EMAIL)[1])
 
 # --- Rate limiting -------------------------------------------------------------------
 # Number of reverse proxies in front of the app that append to X-Forwarded-For (Render's

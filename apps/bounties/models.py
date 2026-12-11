@@ -270,6 +270,7 @@ class NotificationKind(models.TextChoices):
     REPORT_RECEIVED = "REPORT_RECEIVED", "Your report was received"
     REPORT_REVIEWED = "REPORT_REVIEWED", "A moderator looked at your report"
     ACCOUNT_WARNING = "ACCOUNT_WARNING", "A warning from a moderator"
+    CAMPUS_CHECK_REMOVED = "CAMPUS_CHECK_REMOVED", "A moderator removed your campus check"
 
 
 class EmailStatus(models.TextChoices):
@@ -391,7 +392,9 @@ class PartyReport(models.Model):
 
     # PROTECT: deleting the pitch or the task must not silently delete what was said about it.
     claim = models.ForeignKey(Claim, on_delete=models.PROTECT, related_name="party_reports")
-    reporter = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    # Empty once the reporter's account is deleted: the report and its note stay for the retention period,
+    # without a link back to them.
+    reporter = models.ForeignKey(User, null=True, on_delete=models.SET_NULL, related_name="+")
     reported = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
     reason = models.CharField(max_length=16, choices=PartyReportReason.choices)
     note = models.TextField()

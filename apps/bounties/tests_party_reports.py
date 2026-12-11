@@ -2,10 +2,15 @@
 import re
 from datetime import timedelta
 
+import logging
+from unittest import mock
+
+from django.contrib.auth.models import Group
+from django.core import mail
 from django.core.cache import cache
 from django.db import IntegrityError, connection, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
-from django.test import Client, TestCase, TransactionTestCase
+from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -579,3 +584,192 @@ class ClosedAtBackfillTests(TransactionTestCase):
             self.assertEqual(rows[status][0], rows[status][1], status)
         self.assertIsNone(rows["OPEN"][0])
         self.assertIsNone(rows["EXPIRED"][0])
+
+
+class ModeratorEmailTests(Base):
+    """Moderators hear that a report is waiting, and nothing of what it says."""
+
+    def setUp(self):
+        super().setUp()
+        self.accept()
+        self.second = person("mod_in_group")
+        self.second.groups.add(Group.objects.get(name="Moderators"))
+
+    def file_and_collect(self, user=None, reason="NO_SHOW"):
+        mail.outbox.clear()
+        with self.captureOnCommitCallbacks(execute=True):
+            reports.file_report(self.claim.pk, user or self.poster, reason, NOTE)
+        return list(mail.outbox)
+
+    def test_each_moderator_gets_their_own_short_message(self):
+        sent = self.file_and_collect()
+        self.assertEqual(sorted(m.to[0] for m in sent), sorted([self.mod.email, self.second.email]))
+        self.assertTrue(all(len(m.to) == 1 for m in sent))
+        report = PartyReport.objects.get()
+        for m in sent:
+            self.assertEqual(m.subject, "[Bounty Board] new report about a person")
+            self.assertIn(f"Report {report.pk}", m.body)
+            self.assertIn("Category: Didn't show up", m.body)
+            self.assertIn("/bounties/mod/", m.body)
+
+    def test_the_note_the_names_and_the_task_are_never_in_it(self):
+        sent = self.file_and_collect()
+        self.assertTrue(sent)
+        for m in sent:
+            text = m.subject + m.body
+            for secret in ("ZQX", "did not turn up", "Carry the boxes", "Meera", "Nair", "Dev", "Sharma", "rposter", "rworker"):
+                self.assertNotIn(secret, text, secret)
+
+    def test_harassment_is_marked_urgent_and_only_it(self):
+        sent = self.file_and_collect(reason="HARASSMENT")
+        self.assertTrue(sent)
+        self.assertTrue(all(m.subject == "[Bounty Board] Urgent: new report about a person" for m in sent))
+        for reason in ("NOT_PAID", "CONTACT_MISUSE", "OTHER"):
+            PartyReport.objects.all().delete()
+            self.assertNotIn("Urgent", self.file_and_collect(reason=reason)[0].subject)
+
+    def test_a_moderator_who_is_named_in_it_is_not_mailed(self):
+        self.worker.is_superuser = True
+        self.worker.save(update_fields=["is_superuser"])
+        sent = self.file_and_collect(self.poster)
+        self.assertNotIn(self.worker.email, [m.to[0] for m in sent])
+        self.assertIn(self.mod.email, [m.to[0] for m in sent])
+
+    def test_one_who_filed_it_is_not_mailed_either(self):
+        self.poster.is_superuser = True
+        self.poster.save(update_fields=["is_superuser"])
+        self.assertNotIn(self.poster.email, [m.to[0] for m in self.file_and_collect(self.poster)])
+
+    def test_inactive_and_unconfirmed_moderators_are_not_mailed(self):
+        self.second.is_active = False
+        self.second.save(update_fields=["is_active"])
+        self.mod.email_verified_at = None
+        self.mod.save(update_fields=["email_verified_at"])
+        self.assertEqual(self.file_and_collect(), [])
+
+    def test_with_nobody_to_tell_it_is_logged_not_failed(self):
+        self.mod.is_superuser = False
+        self.mod.save(update_fields=["is_superuser"])
+        self.second.groups.clear()
+        with self.assertLogs("apps.bounties.reports", logging.WARNING) as logs:
+            sent = self.file_and_collect()
+        self.assertEqual(sent, [])
+        self.assertIn("no moderator can be told", logs.output[0])
+        self.assertEqual(PartyReport.objects.count(), 1)
+
+    def test_a_mail_failure_does_not_undo_the_report_or_stop_the_others(self):
+        calls = []
+
+        def flaky(subject, body, sender, to, fail_silently=False):
+            calls.append(to[0])
+            if len(calls) == 1:
+                raise OSError("smtp down")
+
+        with mock.patch("apps.bounties.reports.send_mail", flaky), self.assertLogs("apps.bounties.reports", logging.ERROR):
+            with self.captureOnCommitCallbacks(execute=True):
+                reports.file_report(self.claim.pk, self.poster, "OTHER", NOTE)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(PartyReport.objects.count(), 1)
+
+    def test_nothing_is_sent_for_a_report_that_was_refused(self):
+        self.file_and_collect()
+        mail.outbox.clear()
+        with self.captureOnCommitCallbacks(execute=True):
+            with self.assertRaises(InvalidTransition):
+                reports.file_report(self.claim.pk, self.poster, "OTHER", NOTE)  # already reported
+            with self.assertRaises(InvalidTransition):
+                reports.file_report(self.claim.pk, self.worker, "OTHER", "short")
+        self.assertEqual(mail.outbox, [])
+
+
+@override_settings(SUPPORT_EMAIL="help@bountys.example")
+class RevokedPersonIsToldTests(Base):
+    MESSAGE = ("A moderator removed your campus check after reviewing activity on your account. "
+               "To ask for a review, email help@bountys.example.")
+
+    def setUp(self):
+        super().setUp()
+        self.accept()
+        self.report = self.file(self.poster)
+
+    def test_they_get_a_notice_that_names_no_report(self):
+        reports.resolve_report(self.report.pk, self.mod.pk, "REVOKED", "private-ruling")
+        notice = Notification.objects.get(recipient=self.worker, kind=NotificationKind.CAMPUS_CHECK_REMOVED)
+        self.assertEqual(notice.message, self.MESSAGE)
+        self.assertNotRegex(notice.message, "(?i)report|task|pitch|ZQX|private-ruling")
+        self.assertIsNone(notice.bounty)
+        self.assertEqual(notice.email_status, "NONE")
+
+    def test_nobody_else_and_no_other_outcome_sends_it(self):
+        reports.resolve_report(self.report.pk, self.mod.pk, "WARNED")
+        self.assertFalse(Notification.objects.filter(kind=NotificationKind.CAMPUS_CHECK_REMOVED).exists())
+
+    def test_their_me_page_says_the_same_and_how_to_ask(self):
+        reports.resolve_report(self.report.pk, self.mod.pk, "REVOKED")
+        self.client.force_login(self.worker)
+        html = self.client.get(reverse("me")).content.decode()
+        self.assertIn("A moderator removed your campus check after reviewing activity on your account. To ask for a review, email", html)
+        self.assertIn('<a href="mailto:help@bountys.example">help@bountys.example</a>', html)
+        self.assertNotRegex(html[html.index('id="campus"'):], "(?i)report")
+
+    def test_someone_who_was_not_revoked_sees_no_such_line(self):
+        self.client.force_login(self.worker)
+        self.assertNotContains(self.client.get(reverse("me")), "removed your campus check")
+
+    def test_the_other_person_is_not_told_this(self):
+        reports.resolve_report(self.report.pk, self.mod.pk, "REVOKED")
+        self.assertFalse(Notification.objects.filter(recipient=self.poster, kind=NotificationKind.CAMPUS_CHECK_REMOVED).exists())
+
+
+class DeletedReporterTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.accept()
+        services.mark_bounty_done(self.task.pk, self.poster)
+        self.report = self.file(self.worker, "NOT_PAID")
+
+    def test_the_link_is_set_to_null_when_a_user_row_goes(self):
+        from django.db.models import SET_NULL
+
+        field = PartyReport._meta.get_field("reporter")
+        self.assertTrue(field.null)
+        self.assertIs(field.remote_field.on_delete, SET_NULL)
+
+    def test_deleting_the_account_removes_the_link_and_keeps_the_note(self):
+        from apps.accounts import deletion
+
+        deletion.delete_account(self.worker.pk)
+        report = PartyReport.objects.get(pk=self.report.pk)
+        self.assertIsNone(report.reporter)
+        self.assertEqual((report.reported, report.note, report.status), (self.poster, NOTE, "OPEN"))
+
+    def test_a_moderator_can_still_see_and_decide_it(self):
+        from apps.accounts import deletion
+
+        deletion.delete_account(self.worker.pk)
+        self.client.force_login(self.mod)
+        html = self.client.get(reverse("bounties:mod_queue")).content.decode()
+        self.assertIn("an account that has since been deleted", html)
+        self.assertIn("ZQX-note", html)
+        resolved = reports.resolve_report(self.report.pk, self.mod.pk, "WARNED")
+        self.assertEqual(resolved.status, "RESOLVED")
+        self.assertFalse(Notification.objects.filter(kind=NotificationKind.REPORT_REVIEWED).exclude(recipient=self.worker).exists())
+
+    def test_the_invariant_checker_accepts_it(self):
+        from apps.accounts import deletion
+
+        deletion.delete_account(self.worker.pk)
+        self.assertEqual([v for v in invariants.check(history=False) if v.invariant == "I10"], [])
+
+    def test_a_moderator_is_still_kept_away_from_their_own_when_the_reporter_is_gone(self):
+        from apps.accounts import deletion
+
+        deletion.delete_account(self.worker.pk)
+        self.poster.is_superuser = True  # the reported person is a moderator
+        self.poster.save(update_fields=["is_superuser"])
+        self.assertEqual(reports.queue_for(self.poster), [])
+        self.assertEqual([r.pk for r in reports.queue_for(self.mod)], [self.report.pk])
+
+    def test_the_privacy_page_says_so(self):
+        html = self.client.get(reverse("pages:privacy")).content.decode()
+        self.assertIn("deletes their account, the link to them is removed but the report and what they wrote stay for those 12 months", html)

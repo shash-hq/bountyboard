@@ -223,7 +223,8 @@ def _i10(data):
     for pk, claim_id, reporter_id, reported_id in PartyReport.objects.values_list("pk", "claim_id", "reporter_id", "reported_id"):
         claim = data.claims[claim_id]
         parties = {data.bounties[claim.bounty_id].poster_id, claim.claimant_id}
-        if {reporter_id, reported_id} != parties:
+        # The reporter's link is removed when their account is deleted.
+        if reported_id not in parties or (reporter_id is not None and {reporter_id, reported_id} != parties):
             yield Violation("I10", "report not between the two parties", {"report": pk, "claim": claim_id})
         elif claim.status not in (ClaimStatus.ACCEPTED, ClaimStatus.CANCELLED):
             yield Violation("I10", "report over a pitch that was never accepted", {"report": pk, "claim": claim_id})
