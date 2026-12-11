@@ -339,6 +339,7 @@ def me_view(request):
         claim.reportable = reportable.get(claim.bounty_id)
 
     context = {
+        "support_email": settings.SUPPORT_EMAIL,
         "posted_bounties": posted_bounties,
         "submitted_claims": submitted_claims,
         "open_bounties_count": open_bounties_count,

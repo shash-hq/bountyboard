@@ -186,7 +186,8 @@ acceptance. A moderator who is one of the two neither sees nor decides the repor
 - **Mutations:** `mutation: report: only the two parties`, `mutation: report: thirty days after closing`,
   `mutation: report: moderators decide`, `mutation: report: not by a moderator who is part of it`,
   `mutation: report: own ones hidden from the queue`, `mutation: report: decided once`,
-  `mutation: party report rate limit`, `mutation: constraint one_report_per_claim_and_reporter`,
+  `mutation: party report rate limit`, `mutation: report mail: not to the people it names`,
+  `mutation: report mail: harassment is urgent`, `mutation: constraint one_report_per_claim_and_reporter`,
   `mutation: constraint report_not_about_yourself`, `mutation: constraint report_resolved_has_outcome`.
 
 ## How each invariant is checked

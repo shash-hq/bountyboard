@@ -3,10 +3,13 @@
 Nothing here tells the reported person that a report exists: no notice on filing, and a warning or a
 revocation reads the same as one made for any other reason.
 """
+import logging
 from datetime import timedelta
+from functools import partial
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -25,12 +28,20 @@ from .models import (
     PartyReportReason,
     PartyReportStatus,
 )
-from .policies import can_moderate, report_target
+from .notifications import absolute_url
+from .policies import can_moderate, moderators, report_target
 from .services import _lock_bounty, _lock_claim
+
+logger = logging.getLogger(__name__)
 
 NOTE_MIN, NOTE_MAX = 10, 1000
 ALREADY = "You have already reported this."
 WARNING_MESSAGE = "A moderator reviewed recent activity on your account. Please read the guidelines."
+
+
+def campus_check_removed_message():
+    return ("A moderator removed your campus check after reviewing activity on your account. "
+            f"To ask for a review, email {settings.SUPPORT_EMAIL}.")
 
 
 class NotReportable(Exception):
@@ -86,7 +97,33 @@ def file_report(claim_id, user, reason, note, now=None):
             f"Your report on “{bounty.title}” was received. A moderator will review it.",
             f"report-received:{report.pk}", bounty=bounty,
         )
+        # After the commit, so a report that rolled back mails nobody, and a mail failure cannot undo it.
+        transaction.on_commit(partial(email_moderators, report.pk, reason, user.pk, target.pk), robust=True)
     return report
+
+
+def email_moderators(report_id, reason, reporter_id, reported_id):
+    """Tell every moderator that a report is waiting. Only its category, its number and a link: never the
+    note, a name or the task, since mail is stored and forwarded. A moderator who is one of the two is left
+    out, so a person never hears that a report names them."""
+    from django.urls import reverse
+
+    recipients = list(moderators().exclude(pk__in=[reporter_id, reported_id]).values_list("email", flat=True))
+    if not recipients:
+        logger.warning("report %s was filed but no moderator can be told: none is active and confirmed", report_id)
+        return
+    category = PartyReportReason(reason).label
+    subject = "[Bounty Board] " + ("Urgent: " if reason == PartyReportReason.HARASSMENT else "") + "new report about a person"
+    body = (
+        f"A new report about a person is waiting.\n\nReport {report_id}\nCategory: {category}\n\n"
+        f"Open the moderation queue: {absolute_url(reverse('bounties:mod_queue'))}\n\n"
+        "The details are only in the queue.\n\n— Bounty Board Campus Marketplace"
+    )
+    for address in recipients:  # one message each, so nobody sees the others' addresses
+        try:
+            send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [address], fail_silently=False)
+        except Exception:  # noqa: BLE001 - one failing mailbox must not stop the rest
+            logger.exception("report %s: could not email a moderator", report_id)
 
 
 def resolve_report(report_id, moderator_id, outcome, note="", now=None):
@@ -104,7 +141,7 @@ def resolve_report(report_id, moderator_id, outcome, note="", now=None):
         if peek is None:
             raise InvalidTransition("That report does not exist.")
         users = {u.pk: u for u in User.objects.select_for_update(no_key=True)
-                 .filter(pk__in={moderator_id, *peek}).order_by("pk")}
+                 .filter(pk__in={moderator_id, *(i for i in peek if i is not None)}).order_by("pk")}
         moderator = users.get(moderator_id)
         if moderator is None or not can_moderate(moderator):
             raise NotPermitted("You are not allowed to moderate.")
@@ -115,12 +152,15 @@ def resolve_report(report_id, moderator_id, outcome, note="", now=None):
         if report.status != PartyReportStatus.OPEN:
             raise InvalidTransition("This report was already resolved.")
         now = now or timezone.now()  # under the locks, as revocation does
-        reporter, reported = users[report.reporter_id], users[report.reported_id]
+        reporter, reported = users.get(report.reporter_id), users[report.reported_id]  # no reporter once they deleted their account
 
         if outcome == PartyReportOutcome.REVOKED:
             # The note stays on the report; the revocation and its audit row hold only the id.
             # Raises if there is nothing to revoke, and then the report stays open.
             moderation._revoke_locked(moderator, reported, RevokeReason.POLICY_VIOLATION, f"report {report.pk}", now)
+            # They are told what happened and whom to ask, in words that say nothing of a report.
+            inbox.notify(reported, NotificationKind.CAMPUS_CHECK_REMOVED, campus_check_removed_message(),
+                         f"report-revoked:{report.pk}")
         elif outcome == PartyReportOutcome.WARNED:
             inbox.notify(reported, NotificationKind.ACCOUNT_WARNING, WARNING_MESSAGE, f"report-warning:{report.pk}")
 
@@ -133,11 +173,12 @@ def resolve_report(report_id, moderator_id, outcome, note="", now=None):
             note=f"report {report.pk}", created_at=now,
         )
         bounty = report.claim.bounty
-        inbox.notify(
-            reporter, NotificationKind.REPORT_REVIEWED,
-            f"A moderator has looked at your report on “{bounty.title}”.",
-            f"report-reviewed:{report.pk}", bounty=bounty,
-        )
+        if reporter is not None:
+            inbox.notify(
+                reporter, NotificationKind.REPORT_REVIEWED,
+                f"A moderator has looked at your report on “{bounty.title}”.",
+                f"report-reviewed:{report.pk}", bounty=bounty,
+            )
     return report
 
 
@@ -147,7 +188,7 @@ def queue_for(moderator):
     mine = Q(reporter=moderator) | Q(reported=moderator)
     visible = PartyReport.objects.exclude(mine).select_related("claim__bounty", "reporter", "reported")
     queue = list(visible.filter(status=PartyReportStatus.OPEN).order_by("created_at", "id"))
-    people = {r.reporter_id for r in queue} | {r.reported_id for r in queue}
+    people = ({r.reporter_id for r in queue} | {r.reported_id for r in queue}) - {None}
     history = list(visible.filter(Q(reporter__in=people) | Q(reported__in=people)).order_by("-created_at"))
     for report in queue:
         report.sides = [
@@ -157,6 +198,7 @@ def queue_for(moderator):
                 "received": [h for h in history if h.reported_id == user.pk and h.pk != report.pk],
             }
             for user, role in ((report.reporter, "Reported by"), (report.reported, "About"))
+            if user is not None
         ]
     return queue
 

@@ -16,6 +16,7 @@
     {% endif %}
     {% if verification_blocked %}
       <p>You can't verify again yet: a moderator has to allow it.</p>
+      <p>A moderator removed your campus check after reviewing activity on your account. To ask for a review, email <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
     {% endif %}
     {% if presence_code %}
       <p>To verify in person, show your LPU ID card and this code at a verification desk:</p>

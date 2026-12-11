@@ -192,6 +192,10 @@ MUTATIONS = [
      "PartyReport.objects", REPORTS),
     ("report: decided once", "apps/bounties/reports.py", r"if report\.status != PartyReportStatus\.OPEN:", "if False:",
      REPORTS),
+    ("report mail: not to the people it names", "apps/bounties/reports.py",
+     r"\.exclude\(pk__in=\[reporter_id, reported_id\]\)", "", REPORTS),
+    ("report mail: harassment is urgent", "apps/bounties/reports.py",
+     r'\("Urgent: " if reason == PartyReportReason\.HARASSMENT else ""\)', '""', REPORTS),
     ("party report rate limit", VIEWS, after("party_report_view"), "", REPORTS),
     ("I2 check constraint", I2_CONSTRAINT, r"(?s)        migrations\.AddConstraint\(.*?(?=    \]\n)", "", DB),
     # EXPIRED needs no accepted claim (that is what the sweeper writes) and may not keep one.

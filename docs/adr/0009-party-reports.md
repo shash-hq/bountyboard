@@ -33,6 +33,13 @@ action, the ids, the outcome and the time, and none of what was written.
 - Two migrations, both additive: one nullable column and one table; the other records a choice and
   runs no SQL.
 - Nothing stops a person filing a false report except the moderator reading it and the rate limit.
+- Moderators are emailed that a report is waiting: its number and category only, "Urgent:" for
+  harassment, never the note, names or task, and not to a moderator the report names. Mail is not
+  kept in the outbox, so a failure is logged and nothing retries it.
+- A report's note outlives its writer's account for the retention period; only the link to them
+  (`reporter`) is removed.
+- Someone whose campus check a moderator removes is told so in the inbox and on Me, with a support
+  address (`SUPPORT_EMAIL`), without a mention of a report.
 
 ## Evidence
 

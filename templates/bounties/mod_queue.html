@@ -50,6 +50,7 @@
         <p><a class="queue-title" href="{{ r.claim.bounty.get_absolute_url }}">{{ r.claim.bounty.title }}</a></p>
         <p class="claim-msg">{{ r.note }}</p>
         <p class="quiet num">Filed on {{ r.created_at|when:"datetime" }}</p>
+        {% if not r.reporter %}<p class="quiet">Reported by: an account that has since been deleted.</p>{% endif %}
         {% for side in r.sides %}
           <div class="report-side">
             <p><strong>{{ side.role }}:</strong> <a href="{% url 'accounts:mod_user' side.user.pk %}">{{ side.user.staff_name }}</a></p>
