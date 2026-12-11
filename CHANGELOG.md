@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Usernames
-- New usernames are 3 to 30 characters of lowercase letters, numbers and underscores. Existing accounts are unchanged. `count_odd_usernames` reports how many don't match.
+- New usernames are 3 to 30 characters of lowercase letters, numbers and underscores. Existing accounts are unchanged. `count_odd_usernames` reports how many don't match. Logging in ignores the case of a username.
 
 ### Login
 - A login hashes the password once, by username or email (it was twice by email). The button shows “Logging in…” while it waits.
