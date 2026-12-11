@@ -13,11 +13,13 @@ from django.views.decorators.http import require_http_methods, require_POST
 from django_ratelimit.decorators import ratelimit
 
 from apps.accounts import campus
+from apps.accounts.ratelimits import rate
 from config.http import safe_referer
 
-from .forms import BountyForm, ClaimForm, ReportForm
-from .models import Bounty, BountyStatus, Category, Claim, ClaimStatus, Report
+from .forms import BountyForm, ClaimForm, PartyReportForm, ReportForm
+from .models import Bounty, BountyStatus, Category, Claim, ClaimStatus, PartyReport, Report
 from .exceptions import DomainError
+from . import reports
 from .ui import price_hints
 from .policies import (
     can_moderate,
@@ -227,7 +229,18 @@ def bounty_detail_view(request, pk, slug):
     claim_form = ClaimForm() if bounty.can_claim(request.user) else None
     report_form = ReportForm() if request.user.is_authenticated and request.user != bounty.poster else None
 
+    # Report the other person: for the two on an accepted pitch only (policies.report_target).
+    party = None
+    accepted_once = bounty.claims.filter(status__in=[ClaimStatus.ACCEPTED, ClaimStatus.CANCELLED]).select_related("claimant")
+    for claim in accepted_once:
+        claim.bounty = bounty
+    found = reports.reportable_for(request.user, accepted_once)
+    if found:
+        claim, target = found[bounty.pk]
+        party = _party_context(request.user, claim, target)
+
     context = {
+        "party": party,
         "bounty": bounty,
         "claims": claims,
         "pending_count": sum(c.status == ClaimStatus.PENDING for c in claims),
@@ -479,6 +492,7 @@ def mod_queue_view(request):
     )
 
     context = {
+        "party_reports": reports.queue_for(request.user),
         "unresolved_reports": unresolved_reports,
         "hidden_bounties": hidden_bounties,
     }
@@ -523,4 +537,50 @@ def report_resolve_view(request, pk):
     else:
         messages.success(request, "Report marked as resolved.")
 
+    return redirect("bounties:mod_queue")
+
+
+def _party_context(user, claim, target, form=None):
+    return {
+        "claim": claim,
+        "target": target,
+        "report": PartyReport.objects.filter(claim=claim, reporter=user).first(),
+        "form": form or PartyReportForm(),
+    }
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@ratelimit(key="user", rate=rate("party_report_per_user"), method="POST", block=True)
+def party_report_view(request, pk):
+    """Report the other person on a task. 404 for anyone who may not, exactly as for no such pitch."""
+    try:
+        claim, target = reports.reportable(request.user, pk)
+        form = PartyReportForm(request.POST or None)
+        if request.method == "POST" and form.is_valid():
+            try:
+                reports.file_report(claim.pk, request.user, form.cleaned_data["reason"], form.cleaned_data["note"])
+                messages.success(request, "Your report was sent. A moderator will review it.")
+            except DomainError as e:
+                messages.error(request, _error_text(e))
+            return redirect(claim.bounty.get_absolute_url())
+    except reports.NotReportable:
+        raise Http404("Not found.")
+    return render(request, "bounties/party_report.html", {"party": _party_context(request.user, claim, target, form), "bounty": claim.bounty})
+
+
+@require_POST
+@login_required
+def party_report_resolve_view(request, pk):
+    """A moderator's decision on a report about a person."""
+    if not can_moderate(request.user):
+        raise PermissionDenied("You do not have moderator permissions.")
+    outcome = request.POST.get("outcome", "")
+    try:
+        reports.resolve_report(pk, request.user.pk, outcome, request.POST.get("note", ""))
+    except DomainError as e:  # accounts errors (nothing to revoke) share this base
+        messages.error(request, _error_text(e))
+    else:
+        done = {"DISMISSED": "Report dismissed.", "WARNED": "Warning sent.", "REVOKED": "Campus verification revoked."}
+        messages.success(request, done[outcome])
     return redirect("bounties:mod_queue")

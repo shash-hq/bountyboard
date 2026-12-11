@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Report a problem | Bounty Board{% endblock %}
+
+{% block content %}
+<div class="form-center-container">
+  <h1 class="page-title">Report a problem</h1>
+  <p><a class="queue-title" href="{{ bounty.get_absolute_url }}">{{ bounty.title }}</a></p>
+  {% include "partials/report_party.html" with open=True %}
+  <p class="confirm-aside"><a href="{% url 'me' %}">&larr; Back to your page</a></p>
+</div>
+{% endblock %}

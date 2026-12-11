@@ -204,7 +204,7 @@ class CancelViewTests(Base):
     def test_a_refused_cancel_shows_a_message_and_changes_nothing(self):
         self.client.force_login(self.poster)  # claimant still verified
         r = self.client.post(self.url, follow=True)
-        self.assertContains(r, "revoked")
+        self.assertContains(r, "You can cancel only when the other person can no longer take part.")
         self.assert_still_claimed()
 
 

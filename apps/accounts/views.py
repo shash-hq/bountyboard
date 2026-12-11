@@ -3,6 +3,7 @@ from datetime import timedelta
 from urllib.parse import urlsplit
 
 from django.conf import settings
+from django.db.models import Q
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth import get_user_model, login, logout
@@ -19,6 +20,7 @@ from django_ratelimit.core import is_ratelimited
 from django_ratelimit.decorators import ratelimit
 from django_ratelimit.exceptions import Ratelimited
 
+from apps.bounties import reports
 from apps.bounties.models import Bounty, BountyStatus, Claim, ClaimStatus
 from apps.bounties.exceptions import DomainError
 from apps.bounties.policies import can_moderate, can_verify_students, is_campus_verified, open_bounty_cap
@@ -324,7 +326,20 @@ def me_view(request):
     open_bounties_count = count_live_open_bounties(user)
     campus_verified = is_campus_verified(user)
 
+    # "Report a problem with …" on each task whose other person I may report (policies.report_target).
+    posted_bounties, submitted_claims = list(posted_bounties), list(submitted_claims)
+    reportable = reports.reportable_for(
+        user,
+        Claim.objects.filter(Q(claimant=user) | Q(bounty__poster=user), status__in=[ClaimStatus.ACCEPTED, ClaimStatus.CANCELLED])
+        .select_related("bounty__poster", "claimant"),
+    )
+    for bounty in posted_bounties:
+        bounty.reportable = reportable.get(bounty.pk)
+    for claim in submitted_claims:
+        claim.reportable = reportable.get(claim.bounty_id)
+
     context = {
+        "support_email": settings.SUPPORT_EMAIL,
         "posted_bounties": posted_bounties,
         "submitted_claims": submitted_claims,
         "open_bounties_count": open_bounties_count,

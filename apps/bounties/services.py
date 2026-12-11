@@ -334,7 +334,8 @@ def mark_bounty_done(bounty_id: int, user) -> Bounty:
             raise InvalidTransition("Only a task with an accepted pitch can be marked done.")
 
         bounty.status = BountyStatus.DONE
-        bounty.save(update_fields=["status", "updated_at"])
+        bounty.closed_at = timezone.now()
+        bounty.save(update_fields=["status", "closed_at", "updated_at"])
         accepted = bounty.accepted_claim
         if accepted is not None:
             inbox.notify(
@@ -357,7 +358,8 @@ def cancel_bounty(bounty_id: int, user) -> Bounty:
             raise InvalidTransition("Only open tasks can be cancelled.")
 
         bounty.status = BountyStatus.CANCELLED
-        bounty.save(update_fields=["status", "updated_at"])
+        bounty.closed_at = timezone.now()
+        bounty.save(update_fields=["status", "closed_at", "updated_at"])
         # Also reject any pending claims, in the same transaction, under the bounty lock
         pending = list(
             Claim.objects.select_for_update(of=("self",)).select_related("claimant")
@@ -403,8 +405,7 @@ def cancel_after_counterparty_revocation(bounty_id: int, user) -> Bounty:
         actor = locked[user.id]
         if not can_cancel_after_counterparty_revocation(actor, bounty):
             raise NotPermitted(
-                "You can cancel only after the other person's campus verification was revoked "
-                "for an invalid verification or a policy violation."
+                "You can cancel only when the other person can no longer take part."
             )
         other = counterparty_of(actor, bounty)
 
@@ -412,7 +413,8 @@ def cancel_after_counterparty_revocation(bounty_id: int, user) -> Bounty:
         claim.save(update_fields=["status", "updated_at"])
         bounty.status = BountyStatus.CANCELLED
         bounty.accepted_claim = None
-        bounty.save(update_fields=["status", "accepted_claim", "updated_at"])
+        bounty.closed_at = timezone.now()
+        bounty.save(update_fields=["status", "accepted_claim", "closed_at", "updated_at"])
         inbox.notify(
             other, NotificationKind.COUNTERPARTY_CANCELLED,
             f"{actor.card_name} cancelled “{bounty.title}” after your campus verification was revoked.",

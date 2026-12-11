@@ -21,7 +21,7 @@ from django.utils import timezone
 
 from apps.accounts.models import CampusVerification, StudentIdentity
 
-from .models import Bounty, BountyStatus, Claim, ClaimStatus, Notification
+from .models import Bounty, BountyStatus, Claim, ClaimStatus, Notification, PartyReport
 from .policies import can_view_contact
 
 HELD = (BountyStatus.CLAIMED, BountyStatus.DONE)
@@ -29,7 +29,7 @@ HELD = (BountyStatus.CLAIMED, BountyStatus.DONE)
 
 @dataclass(frozen=True)
 class Violation:
-    invariant: str  # "I1" ... "I9"
+    invariant: str  # "I1" ... "I10"
     message: str
     rows: dict = field(default_factory=dict)  # {"bounty": 3, "claim": [4, 5]}
 
@@ -218,9 +218,21 @@ def _i9_acceptances(data):
                 )
 
 
+def _i10(data):
+    """Every report is between the poster and the pitcher of a pitch that was accepted."""
+    for pk, claim_id, reporter_id, reported_id in PartyReport.objects.values_list("pk", "claim_id", "reporter_id", "reported_id"):
+        claim = data.claims[claim_id]
+        parties = {data.bounties[claim.bounty_id].poster_id, claim.claimant_id}
+        # The reporter's link is removed when their account is deleted.
+        if reported_id not in parties or (reporter_id is not None and {reporter_id, reported_id} != parties):
+            yield Violation("I10", "report not between the two parties", {"report": pk, "claim": claim_id})
+        elif claim.status not in (ClaimStatus.ACCEPTED, ClaimStatus.CANCELLED):
+            yield Violation("I10", "report over a pitch that was never accepted", {"report": pk, "claim": claim_id})
+
+
 def _run(history, viewers):
     data = _Data(history)
-    checks = [_i1(data), _i2(data), _i3(data), _i4(data), _i6(data, viewers), _i8(data), _i9_bindings(data)]
+    checks = [_i1(data), _i2(data), _i3(data), _i4(data), _i6(data, viewers), _i8(data), _i9_bindings(data), _i10(data)]
     if history:
         checks += [_i5_i7(data), _i9_acceptances(data)]
     return [violation for check_ in checks for violation in check_]

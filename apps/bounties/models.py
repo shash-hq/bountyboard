@@ -91,6 +91,8 @@ class Bounty(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    # When the task became DONE or CANCELLED; the services set it. The report window counts from it.
+    closed_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["-created_at"]
@@ -265,6 +267,10 @@ class NotificationKind(models.TextChoices):
     RENEWAL_REMINDER = "RENEWAL_REMINDER", "Your campus verification is about to lapse"
     COUNTERPARTY_REVOKED = "COUNTERPARTY_REVOKED", "Counterparty lost campus verification"
     COUNTERPARTY_CANCELLED = "COUNTERPARTY_CANCELLED", "Counterparty cancelled after a verification revocation"
+    REPORT_RECEIVED = "REPORT_RECEIVED", "Your report was received"
+    REPORT_REVIEWED = "REPORT_REVIEWED", "A moderator looked at your report"
+    ACCOUNT_WARNING = "ACCOUNT_WARNING", "A warning from a moderator"
+    CAMPUS_CHECK_REMOVED = "CAMPUS_CHECK_REMOVED", "A moderator removed your campus check"
 
 
 class EmailStatus(models.TextChoices):
@@ -355,3 +361,69 @@ class TickRun(models.Model):
 
     def __str__(self):
         return f"{self.source} at {self.started_at:%Y-%m-%d %H:%M:%S}"
+
+
+class PartyReportReason(models.TextChoices):
+    NO_SHOW = "NO_SHOW", "Didn't show up"
+    NOT_PAID = "NOT_PAID", "Didn't pay"
+    NOT_AS_AGREED = "NOT_AS_AGREED", "Work not done as agreed"
+    HARASSMENT = "HARASSMENT", "Harassment or unsafe behaviour"
+    CONTACT_MISUSE = "CONTACT_MISUSE", "Misused my contact details"
+    OTHER = "OTHER", "Other"
+
+
+class PartyReportStatus(models.TextChoices):
+    OPEN = "OPEN", "Open"
+    RESOLVED = "RESOLVED", "Resolved"
+
+
+class PartyReportOutcome(models.TextChoices):
+    DISMISSED = "DISMISSED", "Dismissed"
+    WARNED = "WARNED", "Warned"
+    REVOKED = "REVOKED", "Verification revoked"
+
+
+class PartyReport(models.Model):
+    """One of the two people on an accepted task reporting the other (docs/adr/0009).
+
+    Who may file one, and when, is ``policies.report_target``; the only writer is ``reports.py``.
+    Nothing here is ever shown to ``reported``.
+    """
+
+    # PROTECT: deleting the pitch or the task must not silently delete what was said about it.
+    claim = models.ForeignKey(Claim, on_delete=models.PROTECT, related_name="party_reports")
+    # Empty once the reporter's account is deleted: the report and its note stay for the retention period,
+    # without a link back to them.
+    reporter = models.ForeignKey(User, null=True, on_delete=models.SET_NULL, related_name="+")
+    reported = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    reason = models.CharField(max_length=16, choices=PartyReportReason.choices)
+    note = models.TextField()
+    status = models.CharField(max_length=8, choices=PartyReportStatus.choices, default=PartyReportStatus.OPEN)
+    outcome = models.CharField(max_length=10, choices=PartyReportOutcome.choices, blank=True, default="")
+    resolution_note = models.TextField(blank=True, default="")
+    resolved_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(default=timezone.now)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["status", "created_at"], name="partyreport_queue"),
+            models.Index(fields=["reported", "created_at"], name="partyreport_reported"),
+            models.Index(fields=["reporter", "created_at"], name="partyreport_reporter"),
+        ]
+        constraints = [
+            models.UniqueConstraint(fields=["claim", "reporter"], name="one_report_per_claim_and_reporter"),
+            models.CheckConstraint(condition=~models.Q(reporter=models.F("reported")), name="report_not_about_yourself"),
+            # resolved_by is left out: it is SET_NULL if the moderator's account ever goes.
+            models.CheckConstraint(
+                condition=(
+                    models.Q(status="OPEN", outcome="", resolved_at__isnull=True)
+                    | (models.Q(status="RESOLVED", resolved_at__isnull=False) & ~models.Q(outcome=""))
+                ),
+                name="report_resolved_has_outcome",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Report {self.pk} ({self.status})"

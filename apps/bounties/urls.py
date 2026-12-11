@@ -14,6 +14,7 @@ urlpatterns = [
     path("<int:pk>/toggle-hide/", views.bounty_toggle_hide_view, name="toggle_hide"),
     path("reports/<int:pk>/resolve/", views.report_resolve_view, name="resolve_report"),
     path("mod/", views.mod_queue_view, name="mod_queue"),
+    path("mod/people/<int:pk>/", views.party_report_resolve_view, name="resolve_party_report"),
     # Slug pattern at the end so specific sub-paths match first
     path("<int:pk>/<slug:slug>/", views.bounty_detail_view, name="detail"),
 ]
