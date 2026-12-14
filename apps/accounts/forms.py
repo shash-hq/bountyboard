@@ -11,6 +11,7 @@ from django.core.exceptions import ValidationError
 from .identifiers import account_for_identifier
 from .models import RevokeReason
 from .services import username_available
+from .usernames import RULE as USERNAME_RULE, follows_the_rule
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -21,13 +22,17 @@ _LINK = re.compile(r"www\.|\.(com|in|org|net|edu|ac|co|me|io|ly|gg|app|dev|xyz|i
 
 class SignupForm(forms.Form):
     username = forms.CharField(
-        max_length=150,
         widget=forms.TextInput(attrs={
             "class": "input-text",
             "placeholder": "e.g. arjun_ece",
             "autocomplete": "username",
+            # A phone would otherwise capitalise the first letter, which the rule refuses
+            "autocapitalize": "none",
+            "autocorrect": "off",
+            "spellcheck": "false",
+            "maxlength": "30",
         }),
-        help_text="Letters, numbers and underscores only (max 150 chars).",
+        help_text=USERNAME_RULE,
     )
     email = forms.EmailField(
         widget=forms.EmailInput(attrs={
@@ -54,7 +59,11 @@ class SignupForm(forms.Form):
     )
 
     def clean_username(self):
-        return self.cleaned_data["username"].strip()
+        username = self.cleaned_data["username"].strip()
+        # Refused, not silently changed: people should know the name they will log in with.
+        if not follows_the_rule(username):
+            raise ValidationError(f"Use {USERNAME_RULE}")
+        return username
 
     def clean_email(self):
         # No uniqueness check here on purpose: telling a stranger "this address already has an
@@ -127,6 +136,10 @@ class LoginForm(forms.Form):
             "class": "input-text",
             "placeholder": "Username or email",
             "autocomplete": "username",
+            # A phone would otherwise capitalise the first letter
+            "autocapitalize": "none",
+            "autocorrect": "off",
+            "spellcheck": "false",
         }),
     )
     password = forms.CharField(

@@ -141,13 +141,13 @@ class EmailBudgetTests(SignupBase):
 
     @limits(verify_resend_per_email="2/h")
     def test_signup_and_resend_share_one_per_address_budget(self):
-        self.signup("target@example.org", "t1", PW1)
+        self.signup("target@example.org", "user_t1", PW1)
         mail.outbox.clear()
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(reverse("accounts:resend_verification"), {"email": "target@example.org"})
         sent = len(mail.outbox)
         mail.outbox.clear()
-        response = self.signup("target@example.org", "t2", PW2)
+        response = self.signup("target@example.org", "user_t2", PW2)
         self.assertEqual(response.status_code, 429)
         self.assertEqual(mail.outbox, [])
         self.assertEqual(sent, 1)  # the resend's mail; the refused signup sent nothing
@@ -157,7 +157,7 @@ class EmailBudgetTests(SignupBase):
         create_verified_user("owner", "owner@example.org", PW1)
         codes = []
         for i in range(4):
-            codes.append(self.signup("owner@example.org", f"x{i}", PW2).status_code)
+            codes.append(self.signup("owner@example.org", f"user_x{i}", PW2).status_code)
         self.assertEqual(codes, [302, 302, 429, 429])
 
     @limits(verify_resend_per_email="2/h", signup_per_ip="1000/h")
@@ -170,7 +170,7 @@ class EmailBudgetTests(SignupBase):
         for i, addr in enumerate(["owner@example.org", "OWNER@example.org", " Owner@Example.org ", "owner@example.org"]):
             with self.captureOnCommitCallbacks(execute=True):
                 codes.append(self.client.post(reverse("accounts:signup"), {
-                    "username": f"x{i}", "email": addr, "password": PW2, "password_confirm": PW2,
+                    "username": f"user_x{i}", "email": addr, "password": PW2, "password_confirm": PW2,
                 }, REMOTE_ADDR=f"10.7.0.{i + 1}").status_code)
         self.assertEqual(codes, [302, 302, 429, 429])
         self.assertEqual(len(mail.outbox), 2)
