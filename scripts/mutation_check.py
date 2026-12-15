@@ -34,6 +34,7 @@ LIMITS = ["apps.bounties.tests_ratelimits"]
 DB = ["apps.bounties.tests_db_constraints"]
 ADMIN = ["apps.bounties.tests_admin_readonly"]
 POLICY = ["apps.bounties.tests_contact_policy"]
+REPORTS = ["apps.bounties.tests_party_reports"]
 MOVES = ["apps.bounties.tests_race_anomalies", "apps.bounties.tests", "apps.bounties.tests_expire_sweep",
          "apps.bounties.tests_outbox_transitions", "apps.bounties.tests_transition_guards"]
 OUTBOX = ["apps.bounties.tests_outbox_transitions", "apps.bounties.tests_expire_sweep",
@@ -176,6 +177,26 @@ MUTATIONS = [
      r"(?<=even the right password is refused\.\n        )if _login_failure_limit\(request, increment=False\):", "if False:",
      ["apps.accounts.tests_ratelimits"]),
     ("signup rate limit", "apps/accounts/views.py", after("signup_view"), "", ["apps.accounts.tests_ratelimits"]),
+    # I10: only the two people on an accepted pitch report each other, within the window.
+    ("report: only the two parties", "apps/bounties/policies.py",
+     r"if user\.id not in \(bounty\.poster_id, claim\.claimant_id\) or bounty\.poster_id == claim\.claimant_id:",
+     "if False:", REPORTS),
+    ("report: thirty days after closing", "apps/bounties/policies.py",
+     r"allowed = \(now or timezone\.now\(\)\) - closed <= timedelta\(days=settings\.REPORT_WINDOW_DAYS\)",
+     "allowed = True", REPORTS),
+    ("report: moderators decide", "apps/bounties/reports.py",
+     r"if moderator is None or not can_moderate\(moderator\):", "if moderator is None:", REPORTS),
+    ("report: not by a moderator who is part of it", "apps/bounties/reports.py", r"if moderator_id in peek:", "if False:",
+     REPORTS),
+    ("report: own ones hidden from the queue", "apps/bounties/reports.py", r"PartyReport\.objects\.exclude\(mine\)",
+     "PartyReport.objects", REPORTS),
+    ("report: decided once", "apps/bounties/reports.py", r"if report\.status != PartyReportStatus\.OPEN:", "if False:",
+     REPORTS),
+    ("report mail: not to the people it names", "apps/bounties/reports.py",
+     r"\.exclude\(pk__in=\[reporter_id, reported_id\]\)", "", REPORTS),
+    ("report mail: harassment is urgent", "apps/bounties/reports.py",
+     r'\("Urgent: " if reason == PartyReportReason\.HARASSMENT else ""\)', '""', REPORTS),
+    ("party report rate limit", VIEWS, after("party_report_view"), "", REPORTS),
     ("I2 check constraint", I2_CONSTRAINT, r"(?s)        migrations\.AddConstraint\(.*?(?=    \]\n)", "", DB),
     # EXPIRED needs no accepted claim (that is what the sweeper writes) and may not keep one.
     ("EXPIRED in the I2 no-claim group", I2_CONSTRAINT, r'"CANCELLED", "EXPIRED"\]', '"CANCELLED"]',
@@ -225,6 +246,10 @@ CONSTRAINT_DROPS = [
     *(
         (name, "bounties", DROP_BY_NAME.format(name), ["apps.bounties.tests_outbox"])
         for name in ("notification_pending_iff_next_attempt", "notification_sent_has_delivered_at")
+    ),
+    *(
+        (name, "bounties", DROP_BY_NAME.format(name), REPORTS)
+        for name in ("one_report_per_claim_and_reporter", "report_not_about_yourself", "report_resolved_has_outcome")
     ),
     ("unique reg_no_hmac", "accounts", DROP_UNIQUE_COLUMN.format("accounts_studentidentity", "reg_no_hmac"),
      ["apps.accounts.tests_campus_email"]),

@@ -28,7 +28,7 @@ settings.MIDDLEWARE = [m for m in settings.MIDDLEWARE if not m.startswith("debug
 settings.INSTALLED_APPS = [a for a in settings.INSTALLED_APPS if a != "debug_toolbar"]
 
 from django.core.wsgi import get_wsgi_application  # noqa: E402
-from django.db import connection  # noqa: E402
+from django.db import connection, connections  # noqa: E402
 from django.test import Client  # noqa: E402
 from django.test.utils import setup_databases, setup_test_environment, teardown_databases, teardown_test_environment  # noqa: E402
 from django.utils import timezone  # noqa: E402
@@ -233,6 +233,39 @@ def login_pending(browser, base):
     ctx.close()
 
 
+def reports_without_js(browser, base, claimant_cookie, poster_cookie, claim):
+    """Both people file a report and a moderator decides one, as plain forms with scripts off."""
+    def visit(cookie, path):
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, java_script_enabled=False)
+        ctx.add_cookies([cookie])
+        page = ctx.new_page()
+        page.goto(base + path, wait_until="networkidle")
+        return ctx, page
+
+    for who, cookie in (("pitcher", claimant_cookie), ("poster", poster_cookie)):
+        ctx, page = visit(cookie, claim.bounty.get_absolute_url())
+        page.click("#report-person summary")
+        page.select_option("#id_reason", "NO_SHOW")
+        page.fill("#id_note", "Nobody came to the library at the agreed time.")
+        with page.expect_navigation():
+            page.click("#report-person button[type=submit]")
+        check("A moderator will review it." in page.inner_text("#report-person"), f"report (no JS): the {who} sends one from the task page")
+        ctx.close()
+    check(claim.party_reports.count() == 2, "report (no JS): both are stored")
+
+
+def moderate_without_js(browser, base, cookie, claim):
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, java_script_enabled=False)
+    ctx.add_cookies([cookie])
+    page = ctx.new_page()
+    page.goto(base + "/bounties/mod/", wait_until="networkidle")
+    page.locator("section[aria-labelledby=people-h] details.confirm summary").first.click()
+    with page.expect_navigation():
+        page.locator("section[aria-labelledby=people-h] details[open] button[value=DISMISSED]").click()
+    check(claim.party_reports.filter(outcome="DISMISSED").count() == 1, "report (no JS): a moderator dismisses one from the queue")
+    ctx.close()
+
+
 def no_sideways_scroll(browser, base, cookie, paths):
     bad = []
     for w in (360, 390, 768, 900, 1280):
@@ -265,6 +298,23 @@ def main():
         c = Client()
         c.force_login(user)
         cookie = {"name": settings.SESSION_COOKIE_NAME, "value": c.cookies[settings.SESSION_COOKIE_NAME].value, "url": "http://127.0.0.1"}
+        from apps.bounties import services
+
+        held = Bounty(poster=user, title="A task with a picked pitch", description="Twenty characters of text here.",
+                      category="Errands", reward=150, deadline=timezone.now() + timedelta(days=2))
+        held.save()
+        claim = services.create_claim(held.pk, other, "I can do this one this week.")
+        services.accept_claim(claim.pk, user)
+        claim.refresh_from_db()
+        boss = create_verified_user("verify_mod", "verify.mod@example.org", "pw-for-tests-123", campus=True)
+        boss.is_superuser = True
+        boss.save()
+
+        def cookie_of(who):
+            client = Client()
+            client.force_login(who)
+            return {"name": settings.SESSION_COOKIE_NAME, "value": client.cookies[settings.SESSION_COOKIE_NAME].value}
+
         server = make_server("127.0.0.1", 0, get_wsgi_application())
         threading.Thread(target=server.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{server.server_port}"
@@ -280,7 +330,12 @@ def main():
             sticky_pitch_bar(browser, base, cookie, t.get_absolute_url())
             tab_bar_covers_nothing(browser, base, cookie, ["/board/", "/me/"])
             login_pending(browser, base)
-            no_sideways_scroll(browser, base, cookie, ["/board/", t.get_absolute_url(), "/bounties/new/", "/me/"])
+            reports_without_js(browser, base, {**cookie_of(other), "url": base}, cookie, claim)
+            moderate_without_js(browser, base, {**cookie_of(boss), "url": base}, claim)
+            no_sideways_scroll(browser, base, cookie, ["/board/", t.get_absolute_url(), "/bounties/new/", "/me/", held.get_absolute_url(), f"/claims/{claim.pk}/report/"])
+            # ORM reads made inside Playwright's event loop have their own connection; close it here,
+            # or the throwaway database cannot be dropped.
+            connections.close_all()
             browser.close()
         server.shutdown()
     finally:

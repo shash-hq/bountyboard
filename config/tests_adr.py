@@ -11,8 +11,8 @@ RECORDS = sorted((ROOT / "docs" / "adr").glob("[0-9]*.md"))
 
 
 class DecisionRecordTests(SimpleTestCase):
-    def test_there_are_eight_numbered_records_of_the_nygard_shape(self):
-        self.assertEqual([int(p.name[:4]) for p in RECORDS], list(range(1, 9)))
+    def test_there_are_nine_numbered_records_of_the_nygard_shape(self):
+        self.assertEqual([int(p.name[:4]) for p in RECORDS], list(range(1, 10)))
         for path in RECORDS:
             text = path.read_text()
             with self.subTest(record=path.name):

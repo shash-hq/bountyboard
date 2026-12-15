@@ -50,6 +50,8 @@ services:
       # Port 2525: Render's free tier blocks 25, 465 and 587. Without this, emails are only printed to the logs.
       - key: EMAIL_URL
         sync: false
+      - key: SUPPORT_EMAIL # where people are told to write to ask for a decision to be reviewed, e.g. support@bountys.in
+        sync: false
       - key: DEFAULT_FROM_EMAIL # e.g. Bounty Board <no-reply@bountys.in>; the domain must be authenticated in Brevo
         sync: false
       # Read off the live instance on 5 Dec 2026 (launch runbook step 5): remote_addr=127.0.0.1 and

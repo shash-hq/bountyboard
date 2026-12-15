@@ -374,6 +374,8 @@ body:not(.has-tabbar) { padding-bottom: var(--safe-bottom); }
 .plain-head p { margin: 0; font-size: 15px; }
 .plain-section { margin-top: 32px; }
 .queue-item { margin-bottom: 16px; }
+.report-side { margin-top: 10px; font-size: 15px; }
+.report-history { margin: 4px 0 0; padding-left: 18px; color: var(--quiet); font-size: 14px; }
 .queue-title { font-size: 19px; font-weight: 600; color: var(--ink); text-decoration: none; }
 .queue-title:hover { text-decoration: underline; }
 

@@ -8,7 +8,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 from apps.accounts import campus
 from apps.accounts.models import CampusVerification
-from apps.bounties.models import Bounty, BountyStatus, Category, Claim, ClaimStatus
+from apps.bounties.models import Bounty, BountyStatus, Category, Claim, ClaimStatus, PartyReport
 from apps.bounties.services import accept_claim, mark_bounty_done
 
 User = get_user_model()
@@ -100,6 +100,7 @@ class Command(BaseCommand):
 
         # Replace only what this command created before: bounties posted by the seed users.
         self.stdout.write(self.style.NOTICE("Clearing previous demo bounties (seed users' only)..."))
+        PartyReport.objects.filter(claim__bounty__poster__in=users.values()).delete()  # PROTECT
         Bounty.objects.filter(poster__in=users.values()).delete()
 
         self.stdout.write(self.style.SUCCESS(f"Verified {len(users) - 1} student users."))

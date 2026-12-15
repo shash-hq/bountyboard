@@ -84,6 +84,10 @@ def delete_account(user_id, now=None) -> None:
 
 
 def _anonymize(user, now) -> None:
+    # Reports they filed keep their text for the retention period, without the link back to them.
+    from apps.bounties.models import PartyReport
+
+    PartyReport.objects.filter(reporter=user).update(reporter=None)
     # Close the verification first: the IN_PERSON check only lets a CLOSED row lose its card name.
     active = CampusVerification.objects.filter(user=user, revoked_at__isnull=True)
     verification = active.first()

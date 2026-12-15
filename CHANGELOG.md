@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Usernames
 - New usernames are 3 to 30 characters of lowercase letters, numbers and underscores. Existing accounts are unchanged. `count_odd_usernames` reports how many don't match. Logging in ignores the case of a username.
 
+### Reports
+- The two people on an accepted task can report each other, for up to 30 days after it closes. The person reported is not told. Moderators dismiss, warn or revoke campus verification; a moderator who is part of a report does not see it.
+- The notice sent to the other party when someone's verification is revoked no longer says why.
+- Resolved reports are deleted after 12 months.
+- Moderators get an email with a report's number and category when one is filed (never its text). A person whose campus check is removed is told in the inbox and on Me, with `SUPPORT_EMAIL` to write to. A deleted account's link to its reports is removed.
+
 ### Login
 - A login hashes the password once, by username or email (it was twice by email). The button shows “Logging in…” while it waits.
 
