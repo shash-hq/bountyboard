@@ -53,3 +53,10 @@ about the experiments differs from the laptop run.
 - 2026-11-29, review fixes with no effect on any scenario: the run now aborts if an actor does not
   finish (before, the next cell could have started beside it), and a cell with no prediction is marked
   like any other difference.
+
+## Commit IDs
+
+In December 2026 the messages of earlier commits in this repository were edited, so every commit after
+`5d2f3ea` has a new ID. Their files, authors, dates and order did not change, and no measurement was
+touched. The IDs recorded here and in `../EVIDENCE.md` were updated to match. GitHub pages from before
+the edit show the original IDs: the run linked above names `33bfdc3`, which is now `68f1b24`.

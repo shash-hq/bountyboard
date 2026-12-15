@@ -1,9 +1,9 @@
 {
   "generated_at": "2026-12-05T16:55:06+00:00",
-  "git_sha": "9540d48b156640b76ffec80a753266fe12a35ad2",
+  "git_sha": "c80cf17fd636803e7f7b59ecf32459846d01c1e6",
   "git_dirty": false,
   "deployed_commits": [
-    "9540d48b156640b76ffec80a753266fe12a35ad2"
+    "c80cf17fd636803e7f7b59ecf32459846d01c1e6"
   ],
   "window_days": 3,
   "all_sources": {

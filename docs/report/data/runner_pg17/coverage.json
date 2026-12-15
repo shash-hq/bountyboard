@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-11-30T17:29:06+00:00",
-  "git_sha": "33bfdc320333e1a76bd772f32b92aa81115800b3",
+  "git_sha": "68f1b24d2417fcb74819f9aaaf255a2a5dc49cdc",
   "git_dirty": false,
   "scope": "Branch coverage of apps/ and config/, without tests and their helpers, migrations, the settings modules and the WSGI/ASGI entry points (.coveragerc). Per-file figures are lines and branches together.",
   "line_percent": 95.2,

@@ -8,67 +8,67 @@ the data was produced at. "Part C step N" is step N of [the launch runbook](../o
 
 | claim | data file: key | command | backed by | commit | status |
 |---|---|---|---|---|---|
-| I1: a bounty never has two accepted claims | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_races`<br>`apps.bounties.tests_db_constraints`<br>`mutation: bounty row lock`<br>`mutation: I1 unique index` | 7d494df | ready |
-| I2: a bounty's status and its accepted claim always agree | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_db_constraints`<br>`mutation: I2 check constraint`<br>`mutation: I2 accepted-claim triggers` | 7d494df | ready |
-| I3: no claim stays pending on a bounty that is not open | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_races`<br>`mutation: bounty row lock` | 7d494df | ready |
-| I4: the open-bounty cap holds under concurrent creates | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_races.CreateBountyCapRaceTests`<br>`mutation: poster lock in create_bounty`<br>`mutation: poster lock in update_bounty_details` | 7d494df | ready |
-| I5: state moves only along the transition tables, admin included | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_admin_readonly`<br>`apps.bounties.tests_transition_guards`<br>`mutation: bounty status read-only in admin`<br>`mutation: accept: claim must be PENDING`<br>`mutation: cancel: bounty must be OPEN` | 7d494df | ready |
-| I6: contact is visible only to the two accepted parties | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_contact_policy`<br>`mutation: no contact before acceptance`<br>`mutation: contact only between the two parties` | 7d494df | ready |
-| I7: each move writes its notification in the same transaction | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_outbox_transitions`<br>`apps.bounties.tests_inbox`<br>`mutation: outbox row refused outside a transaction`<br>`mutation: transition and its row in one transaction` | 7d494df | ready |
-| I8: no self-claim, one claim per person, double submit is harmless | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_db_claim_unique`<br>`mutation: constraint unique_bounty_claimant` | 7d494df | ready |
-| I9: contact is exchanged only between campus-verified users; duplicates of a registration number are flagged | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_accept_gating`<br>`apps.accounts.tests_campus_email`<br>`mutation: user locks in accept_claim`<br>`mutation: constraint unique reg_no_hmac` | 7d494df | ready |
-| The same checker runs on a restored copy of the production database | `ops/restore_drill.json: invariants_hold` | `scripts/restore_drill.sh` | `apps.bounties.tests_invariants` | b67393e | ready |
+| I1: a bounty never has two accepted claims | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_races`<br>`apps.bounties.tests_db_constraints`<br>`mutation: bounty row lock`<br>`mutation: I1 unique index` | cbcaaec | ready |
+| I2: a bounty's status and its accepted claim always agree | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_db_constraints`<br>`mutation: I2 check constraint`<br>`mutation: I2 accepted-claim triggers` | cbcaaec | ready |
+| I3: no claim stays pending on a bounty that is not open | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_races`<br>`mutation: bounty row lock` | cbcaaec | ready |
+| I4: the open-bounty cap holds under concurrent creates | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_races.CreateBountyCapRaceTests`<br>`mutation: poster lock in create_bounty`<br>`mutation: poster lock in update_bounty_details` | cbcaaec | ready |
+| I5: state moves only along the transition tables, admin included | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_admin_readonly`<br>`apps.bounties.tests_transition_guards`<br>`mutation: bounty status read-only in admin`<br>`mutation: accept: claim must be PENDING`<br>`mutation: cancel: bounty must be OPEN` | cbcaaec | ready |
+| I6: contact is visible only to the two accepted parties | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_contact_policy`<br>`mutation: no contact before acceptance`<br>`mutation: contact only between the two parties` | cbcaaec | ready |
+| I7: each move writes its notification in the same transaction | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_outbox_transitions`<br>`apps.bounties.tests_inbox`<br>`mutation: outbox row refused outside a transaction`<br>`mutation: transition and its row in one transaction` | cbcaaec | ready |
+| I8: no self-claim, one claim per person, double submit is harmless | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_db_claim_unique`<br>`mutation: constraint unique_bounty_claimant` | cbcaaec | ready |
+| I9: contact is exchanged only between campus-verified users; duplicates of a registration number are flagged | `mutation.json: results`<br>`stateful.json: invariant_checks` | `make mutation` | `apps.bounties.tests_accept_gating`<br>`apps.accounts.tests_campus_email`<br>`mutation: user locks in accept_claim`<br>`mutation: constraint unique reg_no_hmac` | cbcaaec | ready |
+| The same checker runs on a restored copy of the production database | `ops/restore_drill.json: invariants_hold` | `scripts/restore_drill.sh` | `apps.bounties.tests_invariants` | b7a9bcc | ready |
 
 ## 2. Anomalies found by the audit
 
 | claim | data file: key | command | backed by | commit | status |
 |---|---|---|---|---|---|
-| Every scripted reproduction shows its bug on the audited commit | `repro_before.json: reproductions` | `make repro-before` | `config.tests_audit_doc` | 7d494df | ready |
-| Withdraw vs accept was a lost update | `repro_before.json: reproductions`<br>`anomaly_matrix.json: configs.rc_nolocks.cells` | `make repro-before && make anomaly-matrix` | `apps.bounties.tests_races.TransitionRaceTests`<br>`mutation: bounty row lock` | 7d494df | ready |
-| Cancel vs accept was a lost update | `repro_before.json: reproductions`<br>`anomaly_matrix.json: configs.rr_nolocks.cells` | `make repro-before && make anomaly-matrix` | `apps.bounties.tests_races.TransitionRaceTests`<br>`mutation: bounty row lock` | 7d494df | ready |
-| Claim vs accept was a write skew | `repro_before.json: reproductions`<br>`anomaly_matrix.json: configs.rr_nolocks.cells` | `make repro-before && make anomaly-matrix` | `apps.bounties.tests_races.TransitionRaceTests`<br>`mutation: bounty row lock` | 7d494df | ready |
-| Two creates at the cap were a write skew | `repro_before.json: reproductions`<br>`anomaly_matrix.json: configs.rr_nolocks.cells` | `make repro-before && make anomaly-matrix` | `apps.bounties.tests_races.CreateBountyCapRaceTests`<br>`mutation: poster lock in create_bounty` | 7d494df | ready |
-| A double submit surfaced as a server error | `repro_before.json: reproductions` | `make repro-before` | `apps.bounties.tests_db_claim_unique`<br>`mutation: constraint unique_bounty_claimant` | 7d494df | ready |
-| Two old tests passed with their protection deleted, and today's mutations of it are caught | `repro_before.json: tests_that_could_not_fail`<br>`repro_before.json: same_mutations_on_current_tree` | `make repro-before` | `apps.bounties.tests_ratelimits`<br>`mutation: bounty row lock` | 7d494df | ready |
-| The old coverage badge counted tests and migrations | `repro_before.json: coverage_counting_tests_and_migrations`<br>`repro_before.json: coverage_app_code_only` | `make repro-before` | `config.tests_postgres_guards` | 7d494df | ready |
+| Every scripted reproduction shows its bug on the audited commit | `repro_before.json: reproductions` | `make repro-before` | `config.tests_audit_doc` | cbcaaec | ready |
+| Withdraw vs accept was a lost update | `repro_before.json: reproductions`<br>`anomaly_matrix.json: configs.rc_nolocks.cells` | `make repro-before && make anomaly-matrix` | `apps.bounties.tests_races.TransitionRaceTests`<br>`mutation: bounty row lock` | cbcaaec | ready |
+| Cancel vs accept was a lost update | `repro_before.json: reproductions`<br>`anomaly_matrix.json: configs.rr_nolocks.cells` | `make repro-before && make anomaly-matrix` | `apps.bounties.tests_races.TransitionRaceTests`<br>`mutation: bounty row lock` | cbcaaec | ready |
+| Claim vs accept was a write skew | `repro_before.json: reproductions`<br>`anomaly_matrix.json: configs.rr_nolocks.cells` | `make repro-before && make anomaly-matrix` | `apps.bounties.tests_races.TransitionRaceTests`<br>`mutation: bounty row lock` | cbcaaec | ready |
+| Two creates at the cap were a write skew | `repro_before.json: reproductions`<br>`anomaly_matrix.json: configs.rr_nolocks.cells` | `make repro-before && make anomaly-matrix` | `apps.bounties.tests_races.CreateBountyCapRaceTests`<br>`mutation: poster lock in create_bounty` | cbcaaec | ready |
+| A double submit surfaced as a server error | `repro_before.json: reproductions` | `make repro-before` | `apps.bounties.tests_db_claim_unique`<br>`mutation: constraint unique_bounty_claimant` | cbcaaec | ready |
+| Two old tests passed with their protection deleted, and today's mutations of it are caught | `repro_before.json: tests_that_could_not_fail`<br>`repro_before.json: same_mutations_on_current_tree` | `make repro-before` | `apps.bounties.tests_ratelimits`<br>`mutation: bounty row lock` | cbcaaec | ready |
+| The old coverage badge counted tests and migrations | `repro_before.json: coverage_counting_tests_and_migrations`<br>`repro_before.json: coverage_app_code_only` | `make repro-before` | `config.tests_postgres_guards` | cbcaaec | ready |
 
 ## 3. Design
 
 | claim | data file: key | command | backed by | commit | status |
 |---|---|---|---|---|---|
-| A fixed lock order and FOR NO KEY UPDATE avoid the revocation deadlocks | `mutation.json: results` | `make mutation` | `apps.bounties.tests_revocation_deadlocks`<br>`mutation: bounty lock strength`<br>`mutation: user lock strength in accept_claim`<br>`mutation: user lock strength in revoke_verification` | 7d494df | ready |
-| Constraints and deferred triggers reject states the services should never write | `mutation.json: results` | `make mutation` | `apps.bounties.tests_db_constraints`<br>`mutation: I1 unique index`<br>`mutation: I2 accepted-claim triggers` | 7d494df | ready |
-| The outbox is delivered at least once, without two workers sending one row | `mutation.json: results` | `make mutation` | `apps.bounties.tests_outbox`<br>`apps.bounties.tests_outbox_safety`<br>`mutation: outbox SKIP LOCKED`<br>`mutation: daily cap lock` | 7d494df | ready |
-| Correctness does not depend on the tick running on time | `tests.json: tests` | `make test` | `apps.bounties.tests_expiry`<br>`apps.accounts.tests_expiry` | 7d494df | ready |
-| The expiry sweep makes fewer queries with the same per-bounty locking | `bench_before_sweep_change_1000.json: results`<br>`bench_1000.json: results` | `make bench` | `apps.bounties.tests_expire_sweep`<br>`mutation: bounty row lock` | 7d494df, e94ca76 | ready |
-| How regularly the external scheduler really calls the tick | `ops/tick_cadence.json: by_source` | `python manage.py tick_cadence --days 3` | `apps.bounties.tests_tick_runs` | 9540d48 | ready |
-| Rate limits see the client's address behind the platform's proxy | `repo:render.yaml: key: TRUSTED_PROXY_COUNT` | `see launch step 5` | `apps.accounts.tests_ratelimits.ProxyBucketTests` | 7d494df | ready |
+| A fixed lock order and FOR NO KEY UPDATE avoid the revocation deadlocks | `mutation.json: results` | `make mutation` | `apps.bounties.tests_revocation_deadlocks`<br>`mutation: bounty lock strength`<br>`mutation: user lock strength in accept_claim`<br>`mutation: user lock strength in revoke_verification` | cbcaaec | ready |
+| Constraints and deferred triggers reject states the services should never write | `mutation.json: results` | `make mutation` | `apps.bounties.tests_db_constraints`<br>`mutation: I1 unique index`<br>`mutation: I2 accepted-claim triggers` | cbcaaec | ready |
+| The outbox is delivered at least once, without two workers sending one row | `mutation.json: results` | `make mutation` | `apps.bounties.tests_outbox`<br>`apps.bounties.tests_outbox_safety`<br>`mutation: outbox SKIP LOCKED`<br>`mutation: daily cap lock` | cbcaaec | ready |
+| Correctness does not depend on the tick running on time | `tests.json: tests` | `make test` | `apps.bounties.tests_expiry`<br>`apps.accounts.tests_expiry` | cbcaaec | ready |
+| The expiry sweep makes fewer queries with the same per-bounty locking | `bench_before_sweep_change_1000.json: results`<br>`bench_1000.json: results` | `make bench` | `apps.bounties.tests_expire_sweep`<br>`mutation: bounty row lock` | 0aa3858, cbcaaec | ready |
+| How regularly the external scheduler really calls the tick | `ops/tick_cadence.json: by_source` | `python manage.py tick_cadence --days 3` | `apps.bounties.tests_tick_runs` | c80cf17 | ready |
+| Rate limits see the client's address behind the platform's proxy | `repo:render.yaml: key: TRUSTED_PROXY_COUNT` | `see launch step 5` | `apps.accounts.tests_ratelimits.ProxyBucketTests` | cbcaaec | ready |
 
 ## 4. Evaluation
 
 | claim | data file: key | command | backed by | commit | status |
 |---|---|---|---|---|---|
-| Deterministic race tests run, none skipped | `tests.json: postgres_only_tests`<br>`tests.json: postgres_only_skipped` | `make report-data` | `apps.bounties.tests_races`<br>`apps.bounties.tests_race_anomalies`<br>`config.tests_postgres_guards` | 7d494df | ready |
-| Size and coverage of the suite | `tests.json: tests`<br>`coverage.json: lines_and_branches_percent` | `make coverage` | `config.tests_postgres_guards` | 7d494df | ready |
-| Removing a lock, constraint, check or limit makes a test fail | `mutation.json: killed`<br>`mutation.json: mutations_run` | `make mutation` | `config.tests_harness` | 7d494df | ready |
-| Random operation sequences keep every invariant | `stateful.json: histories_run`<br>`stateful.json: steps_run`<br>`stateful.json: transitions_covered` | `make report-data` | `apps.bounties.tests_stateful` | 7d494df | ready |
-| Which isolation levels and locks let each interleaving break an invariant | `anomaly_matrix.json: configs`<br>`anomaly_matrix.json: differences` | `make anomaly-matrix` | `config.tests_harness` | 7d494df | ready |
-| Throughput of row locks, REPEATABLE READ, SERIALIZABLE and no locks | `stress/summary.csv: committed_per_second`<br>`stress/meta.json: problems` | `make stress` | `config.tests_harness` | 7d494df | ready |
-| Latency, retries, deadlocks and give-ups per configuration | `stress/summary.csv: p99_ms`<br>`stress/summary.csv: retry_rate`<br>`stress/summary.csv: deadlocks`<br>`stress/summary.csv: gave_up` | `make stress` | `config.tests_harness` | 7d494df | ready |
-| One write outside a transaction voids SERIALIZABLE | `ssi_autocommit.json: variants`<br>`stress_first_run/meta.json: problems` | `python scripts/ssi_autocommit.py` | `config.tests_harness` | 7d494df, bb61e90 | ready |
-| The results hold on other hardware and on PostgreSQL 17 | `runner_pg17/anomaly_matrix.json: configs`<br>`runner_pg17/stress/summary.csv: committed_per_second` | `the report-data workflow` | `config.tests_report_numbers` | 33bfdc3 | ready |
-| Query counts and timings of the hot paths on a laptop | `bench_1000.json: results`<br>`bench_10000.json: results` | `make bench` | `config.tests_report_numbers` | 7d494df | ready |
-| Cold start and warm response times of the deployed instance | `instance/*.json: warm`<br>`instance/*.json: cold` | `make measure` | `config.tests_measure` | c2578b7 | ready |
-| Where verification mail lands | `ops/email.json: placement` | `python manage.py send_test_email` | `apps.accounts.tests_send_test_email` | eaf6cad | ready |
-| A backup restores and passes the invariant check | `ops/restore_drill.json: result`<br>`ops/restore_drill.json: restore_seconds` | `scripts/restore_drill.sh` | `config.tests_backup` | b67393e | ready |
+| Deterministic race tests run, none skipped | `tests.json: postgres_only_tests`<br>`tests.json: postgres_only_skipped` | `make report-data` | `apps.bounties.tests_races`<br>`apps.bounties.tests_race_anomalies`<br>`config.tests_postgres_guards` | cbcaaec | ready |
+| Size and coverage of the suite | `tests.json: tests`<br>`coverage.json: lines_and_branches_percent` | `make coverage` | `config.tests_postgres_guards` | cbcaaec | ready |
+| Removing a lock, constraint, check or limit makes a test fail | `mutation.json: killed`<br>`mutation.json: mutations_run` | `make mutation` | `config.tests_harness` | cbcaaec | ready |
+| Random operation sequences keep every invariant | `stateful.json: histories_run`<br>`stateful.json: steps_run`<br>`stateful.json: transitions_covered` | `make report-data` | `apps.bounties.tests_stateful` | cbcaaec | ready |
+| Which isolation levels and locks let each interleaving break an invariant | `anomaly_matrix.json: configs`<br>`anomaly_matrix.json: differences` | `make anomaly-matrix` | `config.tests_harness` | cbcaaec | ready |
+| Throughput of row locks, REPEATABLE READ, SERIALIZABLE and no locks | `stress/summary.csv: committed_per_second`<br>`stress/meta.json: problems` | `make stress` | `config.tests_harness` | cbcaaec | ready |
+| Latency, retries, deadlocks and give-ups per configuration | `stress/summary.csv: p99_ms`<br>`stress/summary.csv: retry_rate`<br>`stress/summary.csv: deadlocks`<br>`stress/summary.csv: gave_up` | `make stress` | `config.tests_harness` | cbcaaec | ready |
+| One write outside a transaction voids SERIALIZABLE | `ssi_autocommit.json: variants`<br>`stress_first_run/meta.json: problems` | `python scripts/ssi_autocommit.py` | `config.tests_harness` | 6e40194, cbcaaec | ready |
+| The results hold on other hardware and on PostgreSQL 17 | `runner_pg17/anomaly_matrix.json: configs`<br>`runner_pg17/stress/summary.csv: committed_per_second` | `the report-data workflow` | `config.tests_report_numbers` | 68f1b24 | ready |
+| Query counts and timings of the hot paths on a laptop | `bench_1000.json: results`<br>`bench_10000.json: results` | `make bench` | `config.tests_report_numbers` | cbcaaec | ready |
+| Cold start and warm response times of the deployed instance | `instance/*.json: warm`<br>`instance/*.json: cold` | `make measure` | `config.tests_measure` | 7b880cd | ready |
+| Where verification mail lands | `ops/email.json: placement` | `python manage.py send_test_email` | `apps.accounts.tests_send_test_email` | 0cf60aa | ready |
+| A backup restores and passes the invariant check | `ops/restore_drill.json: result`<br>`ops/restore_drill.json: restore_seconds` | `scripts/restore_drill.sh` | `config.tests_backup` | b7a9bcc | ready |
 
 ## 5. Limitations
 
 | claim | data file: key | command | backed by | commit | status |
 |---|---|---|---|---|---|
-| Pre-launch: production holds next to no data (the counts in a restored copy) | `ops/restore_drill.json: users`<br>`ops/restore_drill.json: bounties` | `scripts/restore_drill.sh` | `config.tests_backup` | b67393e | ready |
-| Experiments ran on a laptop and a CI runner, not the production instance | `manifest.json: machine`<br>`runner_pg17/manifest.json: machine` | `make report-data` | `config.tests_report_numbers` | 33bfdc3, 7d494df | ready |
-| Search is a case-insensitive substring match | `repo:apps/bounties/views.py: title__icontains` | `read the code` | `apps.bounties.tests.BountyViewAndFilterTests` | 7d494df | ready |
-| One campus | `repo:config/settings/base.py: ALLOWED_CAMPUS_DOMAINS` | `read the code` | `apps.accounts.tests_campus_email` | 7d494df | ready |
-| I3, I4 and I6 have no database backstop, and the checker has blind spots | `repo:docs/design.md: What is not seen` | `python manage.py check_invariants` | `apps.bounties.tests_invariants` | 7d494df | ready |
-| The stress workload simplifies re-verification, and its two runs mean different things by SERIALIZABLE | `CHANGES.md: reverify` | `read CHANGES.md` | `config.tests_harness` | 7d494df | ready |
+| Pre-launch: production holds next to no data (the counts in a restored copy) | `ops/restore_drill.json: users`<br>`ops/restore_drill.json: bounties` | `scripts/restore_drill.sh` | `config.tests_backup` | b7a9bcc | ready |
+| Experiments ran on a laptop and a CI runner, not the production instance | `manifest.json: machine`<br>`runner_pg17/manifest.json: machine` | `make report-data` | `config.tests_report_numbers` | 68f1b24, cbcaaec | ready |
+| Search is a case-insensitive substring match | `repo:apps/bounties/views.py: title__icontains` | `read the code` | `apps.bounties.tests.BountyViewAndFilterTests` | cbcaaec | ready |
+| One campus | `repo:config/settings/base.py: ALLOWED_CAMPUS_DOMAINS` | `read the code` | `apps.accounts.tests_campus_email` | cbcaaec | ready |
+| I3, I4 and I6 have no database backstop, and the checker has blind spots | `repo:docs/design.md: What is not seen` | `python manage.py check_invariants` | `apps.bounties.tests_invariants` | cbcaaec | ready |
+| The stress workload simplifies re-verification, and its two runs mean different things by SERIALIZABLE | `CHANGES.md: reverify` | `read CHANGES.md` | `config.tests_harness` | cbcaaec | ready |

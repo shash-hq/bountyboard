@@ -5,7 +5,7 @@ laptop figures are laptop figures, not production figures.
 
 ## This run
 
-Source: `manifest.json`, commit `7d494df`.
+Source: `manifest.json`, commit `cbcaaec`.
 Apple M1, 8 cores, 8.0 GiB, Darwin 25.5.0 arm64, Python 3.13.9.
 Versions: django 5.2.19, psycopg 3.3.9, hypothesis 6.170.17, coverage 7.17.3, django-ratelimit 4.1.0.
 Power: mains at start, mains at end.
@@ -23,14 +23,14 @@ Power: mains at start, mains at end.
 
 ## Tests
 
-Source: `tests.json`, commit `7d494df`.
+Source: `tests.json`, commit `cbcaaec`.
 | tests | seconds | failures | errors | skipped | PostgreSQL-only tests | of those skipped |
 |---|---|---|---|---|---|---|
 | 808 | 52.0 | 0 | 0 | 0 | 53 | 0 |
 
 ## Coverage
 
-Source: `coverage.json`, commit `7d494df`.
+Source: `coverage.json`, commit `cbcaaec`.
 Branch coverage of apps/ and config/, without tests and their helpers, migrations, the settings modules and the WSGI/ASGI entry points (.coveragerc).
 | line % | branch % | lines and branches % | statements | branches |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ Branch coverage of apps/ and config/, without tests and their helpers, migration
 
 ## Mutation check
 
-Source: `mutation.json`, commit `7d494df`.
+Source: `mutation.json`, commit `cbcaaec`.
 74 of 74 mutations killed (74 defined).
 
 | mutation | file | killed | seconds |
@@ -120,7 +120,7 @@ Source: `mutation.json`, commit `7d494df`.
 
 ## Model-based test
 
-Source: `stateful.json`, commit `7d494df`.
+Source: `stateful.json`, commit `cbcaaec`.
 | profile | histories run | max steps | rule calls | invariant checks | transitions covered | seconds |
 |---|---|---|---|---|---|---|
 | report | 2031 | 50 | 90295 | 92326 | 9 | 690.3 |
@@ -144,7 +144,7 @@ Source: `stateful.json`, commit `7d494df`.
 
 ## Anomaly matrix
 
-Source: `anomaly_matrix.json`, commit `7d494df`.
+Source: `anomaly_matrix.json`, commit `cbcaaec`.
 PostgreSQL 16.16 (Homebrew). Cells differing from the predictions: 0.
 
 | scenario | paused first | rc_locks | rc_nolocks | rr_nolocks | ser_nolocks |
@@ -164,7 +164,7 @@ PostgreSQL 16.16 (Homebrew). Cells differing from the predictions: 0.
 
 ## Stress harness
 
-Source: `stress/meta.json`, commit `7d494df`.
+Source: `stress/meta.json`, commit `cbcaaec`.
 5 repetitions of 6 s per cell, 30.6 min in all, power mains. PostgreSQL 16.16 (Homebrew), deadlock_timeout 1s, shared_buffers 128MB, max_connections 100.
 Control checks that failed: none.
 
@@ -818,7 +818,7 @@ Latency per operation, median across repetitions:
 
 ## Stress harness, first run (transactions only at the configured level)
 
-Source: `stress_first_run/meta.json`, commit `bb61e90`.
+Source: `stress_first_run/meta.json`, commit `6e40194`.
 5 repetitions of 6 s per cell, 31.8 min in all, power mains. PostgreSQL 16.16 (Homebrew), deadlock_timeout 1s, shared_buffers 128MB, max_connections 100.
 Control checks that failed: ["ser_nolocks violates invariants in 1 run(s): ['I3: PENDING claim on a CANCELLED bounty (bounty=17, claim=90)']"].
 
@@ -1472,7 +1472,7 @@ Latency per operation, median across repetitions:
 
 ## Autocommit under SERIALIZABLE
 
-Source: `ssi_autocommit.json`, commit `7d494df`.
+Source: `ssi_autocommit.json`, commit `cbcaaec`.
 | variant | outcomes | violations |
 |---|---|---|
 | no_hide | cancel: committed after 1, claim: refused after 2 | none |
@@ -1481,7 +1481,7 @@ Source: `ssi_autocommit.json`, commit `7d494df`.
 
 ## Audit, before
 
-Source: `repro_before.json`, commit `7d494df`.
+Source: `repro_before.json`, commit `cbcaaec`.
 Audited commit `a514467`.
 
 | reproduction | bug present |
@@ -1522,7 +1522,7 @@ Audited commit `a514467`.
 ## Benchmarks (laptop, not the production instance)
 
 ### 1000 bounties, current
-Source: `bench_1000.json`, commit `7d494df`.
+Source: `bench_1000.json`, commit `cbcaaec`.
 Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 
 | path | median ms | p95 ms | queries |
@@ -1540,7 +1540,7 @@ Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 | sweep_expired, one pass closing 50 of 303 overdue | 69.4 | 69.4 | 301 |
 
 ### 10000 bounties, current
-Source: `bench_10000.json`, commit `7d494df`.
+Source: `bench_10000.json`, commit `cbcaaec`.
 Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 
 | path | median ms | p95 ms | queries |
@@ -1558,7 +1558,7 @@ Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 | sweep_expired, one pass closing 50 of 2525 overdue | 69.9 | 69.9 | 301 |
 
 ### 1000 bounties, before the sweep change
-Source: `bench_before_sweep_change_1000.json`, commit `e94ca76`.
+Source: `bench_before_sweep_change_1000.json`, commit `0aa3858`.
 Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 
 | path | median ms | p95 ms | queries |
@@ -1576,7 +1576,7 @@ Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 | sweep_expired, one pass closing 50 of 303 overdue | 163.8 | 163.8 | 701 |
 
 ### 10000 bounties, before the sweep change
-Source: `bench_before_sweep_change_10000.json`, commit `e94ca76`.
+Source: `bench_before_sweep_change_10000.json`, commit `0aa3858`.
 Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 
 | path | median ms | p95 ms | queries |
@@ -1596,7 +1596,7 @@ Apple M1, PostgreSQL 16.16, 20 runs per path, except the sweep: one pass.
 
 ## GitHub runner, PostgreSQL 17: this run
 
-Source: `runner_pg17/manifest.json`, commit `33bfdc3`.
+Source: `runner_pg17/manifest.json`, commit `68f1b24`.
 Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, 4 cores, 15.6 GiB, Linux 7.0.0-1020-azure x86_64, Python 3.12.16.
 Versions: django 5.2.19, psycopg 3.3.9, hypothesis 6.170.17, coverage 7.17.5, django-ratelimit 4.1.0.
 Power: unknown at start, unknown at end.
@@ -1614,7 +1614,7 @@ Power: unknown at start, unknown at end.
 
 ## GitHub runner, PostgreSQL 17: anomaly matrix
 
-Source: `runner_pg17/anomaly_matrix.json`, commit `33bfdc3`.
+Source: `runner_pg17/anomaly_matrix.json`, commit `68f1b24`.
 PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1). Cells differing from the predictions: 0.
 
 | scenario | paused first | rc_locks | rc_nolocks | rr_nolocks | ser_nolocks |
@@ -1634,7 +1634,7 @@ PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1). Cells differing from the predictions
 
 ## GitHub runner, PostgreSQL 17: stress harness (shared runner, one run, not production)
 
-Source: `runner_pg17/stress/meta.json`, commit `33bfdc3`.
+Source: `runner_pg17/stress/meta.json`, commit `68f1b24`.
 5 repetitions of 6 s per cell, 39.4 min in all, power unknown. PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1), deadlock_timeout 1s, shared_buffers 128MB, max_connections 100.
 Control checks that failed: none.
 
@@ -2289,7 +2289,7 @@ Latency per operation, median across repetitions:
 ## GitHub runner, PostgreSQL 17: benchmarks (shared runner, one run, not production)
 
 ### 1000 bounties, current
-Source: `runner_pg17/bench_1000.json`, commit `33bfdc3`.
+Source: `runner_pg17/bench_1000.json`, commit `68f1b24`.
 Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per path, except the sweep: one pass.
 
 | path | median ms | p95 ms | queries |
@@ -2307,7 +2307,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
 | sweep_expired, one pass closing 50 of 303 overdue | 214.4 | 214.4 | 301 |
 
 ### 10000 bounties, current
-Source: `runner_pg17/bench_10000.json`, commit `33bfdc3`.
+Source: `runner_pg17/bench_10000.json`, commit `68f1b24`.
 Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per path, except the sweep: one pass.
 
 | path | median ms | p95 ms | queries |
@@ -2332,7 +2332,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
 {
   "warm": {
     "measured_at": "2026-12-08T20:17:07+00:00",
-    "git_sha": "c2578b75b8c6e8c46b21021f824b4b8bbf1f0f4a",
+    "git_sha": "7b880cdefafc1b5e753544d8b018946f1bc1ca58",
     "git_dirty": false,
     "url": "https://bountys.in",
     "client_location": "Jalandhar, India",
@@ -2402,7 +2402,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
   },
   "cold": {
     "measured_at": "2026-12-08T20:52:07+00:00",
-    "git_sha": "c2578b75b8c6e8c46b21021f824b4b8bbf1f0f4a",
+    "git_sha": "7b880cdefafc1b5e753544d8b018946f1bc1ca58",
     "git_dirty": false,
     "url": "https://bountys.in",
     "client_location": "Jalandhar, India",
@@ -2421,7 +2421,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
   "sends": [
     {
       "at": "2026-12-08T17:50:03+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "srv1.mail-tester.com",
       "kind": "verification",
@@ -2430,7 +2430,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
     },
     {
       "at": "2026-12-08T17:50:03+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "srv1.mail-tester.com",
       "kind": "password_reset",
@@ -2439,7 +2439,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
     },
     {
       "at": "2026-12-08T17:56:34+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "gmail.com",
       "kind": "verification",
@@ -2448,7 +2448,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
     },
     {
       "at": "2026-12-08T17:56:34+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "gmail.com",
       "kind": "password_reset",
@@ -2457,7 +2457,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
     },
     {
       "at": "2026-12-08T17:56:34+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "outlook.com",
       "kind": "verification",
@@ -2466,7 +2466,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
     },
     {
       "at": "2026-12-08T17:56:34+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "outlook.com",
       "kind": "password_reset",
@@ -2475,7 +2475,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
     },
     {
       "at": "2026-12-08T17:56:34+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "lpu.co.in",
       "kind": "verification",
@@ -2484,7 +2484,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
     },
     {
       "at": "2026-12-08T17:56:34+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "lpu.co.in",
       "kind": "password_reset",
@@ -2493,7 +2493,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
     },
     {
       "at": "2026-12-08T17:59:39+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "gmail.com",
       "kind": "verification",
@@ -2502,7 +2502,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
     },
     {
       "at": "2026-12-08T17:59:39+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "gmail.com",
       "kind": "password_reset",
@@ -2511,7 +2511,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
     },
     {
       "at": "2026-12-08T17:59:39+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "outlook.com",
       "kind": "verification",
@@ -2520,7 +2520,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
     },
     {
       "at": "2026-12-08T17:59:39+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "outlook.com",
       "kind": "password_reset",
@@ -2529,7 +2529,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
     },
     {
       "at": "2026-12-08T17:59:39+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "lpu.in",
       "kind": "verification",
@@ -2538,7 +2538,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
     },
     {
       "at": "2026-12-08T17:59:39+00:00",
-      "git_sha": "eaf6cad2398f8dffc67812d846a8d97cdd1ddcd9",
+      "git_sha": "0cf60aa53a8d1d02bfd01d6b117c2efe9f301306",
       "git_dirty": false,
       "recipient_domain": "lpu.in",
       "kind": "password_reset",
@@ -2570,7 +2570,7 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
 ```json
 {
   "generated_at": "2026-12-08T19:34:55+00:00",
-  "git_sha": "b67393e6a36a9acc5c02524353b7f87f91f24e44",
+  "git_sha": "b7a9bcce0c1b1decb593e5a186c48cd24725c343",
   "git_dirty": false,
   "encrypted_bytes": 100489,
   "restore_server_version": "17.12 (Homebrew)",
@@ -2588,10 +2588,10 @@ Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz, PostgreSQL 17.12, 20 runs per pat
 ```json
 {
   "generated_at": "2026-12-05T16:55:06+00:00",
-  "git_sha": "9540d48b156640b76ffec80a753266fe12a35ad2",
+  "git_sha": "c80cf17fd636803e7f7b59ecf32459846d01c1e6",
   "git_dirty": false,
   "deployed_commits": [
-    "9540d48b156640b76ffec80a753266fe12a35ad2"
+    "c80cf17fd636803e7f7b59ecf32459846d01c1e6"
   ],
   "window_days": 3,
   "all_sources": {
